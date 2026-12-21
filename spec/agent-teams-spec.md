@@ -155,4 +155,4 @@ goal completion. The Team defines any review or acceptance process.
 | A listed role has no definition. | Activation fails with the missing path. The previous conversation remains usable. |
 
 See the [briefing template](../template/briefing/TEAM.md) and
-[feature delivery Team](../teams/feature-delivery/TEAM.md) for complete examples.
+[devloop Team](../teams/devloop/TEAM.md) for complete examples.

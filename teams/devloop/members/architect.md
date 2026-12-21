@@ -1,5 +1,8 @@
 ---
 description: Resolve design choices involving public contracts, ownership boundaries, migration or compatibility.
+board:
+  read: []
+  write: []
 ---
 
 Trace a representative request through the current code. Identify who owns
