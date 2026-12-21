@@ -5,8 +5,9 @@
 > Skills guide how agents use tools. Teams guide how agents work with other agents.
 
 Package how a group of agents works together in a directory you can share
-across projects. A user delegates a goal to one Leader. The Leader decides
-who to involve, handles follow-up questions and stays responsible for delivery.
+across projects. Keep talking to the same agent. When a goal calls for a Team,
+that agent becomes the Leader, brings in Members and stays responsible for
+delivery. Each conversation gets its own Board when the Team uses one.
 
 You can think of a Team Spec as a declarative description of a distributed
 agent system. The spec defines who does what and how agents work together.

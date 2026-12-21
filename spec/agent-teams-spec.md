@@ -24,7 +24,9 @@ briefing/
     └── researcher.md
 ```
 
-**`TEAM.md`** defines the Leader and lists the available roles.
+**`TEAM.md`** describes when to use the Team and lists the available Members.
+Its body guides the agent in the current conversation as **Leader**. The role
+is implicit. Authors do not declare a separate Leader or list one in `members`.
 
 ```markdown
 ---
@@ -79,7 +81,8 @@ for portable behavior.
 
 ### Board
 
-A **Board** holds messages shared during one Team activation. Declare what
+A **Board** is shared by the Leader and Members within one activation in one
+conversation. Each role has its own grants, including the Leader. Declare what
 each role can read and publish, and which posts should wake it. For example,
 the [shipyard reviewer](../teams/shipyard/members/reviewer.md) has this mapping
 in its YAML header.
@@ -122,8 +125,9 @@ instructions allow it. If an essential capability is missing, report the
 blocker to the Leader. A reference grants no permissions and triggers no
 installation.
 
-The harness chooses how to run each role. A local subagent and an external
-coding agent can fill the same role. Model names, transports, credentials,
+The harness typically starts a Member as a native subagent when work arrives.
+It MAY use another backend, such as an external coding agent, if it preserves
+the same role, communication and continuation guarantees. Model names, transports, credentials,
 session IDs and workspace bindings belong to the deployment.
 
 ## 2. Use a Team
@@ -135,13 +139,14 @@ session IDs and workspace bindings belong to the deployment.
    It MUST expose names and descriptions for selection without putting every
    role's instructions into the conversation. If names collide, identify the
    source and resolve the choice before activation. Never merge definitions.
-2. A user can request a Team by name. A harness MAY also select a matching
-   Team from the goal. Merely listing or discussing a Team MUST NOT activate it.
-3. On activation the harness MUST give the Leader the original request,
-   relevant conversation context, the Team body, and each Member's identifier
-   and description. The Leader handles the triggering request immediately.
-   The current agent MAY assume the role or the harness MAY hand off to a new
-   session. The user should see which Team took over.
+2. Ordinary requests can stay with the current agent. A user can request a Team
+   by name, or the harness MAY match a goal to a Team's `description`. Merely
+   listing or discussing a Team MUST NOT activate it or create a Board.
+3. On activation the current agent SHOULD assume the Leader role. The harness
+   MUST preserve the user's conversation and give the Leader the original
+   request, relevant context, Team body and each Member's identifier and
+   description. The Leader handles the triggering request immediately.
+   The user should see which Team took over.
 4. Follow-up messages in that conversation MUST reach the active Leader until
    the user leaves or switches Teams. A different conversation MUST NOT inherit
    this activation. Leaving or switching ends routing to the old Leader. Late
@@ -199,6 +204,9 @@ subject to the host's authorization rules.
    participants with read access. The same delivery rules apply. Ending an
    activation MUST revoke its tools and stop pending notifications. A new
    activation MUST NOT inherit messages, permissions or subscriptions.
+   Concurrent conversations MUST have independent Boards, even when they use
+   the same Team in the same project. A post in one MUST NOT wake a role in
+   the other.
 
 ### Keep responsibility for the goal
 
@@ -217,6 +225,7 @@ goal completion. The Team defines any review or acceptance process.
 
 | Scenario | Observable result |
 | --- | --- |
+| Two conversations activate shipyard in the same project. | Each has its own Board. A revision in one is invisible to the other and only wakes its own subscribers. |
 | Ask which Teams can help with a brief. | The catalog is visible. No Team takes over. |
 | Ask the briefing Team to compare two proposals. | The Leader starts on that request. The user need not repeat it. |
 | A Member asks which budget applies. The user replies “Use the annual budget.” | The Leader routes the answer to that assignment. The Member continues without a second user prompt. |
