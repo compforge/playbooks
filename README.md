@@ -12,25 +12,27 @@ You can think of a Team Spec as a declarative description of a distributed
 agent system. The spec defines who does what and how agents work together.
 The harness starts the agents and handles communication between them.
 
-[Read the 0.1 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/feature-delivery/TEAM.md)
+[Read the 0.1 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/devloop/TEAM.md)
 
 ## Try the format
 
 With a compatible harness configured to discover `.agents/teams/`, copy
-[the entire feature-delivery directory](teams/feature-delivery) to
-`.agents/teams/feature-delivery/` in a project. Then ask the team to take on a change.
+[the entire devloop directory](teams/devloop) to
+`.agents/teams/devloop/` in a project. Then ask the team to take on a change.
 
-> Use feature-delivery to add a date filter to CSV exports. Keep existing
+> Use devloop to add a date filter to CSV exports. Keep existing
 > clients working and prepare a PR.
 
 The Leader can ask a developer to trace the query while a verifier prepares
 boundary cases. If the time zone is ambiguous, the Leader asks you. Reply
 “Use the account time zone” and the team can continue with that decision.
 
-This repository contains the format and examples. Running a Team requires
-harness support. [TeamKit](https://github.com/compforge/teamkit) is the
-companion project for integrations. The examples are usable as plain Markdown
-for design and review before an integration is available.
+The [devloop Team](teams/devloop/TEAM.md) uses the optional Board extension
+from [Teamwork](https://github.com/compforge/teamwork). A `changes.ready` post
+wakes the reviewer and verifier in parallel. If a midnight record is missing,
+the verifier posts `verification.failed` with a reproduction. The developer
+receives it directly and publishes a revised patch for both to check.
+On a harness without subscriptions, the Leader coordinates the same handoffs.
 
 ## Author a Team
 
@@ -43,6 +45,6 @@ for design and review before an integration is available.
 
 The [specification](spec/agent-teams-spec.md) covers file layout, activation,
 question routing and checks for implementers. Team-specific practices such as
-[when to escalate](teams/feature-delivery/references/escalation.md) and
-[how to verify compatibility](teams/feature-delivery/references/verifiers/api-compatibility.md)
+[when to escalate](teams/devloop/references/escalation.md) and
+[how to verify compatibility](teams/devloop/references/verifiers/api-compatibility.md)
 travel with the Team.

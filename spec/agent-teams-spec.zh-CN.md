@@ -128,4 +128,4 @@ Leader 对照用户目标和团队指令判断进度，决定继续工作、请�
 | 某个角色引用的 Skill 不可用。 | 该角色知道缺少哪项能力，可以报告阻塞或使用允许的替代方法。 |
 | 已列出的成员缺少定义文件。 | 激活失败并指出缺失路径，原对话仍可使用。 |
 
-完整例子见[简报团队模板](../template/briefing/TEAM.md)和[研发交付团队](../teams/feature-delivery/TEAM.md)。
+完整例子见[简报团队模板](../template/briefing/TEAM.md)和[研发交付团队](../teams/devloop/TEAM.md)。
