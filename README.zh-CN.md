@@ -34,8 +34,10 @@ Leader 可以让开发成员追踪查询逻辑，同时让验收成员准备边�
 Leader 将[澄清原文](teams/shipyard/tools/record-request.md)记入 Board。验收成员可以直接查阅这条记录，
 核对零点附近的测试结果。
 
-Shipyard 按需选择成员。已有改动只需委派 [shipper](teams/shipyard/members/shipper/MEMBER.md)
-提 MR。简单改动可以由开发成员直接交回补丁。MR 创建后，Leader 可以启动后台评审，
+Shipyard 按需选择成员。需要创建或更新 MR 时，Leader 调用
+[`request-delivery`](teams/shipyard/tools/request-delivery.md)，
+`delivery.requested` 只唤醒 [Shipper](teams/shipyard/members/shipper/MEMBER.md)。
+检查通过本身不会触发交付。简单改动可以由开发成员直接交回补丁。MR 创建后，Leader 可以启动后台评审，
 继续和你讨论下一个问题。[后台评审结果](teams/shipyard/members/reviewer/tools/report-review.md)对全员可见，只唤醒 Leader。
 
 需要同时评审和验收时，开发成员调用 [`submit-change`](teams/shipyard/members/developer/tools/submit-change.md)。

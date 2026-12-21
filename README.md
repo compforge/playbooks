@@ -46,8 +46,10 @@ boundary cases. If the time zone is ambiguous, the Leader asks you. Reply
 “Use the account time zone” and the Leader [records your clarification](teams/shipyard/tools/record-request.md).
 The verifier can check your exact wording when testing the midnight boundary.
 
-Shipyard chooses collaborators for each request. An existing patch needs
-only the [shipper](teams/shipyard/members/shipper/MEMBER.md) to open an MR.
+Shipyard chooses collaborators for each request. To open or update an MR,
+the Leader uses [`request-delivery`](teams/shipyard/tools/request-delivery.md).
+Only the [shipper](teams/shipyard/members/shipper/MEMBER.md) wakes on
+`delivery.requested`. Passing checks alone never publishes a patch.
 For a small edit, the developer can return the patch directly. The Leader
 can start an advisory review after the MR opens and continue the conversation.
 Everyone can read the [advisory report](teams/shipyard/members/reviewer/tools/report-review.md).

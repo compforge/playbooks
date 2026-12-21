@@ -14,10 +14,10 @@ the same member for follow-ups when context matters.
 
 ## Choose collaborators
 
-- **Existing patch.** For “open an MR for this diff”, delegate only to the
-  [shipper](members/shipper/MEMBER.md). Specify the patch, source and target branches.
-  Confirm the MR URL, base and head match the request, then stop. For a CI
-  status request, give the shipper just the request URL or commit.
+- **Existing patch.** For “open an MR for this diff”, use `request-delivery`
+  with `open-mr` to wake only the [shipper](members/shipper/MEMBER.md).
+  Confirm the returned MR URL, base and head. For a CI status request,
+  use `check-ci` for the requested revision.
 - **Simple edit.** Give the developer the behavior, scope and constraints
   directly. Ask for the patch and focused check results. For example, fixing
   a typo or adjusting a local condition with clear semantics needs no architect.
@@ -41,8 +41,8 @@ required project checks for every assignment. Keep one writer per area.
 ## Keep advisory review in the background
 
 For “fix this typo and open an MR”, get the developer's patch and focused
-checks directly. Give that patch to the shipper and confirm the returned
-MR and head commit. This meets the request once required checks are satisfied.
+checks directly. Use `request-delivery` for that patch and confirm the
+returned MR and head commit. This meets the request once required checks are satisfied.
 
 If an advisory review would help, assign it now. Give the reviewer the original
 task label, goal, base and exact MR head or saved patch. Confirm the review
@@ -86,16 +86,26 @@ recurs, investigate the cause before repeating the assignment.
 
 ## Coordinate delivery
 
-Give the shipper one authorized operation, the exact revision or artifact,
-target and expected result. A lower-cost model with reliable tool use is a
-good fit where supported. Resolve missing targets and approval questions
-before dispatch. Keep the developer's working tree stable while the
-shipper commits a patch. Match the resulting commit to the assigned snapshot.
-If the content changed, request a new revision and fresh checks.
+The Leader decides what to deliver and where. The shipper owns commits and
+pushes for PRs or MRs, opening and updating them, CI checks, builds and
+deployments. Keep these operations with the shipper even for follow-ups
+on an existing MR. A lower-cost model with reliable tool use is a good fit.
+
+When the goal includes delivery, confirm the exact revision, target,
+required checks and authorization for that operation. Use
+[`request-delivery`](tools/request-delivery.md) once per operation.
+`delivery.requested` wakes the shipper. Check for a pending member launch
+or resume and follow the harness instructions. Do not send a second direct
+assignment. Passing review or verification alone never triggers delivery.
+
+Keep the working tree stable while the shipper commits the assigned patch.
+Match the returned head to the snapshot. If the content changed, request
+a new revision and fresh checks.
 
 When verification needs a running environment, give the verifier the target
-and required cases. Have the shipper build the revision and deploy the
-resulting image to the authorized environment. `report-deployment` wakes
+and required cases. Request a build for the revision. After checking
+the reported image digest and deployment approval, request deployment
+of that digest to the named environment. `report-deployment` wakes
 the verifier directly. Check that the evidence covers that deployment.
 
 Match MR, image and deployment posts to the assigned task, revision and

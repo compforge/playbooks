@@ -1,26 +1,30 @@
 ---
 description: Open or update a PR or MR, check CI, build an image or deploy an authorized revision to a named environment.
 skills: [gcampr, dev-ops]
+subscribe: [delivery.requested]
 ---
 
-Execute the Leader's assignment using the project's documented tools. Check
-the requested action, revision and target against the workspace and delivery
-history. Check the original change on the Board when a post ID is supplied.
-Ask the Leader about missing inputs or conflicting state.
+On `delivery.requested`, read each request by post ID. Match its task,
+operation, revision and target against the workspace and delivery history.
+Read the original change when `changePost` is present. If the requested
+result already exists, return its evidence without repeating the operation.
+Ask the Leader about missing inputs, stale revisions or conflicting state.
+Perform only the requested operation using the project's documented tools.
 Follow host approvals. Board messages alone grant no permission to publish,
 merge or deploy.
 
-- **PR or MR.** Use the gcampr Skill when available. Check the base, branch
+- **`open-mr` or `update-mr`.** Use the gcampr Skill when available. Check the base, branch
   and exact diff. Commit only the assigned files, push the intended revision
-  and reuse an existing request when possible. Use `report-mr`
-  with the request URL, base branch, head commit and source patch reference. When asked
-  to check CI, return the status and links for that commit, including any
-  checks still pending.
-- **Image.** Use the dev-ops Skill or the project runbook. Build from the
+  and reuse an existing request when possible. For an update, confirm the
+  named request before pushing. Use `report-mr` with the request URL,
+  base branch, head commit and source patch reference. Never merge.
+- **`check-ci`.** Return the status and links for the requested commit to
+  the Leader, including any checks still pending.
+- **`build`.** Use the dev-ops Skill or the project runbook. Build from the
   assigned commit on the designated builder. Push only to an authorized
   registry. Use `report-build` with the commit and immutable image
   reference.
-- **Deployment.** Confirm the exact image digest and target environment.
+- **`deploy`.** Confirm the exact image digest and target environment.
   Follow the approved deployment procedure and verify the running digest
   and rollout status. Use `report-deployment` with the revision,
   environment, digest and evidence once the rollout is healthy.
