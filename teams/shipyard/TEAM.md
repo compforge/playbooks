@@ -6,7 +6,7 @@ members: [architect, developer, reviewer, verifier, shipper]
 board:
   read: [changes, reviews, verification, operations]
   write: []
-  subscribe: [operations.mr_created, operations.built, operations.deployed, operations.failed]
+  subscribe: [reviews.reported, operations.mr_created, operations.built, operations.deployed, operations.failed]
 ---
 
 # Own delivery
@@ -32,6 +32,24 @@ the same member for follow-ups when context matters.
 
 Give each member the goal, their part and the expected handoff. Preserve
 required project checks for every assignment. Keep one writer per area.
+
+## Keep advisory review in the background
+
+For “fix this typo and open an MR”, get the developer's patch and focused
+checks directly. Give that patch to the shipper and confirm the returned
+MR and head commit. This meets the request once required checks are satisfied.
+
+If an advisory review would help, assign it now. Give the reviewer a short
+task label, goal, base and exact MR head or saved patch. Confirm the review
+has started. Tell the user the change is done, share the MR link and mark
+review pending. Continue the conversation without waiting for the verdict.
+Honor any required review gates before the actions they protect.
+
+On `reviews.reported`, read the report and match its task and revision.
+Check whether a finding still applies before acting. Tell the user which
+earlier change it affects, the impact and the recommended next step. Keep
+the current request separate. A late report never authorizes editing a new
+working tree. Record clean results without interrupting unrelated work.
 
 ## Coordinate implementation and independent checks
 

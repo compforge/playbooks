@@ -40,6 +40,11 @@ to the developer. “Open an MR for this diff” needs only the
 [shipper](teams/shipyard/members/shipper.md). For a deployment, the shipper
 reports the image and environment so the verifier can check the running change.
 
+For “fix a typo and open an MR”, the developer makes the edit and the shipper
+opens the MR. The Leader can start optional review, share the MR link and
+move on to your next request. The reviewer sends `reviews.reported` to the
+Leader with the original task and revision. Required checks still apply.
+
 [Teamwork](https://github.com/compforge/team-plugins) implements Board for Codex and DSH.
 For a Team that needs only assignments and answers, see the
 [briefing template](template/briefing/TEAM.md).

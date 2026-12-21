@@ -34,6 +34,10 @@ Leader 根据每次请求选择成员。简单改动可以直接交给开发成�
 「把当前改动提个 MR」只需委派 [shipper](teams/shipyard/members/shipper.md)。
 如果还需要部署，shipper 会把实际部署的镜像和环境发布到 Board，唤醒验收成员验证运行中的版本。
 
+「改个错别字，提个 MR」可以由开发成员改完，shipper 提交 MR。若评审是可选项，
+Leader 可以启动后台评审，先把 MR 链接交给你，继续聊下一个问题。评审成员通过
+`reviews.reported` 把原任务、版本和结论发给 Leader。项目要求的检查仍需完成。
+
 [Teamwork](https://github.com/compforge/team-plugins) 为 Codex 和 DSH 实现了 Board。
 只需分派任务和问答的 Team 可以参考[简报团队模板](template/briefing/TEAM.md)。
 
