@@ -1,6 +1,6 @@
 # Agent Teams 规范
 
-**草案 0.1** · [English](agent-teams-spec.md)
+**草案 0.2** · [English](agent-teams-spec.md)
 
 一个 **Team** 是一组放在同一目录中的协作指令。Harness 可以发现它，并在一段对话中激活它。
 一位 **Leader** 对用户的目标负责，根据进展邀请不同职责的 **Member** 参与，持续与他们协作。
@@ -17,7 +17,8 @@
 briefing/
 ├── TEAM.md
 └── members/
-    └── researcher.md
+    └── researcher/
+        └── MEMBER.md
 ```
 
 **`TEAM.md`** 描述什么任务适合这个团队，列出可用的 Member。正文指导当前对话中的
@@ -25,6 +26,7 @@ Agent 如何担任 **Leader**。Leader 是隐含角色，无需单独声明，�
 
 ```markdown
 ---
+spec: "0.2"
 name: briefing
 description: 根据已有资料准备决策简报，核实有争议的主张。
 members: [researcher]
@@ -35,7 +37,7 @@ members: [researcher]
 交付建议、支持它的证据和仍有疑问的地方。
 ```
 
-**`members/researcher.md`** 定义 Leader 可以邀请的成员。
+**`members/researcher/MEMBER.md`** 定义 Leader 可以邀请的成员。
 
 ```markdown
 ---
@@ -48,21 +50,22 @@ description: 追溯争议主张的原始出处，解释证据之间的冲突。
 
 ### 文件格式
 
-`TEAM.md` 和 `members/<id>.md` 必须是 UTF-8 Markdown。文件首行和头部结束行都只包含 `---`，
+`TEAM.md`、`members/<id>/MEMBER.md` 和协作 Tool 定义都必须采用 UTF-8 Markdown。文件首行和头部结束行都只包含 `---`，
 两行之间是 YAML 映射，之后是非空的指令正文。键必须唯一，字符串必须包含非空白字符。
 对于 YAML 会解析为数字或布尔值的字符串，请加引号。
+
+以下字段适用于 `TEAM.md` 和 `MEMBER.md`。
 
 | 字段 | 位置 | 含义 |
 | --- | --- | --- |
 | `name` | Team 必填 | 团队标识，必须与目录名一致。 |
 | `description` | 两者必填 | 什么时候使用这个团队，或这个成员能做什么。 |
-| `members` | Team 必填 | 非空且不重复的角色标识列表。顺序不决定执行顺序。 |
+| `members` | Team 必填 | 可用角色的标识列表，非空且不重复。列出角色不会自动启动它，排列顺序不决定执行顺序。 |
 | `skills` | 两者可选 | 本角色可按需使用的 Skill 名称列表，名称不能重复。 |
-| `board` | 两者可选 | 当前角色的频道权限和初始事件订阅。 |
-| `spec` | Team 可选 | 字符串格式的规范版本，省略时为 `"0.1"`。 |
+| `spec` | Team 可选 | 字符串格式的规范版本，省略时为 `"0.2"`。 |
 
 团队和角色标识必须匹配 `^[a-z0-9]+(-[a-z0-9]+)*$`。角色名 `leader` 保留。
-列表中的每个角色 `id` 必须对应团队目录内的 `members/<id>.md`，角色标识取自文件名。
+列表中的每个角色 `id` 必须对应 `members/<id>/MEMBER.md`，角色标识取自目录名。
 未列出的文件不会自动成为成员。团队可以附带 `references/` 等资料。
 本地链接相对于引用它的文件解析。Harness 必须拒绝解析后越出团队目录的定义文件路径。
 
@@ -96,35 +99,86 @@ Harness 必须在 Leader 和 Member 行动前向其提供适用的规则，订�
 
 ### Board
 
-**Board** 是同一对话中一次 Team 激活期间 Leader 和 Member 共享的消息空间。
-每个角色可以声明自己能读写哪些频道，
-以及哪些消息会唤醒自己。例如，[shipyard 的评审成员](../teams/shipyard/members/reviewer.md)
-在 YAML 头部声明了以下字段。
+**Board** 是同一对话中一次 Team 激活期间 Leader 和 Member 共享的上下文。Team 用
+Markdown 声明协作 Tool，Harness 生成并执行工具。每个工具只对一个主题做一种操作。
+例如，下面是 [shipyard](../teams/shipyard/TEAM.md) 的部分目录。
 
-```yaml
-board:
-  read: [changes]
-  write: [reviews]
-  subscribe: [changes.ready]
+```text
+shipyard/
+├── TEAM.md
+├── tools/                          # Leader
+│   └── read-change.md
+└── members/
+    ├── developer/
+    │   ├── MEMBER.md
+    │   └── tools/submit-change.md
+    └── reviewer/
+        ├── MEMBER.md
+        └── tools/read-change.md
 ```
 
-评审成员可以读取 `changes` 频道的所有消息。开发成员发布 `changes.ready` 会唤醒评审成员，
-发布 `changes.draft` 则不会。评审成员可以发布 `reviews.changes_requested` 唤醒开发成员。
-角色正文约定各事件的含义和发布时要附带的证据。
+Harness 必须发现团队根目录 `tools/*.md` 中的 Leader 工具和各已声明成员
+`members/<id>/tools/*.md` 中的成员工具。每个目录只给对应角色提供工具。
+省略目录或留空即无 Board 访问权限。只靠分派和问答协作的 Team 可以完全省略工具。
 
-| 字段 | 必填 | 含义 |
+#### 写入方定义数据契约
+
+[开发成员的工具](../teams/shipyard/members/developer/tools/submit-change.md)定义每个版本需要共享的信息。
+
+```markdown
+---
+name: submit-change
+description: Share a revision for independent review and verification.
+operation: write
+topic: changes.ready
+input:
+  type: object
+  required: [task, base, revision, summary, evidence]
+  properties:
+    task: {type: string, minLength: 1}
+    base: {type: string, minLength: 1}
+    revision: {type: string, minLength: 1}
+    summary: {type: string, minLength: 1}
+    evidence: {type: string, minLength: 1}
+  additionalProperties: false
+---
+
+Publish once per immutable revision. Include the agreed behavior in the
+summary and the checks run, observed results and gaps in the evidence.
+```
+
+#### 读取方引用主题
+
+[评审成员的工具](../teams/shipyard/members/reviewer/tools/read-change.md)通过主题复用写入方的契约。
+验收成员也订阅这个主题。Leader 可以读取同一条消息，无需在每次提交时被唤醒。
+
+```markdown
+---
+name: read-change
+description: Inspect the revision submitted for review.
+operation: read
+topic: changes.ready
+subscribe: true
+---
+
+Read the triggering post by ID. Compare its base and revision even if the
+working tree has moved on.
+```
+
+| 字段 | 适用范围 | 含义 |
 | --- | --- | --- |
-| `read` | 是 | 角色可以列出、读取和订阅的频道。 |
-| `write` | 是 | 角色可以发布消息的频道。写权限不包含读权限。 |
-| `subscribe` | 否 | 初始订阅的主题，精确匹配时唤醒该角色。默认为 `[]`。 |
+| `name` | 必填 | 与文件名去掉 `.md` 后一致，遵循角色标识格式。同一角色内唯一。 |
+| `description` | 必填 | 供角色选择工具的说明。 |
+| `operation` | 必填 | `read` 或 `write`。 |
+| `topic` | 必填 | 精确匹配 `channel.event`，两部分均须匹配 `^[a-z][a-z0-9_-]*$`。 |
+| `input` | 仅写工具必填 | 描述消息数据的 JSON Schema（2020-12），根类型必须是 `object`，引用限于本 Schema 内部。 |
+| `subscribe` | 仅读工具可选 | 布尔值，默认为 `false`。设为 `true` 时，新消息唤醒该角色。 |
 
-每个字段都必须是元素不重复的字符串列表。空列表表示没有对应权限或订阅。
-主题格式必须为 `channel.event`，两部分都必须匹配 `^[a-z][a-z0-9_-]*$`。
-订阅的频道必须可读。Harness 必须在激活前拒绝格式错误的声明，包括 `board` 内的未知字段。
-
-`TEAM.md` 中的 `board` 只适用于 Leader。各 Member 单独声明自己的权限。
-任何角色省略 `board` 都没有 Board 权限，Leader 也一样。
-只依赖任务分派、问答和结果回传的 Team 可以完全省略 `board`。
+工具正文说明使用时机和结果处理。每个出现的主题必须恰有一个写工具，可以有多个读工具。
+Harness 必须从写工具的 `input` 推导读工具的消息数据格式。写入权限不授予读取权限。
+工具声明是 Board 权限的唯一来源。Harness 必须拒绝旧的角色级 `board` 字段、未知工具字段、
+不适用于当前操作的字段、无效 Schema 和无法解析的主题。工具定义不得指定可执行代码，
+Harness 不能将正文当作脚本运行。
 
 ### Skill 与执行环境
 
@@ -179,19 +233,20 @@ Leader 应该先查已有证据并咨询其他成员。需要用户决策时，�
 1. **检查能力。** 激活前，Harness 必须校验所有角色，确认能提供声明的操作和唤醒能力。
    如果无法提供，必须指出角色和缺失的能力，拒绝激活并保留当前对话。禁止静默改由 Leader 转发。
    如果到启动外部成员时才发现能力不可用，必须向 Leader 报告。
-2. **按角色绑定工具。** Harness 必须通过原生工具、MCP 或等效适配器，仅向角色提供获准的操作。
-   每次操作都必须从绑定关系确定当前角色和激活实例并检查权限，包括列举频道和按 ID 读取消息。
-   工具名称、存储和传输方式由实现决定。成员自己的 Harness 只需支持所注入的工具和后续任务。
-3. **发布与读取。** 每条成功发布的消息必须包含本次激活内唯一的 ID、发布角色、主题和非空正文。
-   唤醒通知送达前，接收者必须已经能读到消息。被拒绝的发布不能触发唤醒。
-   Board 权限不授予读取其他角色私有历史或批准操作的权限。
+2. **生成并绑定工具。** Harness 必须按角色提供已声明的工具、说明和正文，可通过原生工具、
+   MCP 或等效适配器实现。角色、激活实例、操作和主题由绑定确定，调用者不能改写。
+   每次访问都必须校验权限，包括按 ID 回读。存储方式和传输协议由实现决定。
+3. **发布与读取。** Harness 必须先按写工具的 `input` 校验数据。有效写入向绑定主题追加一条消息，
+   返回本次激活内唯一的 ID。消息包含 ID、发布角色、主题及校验后的数据。读工具按 ID
+   返回本主题的消息，也可以列出本主题的历史。禁止跨主题或跨激活实例读取。消息必须先可读再唤醒订阅者。
+   被拒绝的写入不得保存或唤醒。角色的会话历史保持私有，Board 消息不能授权行动。
 4. **唤醒订阅者。** 订阅从激活时生效，包括尚未运行的角色。消息匹配时，Harness 必须启动或恢复
    订阅者。若角色正忙，则将通知排队。这个过程无需 Leader 中转。通知必须包含发布角色、主题和
    可回读的消息引用。排除发布者，每条消息对同一接收者最多通知一次。合并通知时必须保留每条引用。
    投递失败必须向 Leader 报告。
-5. **隔离激活实例。** 实现可以允许角色在可读频道内调整后续订阅，也可以在收到线程回复时通知
-   仍有读权限的参与者。同样的投递规则适用于这些通知。激活结束时必须撤销工具绑定并停止待投递的通知。
-   下次激活不能继承上次的消息、权限或订阅。即便在同一项目中使用同一个 Team，不同对话
+5. **隔离激活实例。** 运行时调整订阅或投递线程回复通知都必须限定在该角色声明的可读主题内。
+   激活结束时必须撤销工具绑定并停止待投递的通知。下次激活不能继承上次的消息、权限或订阅。
+   即便在同一项目中使用同一个 Team，不同对话
    也必须拥有独立的 Board。一个对话里的消息不能唤醒另一个对话里的角色。
 
 ### 持续负责
@@ -210,7 +265,7 @@ Leader 对照用户目标和团队指令判断进度，决定继续工作、请�
 | 同一项目的两段对话分别激活 shipyard。 | 两个 Board 相互独立。一边发布的新版本只唤醒本次激活的订阅者，另一边看不到该消息。 |
 | 询问有哪些 Team 能写简报。 | 能看到目录，没有 Team 接管对话。 |
 | 请 briefing 团队比较两个方案。 | Leader 直接处理这条请求，用户无需重复。 |
-| 目录缺失、文件留空或没有规则命中。 | Harness 按自身策略处理，Team 不指定级别。 |
+| `authority/` 目录缺失、文件留空或没有规则命中。 | Harness 按自身策略处理，Team 不指定级别。 |
 | 发布报告的规则从 `consult.md` 移到 `inform.md`。 | 指定接收者收到通知，Team 不再要求等到回复后才能继续。 |
 | Board 事件触发的动作同时命中 `act.md` 和 `consult.md`。 | 该动作等待人批准，其他工作继续。 |
 | 成员问该用哪种预算，用户回复「按年度预算算」。 | Leader 将答复送回对应任务，成员继续工作，用户无需再发指令。 |
@@ -218,8 +273,11 @@ Leader 对照用户目标和团队指令判断进度，决定继续工作、请�
 | 另一段对话或新团队已激活，旧结果此时才返回。 | 结果仍归属原任务。 |
 | 某个角色引用的 Skill 不可用。 | 该角色知道缺少哪项能力，可以报告阻塞或使用允许的替代方法。 |
 | 已列出的成员缺少定义文件。 | 激活失败并指出缺失路径，原对话仍可使用。 |
-| Leader 有读权限，成员省略了 `board`。 | 该成员没有 Board 工具，猜到消息 ID 也无法读取。 |
-| 角色订阅了不可读频道的主题。 | 激活失败，指出出错的文件。 |
+| Leader 有读工具，某个成员没有。 | 该成员猜到消息 ID 也无法读取。 |
+| 两个写工具声明同一主题，或读工具引用了没有写入方的主题。 | 激活失败，指出主题与相关文件。 |
+| 开发成员提交的改动缺少 `revision`。 | 写入失败，没有消息或唤醒。 |
+| 评审成员读取 `changes.ready`。 | 返回符合写入方契约的数据。同一频道其他主题的 ID 无法用于此工具。 |
+| 后台评审发布 `reviews.reported`。 | 只有 Leader 收到通知，开发成员继续当前任务。 |
 | Harness 无法唤醒订阅者。 | 可以运行 briefing，在接管对话前拒绝激活 shipyard。 |
 | shipyard 的开发成员发布 `changes.ready`。 | 评审与验收成员都能读取该版本，无需 Leader 中转。 |
 | 开发成员尝试发布 `verification.passed`。 | 发布失败，无人被唤醒。 |

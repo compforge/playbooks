@@ -1,4 +1,5 @@
 ---
+spec: "0.2"
 name: briefing
 description: Compare proposals using supplied sources and deliver a decision brief with a recommendation.
 members: [researcher]

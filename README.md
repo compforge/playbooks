@@ -17,7 +17,7 @@ A Member’s collaboration tools determine how it participates in the Team.
 These tools only read and write shared context. Every Member can use Skills,
 built-in tools and other capabilities available in its own harness.
 
-[Read the 0.1 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)
+[Read the 0.2 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)
 
 ## Try the format
 
@@ -32,14 +32,24 @@ The Leader can ask a developer to trace the query while a verifier prepares
 boundary cases. If the time zone is ambiguous, the Leader asks you. Reply
 “Use the account time zone” and the team can continue with that decision.
 
-The [shipyard Team](teams/shipyard/TEAM.md) requires [Board](spec/agent-teams-spec.md#board)
-support. Each role declares its channel permissions and subscriptions.
-A `changes.ready` post wakes the reviewer and verifier in parallel.
-If a midnight record is missing,
-the verifier posts `verification.failed` with a reproduction. The developer
-receives it directly and publishes a revised patch for both to check.
+Shipyard chooses collaborators for each request. An existing patch needs
+only the [shipper](teams/shipyard/members/shipper/MEMBER.md) to open an MR.
+For a small edit, the developer can return the patch directly. The Leader
+can start an advisory review after the MR opens and continue the conversation.
+Only the Leader subscribes to the [advisory report](teams/shipyard/tools/read-advisory-review.md).
 
-[Teamwork](https://github.com/compforge/teamwork) implements Board for DSH.
+For combined review and verification, the developer uses
+[`submit-change`](teams/shipyard/members/developer/tools/submit-change.md).
+The harness validates the payload and wakes the
+[reviewer](teams/shipyard/members/reviewer/tools/read-change.md) and
+[verifier](teams/shipyard/members/verifier/tools/read-change.md) in parallel.
+If a midnight record is missing, the verifier reports a reproduction.
+The developer receives it directly and publishes a revised patch for both
+to check. Required project checks apply throughout.
+
+These examples use the 0.2 draft. Check your harness for support for
+`MEMBER.md` and generated tools before installing. See
+[Teamwork](https://github.com/compforge/team-plugins) for harness integrations.
 For a Team that needs only assignments and answers, see the
 [briefing template](template/briefing/TEAM.md).
 
@@ -49,9 +59,12 @@ For a Team that needs only assignments and answers, see the
    its `TEAM.md` the same name.
 2. Describe when to choose the Team. Write the Leader's instructions in the
    body, including when to delegate, ask the user and deliver.
-3. Add a file under `members/` per role, then list the role IDs in `members`.
+3. Write `members/<id>/MEMBER.md` for each role and list the IDs in `members`.
    Reference existing Skills on the roles that use them.
-4. Optionally add [authority rules](spec/agent-teams-spec.md#authority) in
+4. For [shared context](spec/agent-teams-spec.md#board), declare each tool
+   in `tools/<name>.md` beside its role definition. Define the schema once
+   on the writer. Readers name the topic and can opt into wakeups.
+5. Optionally add [authority rules](spec/agent-teams-spec.md#authority) in
    `authority/act.md`, `inform.md` and `consult.md`. Leave a file blank or
    omit it to supply no rules for that level.
 
