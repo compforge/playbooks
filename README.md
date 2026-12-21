@@ -11,6 +11,7 @@ delivery. Each conversation gets its own Board when the Team uses one.
 
 You can think of a Team Spec as a declarative description of a distributed
 agent system. The spec defines who does what and how agents work together.
+The collaboration tools available to a Member determine how it can contribute to the team.
 The harness starts the agents and handles communication between them.
 
 [Read the 0.1 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)

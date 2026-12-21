@@ -9,7 +9,9 @@
 如果团队使用 Board，每段对话都有自己独立的 Board。
 
 Team Spec 可以看成一套分布式 Agent 系统的声明式描述。
-规范写明谁负责什么、彼此如何协作。Harness 负责启动 Agent 并在它们之间传递消息。
+规范写明谁负责什么、彼此如何协作。
+一个 Member 拥有哪些协作 Tool，就决定了它能以什么方式参与团队协作。
+Harness 负责启动 Agent 并在它们之间传递消息。
 
 [阅读 0.1 草案](spec/agent-teams-spec.zh-CN.md) · [复制模板](template/briefing/TEAM.md) · [查看研发交付团队](teams/shipyard/TEAM.md)
 
