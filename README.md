@@ -2,6 +2,8 @@
 
 # Agent Teams
 
+> Skills guide how agents use tools. Teams guide how agents work with other agents.
+
 Package how a group of agents works together in a directory you can share
 across projects. A user delegates a goal to one Leader. The Leader decides
 who to involve, handles follow-up questions and stays responsible for delivery.
