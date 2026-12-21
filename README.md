@@ -8,6 +8,10 @@ Package how a group of agents works together in a directory you can share
 across projects. A user delegates a goal to one Leader. The Leader decides
 who to involve, handles follow-up questions and stays responsible for delivery.
 
+You can think of a Team Spec as a declarative description of a distributed
+agent system. The spec defines who does what and how agents work together.
+The harness starts the agents and handles communication between them.
+
 [Read the 0.1 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/feature-delivery/TEAM.md)
 
 ## Try the format
