@@ -46,6 +46,12 @@ boundary cases. If the time zone is ambiguous, the Leader asks you. Reply
 “Use the account time zone” and the Leader [records your clarification](teams/shipyard/tools/record-request.md).
 The verifier can check your exact wording when testing the midnight boundary.
 
+The [steward](teams/shipyard/members/steward/MEMBER.md) can gather issue
+history or prepare the workspace. If CI fails while the developer traces
+the query, the steward finds the failed run, exact commit and relevant
+log excerpt. The Leader passes these to the developer, who diagnoses the
+failure and decides how to fix it.
+
 For a change headed for delivery, the developer uses
 [`submit-change`](teams/shipyard/members/developer/tools/submit-change.md).
 Only the [verifier](teams/shipyard/members/verifier/MEMBER.md) wakes.
@@ -56,9 +62,8 @@ can assign verification directly.
 Before commit or push the verifier runs fast checks on the exact candidate,
 including all required project checks for that step. For an authorized MR,
 the Leader sends [`request-delivery`](teams/shipyard/tools/request-delivery.md)
-with the evidence. Only the [shipper](teams/shipyard/members/shipper/MEMBER.md)
-wakes. It confirms the patch still matches the report and opens or updates
-the MR.
+with the evidence. Only the steward wakes. It confirms the patch still matches
+the report and opens or updates the MR.
 
 The MR post wakes the [reviewer](teams/shipyard/members/reviewer/MEMBER.md).
 The Leader shares the MR link without waiting for the

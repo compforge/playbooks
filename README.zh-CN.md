@@ -34,14 +34,18 @@ Leader 可以让开发成员追踪查询逻辑，同时让验收成员准备边�
 Leader 将[澄清原文](teams/shipyard/tools/record-request.md)记入 Board。验收成员可以直接查阅这条记录，
 核对零点附近的测试结果。
 
+[Steward](teams/shipyard/members/steward/MEMBER.md) 可以查阅议题历史、准备工作区。
+如果 CI 失败，开发成员可以继续追踪查询逻辑，Steward 同时找出失败的运行记录、对应的 commit 和相关日志片段。
+Leader 把这些材料转给开发成员，由开发成员诊断原因、决定怎么修。
+
 开发成员准备好待交付的补丁后，调用 [`submit-change`](teams/shipyard/members/developer/tools/submit-change.md)，
 只唤醒[验收成员](teams/shipyard/members/verifier/MEMBER.md)。如果漏掉了零点的记录，
 开发成员会直接收到复现步骤，修复后再次提交验收。已有补丁可以由 Leader 直接交给验收成员。
 
 在 commit 或 push 前，验收成员对候选版本做快速验证，完成项目在该阶段要求的全部检查。
 需要创建或更新 MR 时，Leader 确认授权后调用 [`request-delivery`](teams/shipyard/tools/request-delivery.md)，
-附上验证证据，只唤醒 [Shipper](teams/shipyard/members/shipper/MEMBER.md)。
-Shipper 核对补丁与验证报告一致后，创建或更新 MR。
+附上验证证据，只唤醒 Steward。
+Steward 核对补丁与验证报告一致后，创建或更新 MR。
 
 MR 消息会唤醒[评审成员](teams/shipyard/members/reviewer/MEMBER.md)。
 Leader 可以直接分享 MR 链接，无需等待[后台评审结果](teams/shipyard/members/reviewer/tools/report-review.md)。

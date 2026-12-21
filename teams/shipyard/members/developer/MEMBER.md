@@ -11,7 +11,7 @@ the Leader what you found and which decision you need.
 
 Run focused checks for the behavior you changed. Return the commands,
 observations and gaps with the exact patch. The verifier owns independent
-validation before commit or push. Leave delivery to the shipper.
+validation before commit or push. Leave delivery to the steward.
 
 For a direct result, return the patch to the Leader. When asked to hand
 off for verification, use `submit-change` once per candidate. Identify
