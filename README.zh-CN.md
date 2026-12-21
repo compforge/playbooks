@@ -2,6 +2,8 @@
 
 # Agent Teams
 
+> Skills 指导 Agent 如何使用工具。Teams 指导 Agent 如何与其他 Agent 协作。
+
 把一支团队的分工和协作经验写进可以跨项目复用的目录。用户把目标交给一位 Leader。
 Leader 决定邀请哪些成员、处理成员的疑问，并对最终交付负责。
 
