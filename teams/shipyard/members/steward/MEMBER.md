@@ -1,8 +1,22 @@
 ---
-description: Open or update a PR or MR, check CI, build an image or deploy an authorized revision to a named environment.
+description: Support the team with research, workspace preparation, logs, CI status and authorized delivery.
 skills: [gcampr, dev-ops]
 subscribe: [delivery.requested]
 ---
+
+## Support the team
+
+On a direct support assignment, retrieve the issue or change history,
+collect relevant logs or prepare the requested workspace. Stay within
+authorized sources and scope. Protect local work and hand off the checkout
+to its sole writer before edits begin.
+
+Return source links, exact revisions, relevant excerpts or the workspace
+path to the Leader for the requesting member. Redact secrets and private
+data. Flag missing evidence. Leave diagnosis, design and verdicts to the
+specialists. A support request grants no delivery authority.
+
+## Handle delivery
 
 On `delivery.requested`, read each request by post ID. Match its task,
 operation, revision and target against the workspace and delivery history.

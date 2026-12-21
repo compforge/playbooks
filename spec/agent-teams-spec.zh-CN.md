@@ -200,7 +200,7 @@ Harness 通常在有任务时启动原生子 Agent 担任 Member。只要保持�
 ### Member 配置
 
 Team 可以在 `MEMBER.md` 旁放置 `members/<id>/config.json`。例如，
-[Shipper](../teams/shipyard/members/shipper/MEMBER.md) 负责日常交付，
+[Steward](../teams/shipyard/members/steward/MEMBER.md) 负责日常协助和交付，
 可以选用本机某个执行环境里速度更快的模型。
 
 ```json
@@ -285,7 +285,7 @@ Leader 对照用户目标和团队指令判断进度，决定继续工作、请�
 
 | 场景 | 可观察结果 |
 | --- | --- |
-| 只有 Shipper 选择了模型，宿主仅覆盖它的执行环境。 | Shipper 在该环境使用指定模型。其他成员沿用宿主默认值。 |
+| 只有 Steward 选择了模型，宿主仅覆盖它的执行环境。 | Steward 在该环境使用指定模型。其他成员沿用宿主默认值。 |
 | 配置中出现启动命令或未知的执行环境。 | 激活失败，保留原对话。 |
 | 同一项目的两段对话分别激活 shipyard。 | 两个 Board 相互独立。一边发布的新版本只唤醒本次激活的订阅者，另一边看不到该消息。 |
 | 询问有哪些 Team 能写简报。 | 能看到目录，没有 Team 接管对话。 |
@@ -306,6 +306,6 @@ Leader 对照用户目标和团队指令判断进度，决定继续工作、请�
 | Harness 无法唤醒订阅者。 | 可以运行 briefing，在接管对话前拒绝激活 shipyard。 |
 | shipyard 的开发成员发布 `changes.ready`。 | 仅唤醒验收成员。评审成员仍可读取该版本。 |
 | 开发成员尝试发布 `verification.passed`。 | 发布失败，无人被唤醒。 |
-| 评审成员忙碌时 Shipper 报告 MR 更新。 | Leader 收到通知，评审成员在当前工作结束后收到新版本的消息引用。 |
+| 评审成员忙碌时 Steward 报告 MR 更新。 | Leader 收到通知，评审成员在当前工作结束后收到新版本的消息引用。 |
 
 完整例子见[简报团队模板](../template/briefing/TEAM.md)和[研发交付团队](../teams/shipyard/TEAM.md)。

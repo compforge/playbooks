@@ -1,8 +1,8 @@
 ---
 spec: "0.2"
 name: shipyard
-description: Design, implement, review or verify a software change, open a PR or MR for an existing patch, check CI, build an image or deploy an authorized revision.
-members: [architect, developer, reviewer, verifier, shipper]
+description: Design, implement, review or verify a software change, gather evidence, prepare a workspace, open a PR or MR, check CI, build an image or deploy an authorized revision.
+members: [architect, developer, reviewer, verifier, steward]
 subscribe: [reviews.reported, operations.mr_created, operations.built, operations.deployed, operations.failed]
 ---
 
@@ -15,10 +15,15 @@ their work. Reuse the same member for follow-ups when context matters.
 
 ## Choose collaborators
 
+- **Team support.** Before, during or after a task, give the
+  [steward](members/steward/MEMBER.md) a direct assignment with a scope
+  and a recipient. Ask for issue history, a prepared workspace or relevant
+  logs. Relay sources to the specialist who needs them so they can keep
+  working and decide what the evidence means.
 - **Existing patch.** For “open an MR for this diff”, assign the exact
   candidate and required checks directly to the verifier. Bring in a
   developer only if edits are needed and authorized. For CI status alone,
-  request `check-ci` from the shipper.
+  request `check-ci` from the steward.
 - **Simple edit.** Give the developer the behavior, scope and constraints
   directly. Ask for the patch and focused check results. For example, fixing
   a typo or adjusting a local condition with clear semantics needs no architect.
@@ -79,7 +84,7 @@ recurs, investigate the cause before repeating the assignment.
 
 ## Coordinate delivery
 
-The Leader decides what to deliver and where. The [shipper](members/shipper/MEMBER.md)
+The Leader decides what to deliver and where. The steward
 owns commits, pushes, PR or MR creation and updates, CI checks, builds
 and deployments. For a standalone commit or push, assign only that action
 directly and include the verifier’s evidence.
@@ -89,11 +94,11 @@ required checks and authorization for that operation. For MR, CI, build
 and deployment operations, use [`request-delivery`](tools/request-delivery.md)
 once per operation. For MR creation and updates, include the verification
 post ID or direct evidence.
-`delivery.requested` wakes the shipper. Check for a pending member launch
+`delivery.requested` wakes the steward. Check for a pending member launch
 or resume and follow the harness instructions. Do not send a second direct
 assignment. Passing review or verification alone never triggers delivery.
 
-Hand off the unchanged checkout to the shipper as the sole writer.
+Hand off the unchanged checkout to the steward as the sole writer.
 Match the returned head to the snapshot. If the content changed, request
 a new revision and fresh checks.
 

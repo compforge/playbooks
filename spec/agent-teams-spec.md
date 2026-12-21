@@ -237,7 +237,7 @@ the same role, communication and continuation guarantees.
 ### Member configuration
 
 A Team MAY include `members/<id>/config.json` next to `MEMBER.md`. For example,
-a [shipper](../teams/shipyard/members/shipper/MEMBER.md) handling routine delivery
+a [steward](../teams/shipyard/members/steward/MEMBER.md) handling routine support and delivery
 could use a quicker model on a specific local adapter.
 
 ```json
@@ -355,7 +355,7 @@ goal completion. The Team defines any review or acceptance process.
 
 | Scenario | Observable result |
 | --- | --- |
-| Only the shipper selects a model. The host overrides only its profile. | The shipper uses that model on the selected profile. Other Members inherit host defaults. |
+| Only the steward selects a model. The host overrides only its profile. | The steward uses that model on the selected profile. Other Members inherit host defaults. |
 | A Member supplies a command or an unknown profile. | Activation fails and the original conversation continues. |
 | Two conversations activate shipyard in the same project. | Each has its own Board. A revision in one is invisible to the other and only wakes its own subscribers. |
 | Ask which Teams can help with a brief. | The catalog is visible. No Team takes over. |
@@ -376,7 +376,7 @@ goal completion. The Team defines any review or acceptance process.
 | The harness cannot wake subscribers. | It can run briefing but rejects shipyard before taking over. |
 | A developer posts `changes.ready` in shipyard. | Only the verifier wakes. The reviewer can still read the post. |
 | The developer tries to publish `verification.passed`. | Publication fails and nobody wakes. |
-| The shipper reports an updated MR while the reviewer is busy. | The Leader receives the notice and the reviewer receives the new reference after its current work. |
+| The steward reports an updated MR while the reviewer is busy. | The Leader receives the notice and the reviewer receives the new reference after its current work. |
 
 See the [briefing template](../template/briefing/TEAM.md) and
 [shipyard Team](../teams/shipyard/TEAM.md) for complete examples.

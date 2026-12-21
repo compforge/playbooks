@@ -1,6 +1,6 @@
 ---
 name: request-delivery
-description: Ask the shipper to perform one scoped delivery operation.
+description: Ask the steward to perform one scoped delivery operation.
 operation: write
 topic: delivery.requested
 input:
