@@ -38,6 +38,8 @@ Leader 可以让开发成员追踪查询逻辑，同时让验收成员准备边�
 1. 复制[简报团队模板](template/briefing)，让目录名和 `TEAM.md` 的 `name` 一致。
 2. 描述什么情况下选用这个团队。在正文中给 Leader 写明何时分工、何时询问用户、如何判断可以交付。
 3. 在 `members/` 下为每个角色写一份指令，用 `members` 列出角色标识。由各角色按需引用已有 Skill。
+4. 按需在 `authority/` 下用 `act.md`、`inform.md`、`consult.md` 约定[决策权限](spec/agent-teams-spec.zh-CN.md#决策权限)。
+   某一级别没有规则时，留空或省略对应文件即可。
 
 [规范](spec/agent-teams-spec.zh-CN.md) 定义文件布局、激活、问题路由和实现检查。
 [何时请人决策](teams/shipyard/references/escalation.md)和
