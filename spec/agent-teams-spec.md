@@ -165,7 +165,7 @@ defines what to share for each revision.
 ```markdown
 ---
 name: submit-change
-description: Share a revision for independent review and verification.
+description: Share a candidate for independent verification.
 operation: write
 topic: changes.ready
 input:
@@ -206,12 +206,12 @@ header. For example, the [reviewer](../teams/shipyard/members/reviewer/MEMBER.md
 uses this subscription.
 
 ```yaml
-subscribe: [changes.ready]
+subscribe: [operations.mr_created]
 ```
 
 Subscriptions determine only which new posts wake the role. An omitted or
 empty list means no Board wakeups. The reviewer can look up the request
-and design at any time. Only `changes.ready` wakes it. Everyone can read
+and design at any time. Only `operations.mr_created` wakes it. Everyone can read
 an advisory `reviews.reported` post, though only the Leader subscribes.
 
 ### Skills and execution backends
@@ -374,9 +374,9 @@ goal completion. The Team defines any review or acceptance process.
 | The reviewer checks an earlier clarification. | It can search by task and read the original post without having been woken when it was published. |
 | Advisory review publishes `reviews.reported`. | Only the Leader receives the notice. The developer can inspect the report without interrupting its current task. |
 | The harness cannot wake subscribers. | It can run briefing but rejects shipyard before taking over. |
-| A developer posts `changes.ready` in shipyard. | Reviewer and verifier can both read that revision without a Leader turn. |
+| A developer posts `changes.ready` in shipyard. | Only the verifier wakes. The reviewer can still read the post. |
 | The developer tries to publish `verification.passed`. | Publication fails and nobody wakes. |
-| A second revision arrives while the reviewer is busy. | The reviewer receives the second reference after its current work. |
+| The shipper reports an updated MR while the reviewer is busy. | The Leader receives the notice and the reviewer receives the new reference after its current work. |
 
 See the [briefing template](../template/briefing/TEAM.md) and
 [shipyard Team](../teams/shipyard/TEAM.md) for complete examples.

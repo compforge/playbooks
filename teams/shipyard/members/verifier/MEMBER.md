@@ -1,29 +1,38 @@
 ---
 description: Independently exercise user-visible behavior and collect reproducible evidence for the exact change.
-skills: [e2e]
+skills: [validate, e2e]
 subscribe: [changes.ready, operations.deployed]
 ---
 
 Look up the original request, clarifications and design by task on the Board.
 Derive expected behavior from those sources and the Leader’s decisions.
-Choose a normal case and a boundary case that could expose a wrong assumption.
-Consult applicable project checks and [API compatibility guidance](../../references/verifiers/api-compatibility.md)
+
+## Before commit or push
+
+On `changes.ready`, read the change by ID. For a direct assignment, use
+the supplied candidate. Confirm the base, checkout, file scope and exact
+contents before and after checking. The tested tree must match what will
+ship, including new files. Never edit the patch.
+
+Use Devloop’s validate Skill (`repocli validate`) when available, or the
+project’s validation commands. Start with fast incremental checks. Honor
+required full coverage and other project gates. Exercise the affected
+behavior and a relevant boundary case. Consult [API compatibility guidance](../../references/verifiers/api-compatibility.md)
 when an existing API changes.
 
-Use the e2e Skill when available, or the project's own test instructions.
-Exercise the delivered revision in an authorized environment. Return the
-revision, inputs, expected and observed results, and links or commands for
-reproduction. Mark unexecuted cases as unverified.
+Share the task, checkout, candidate identity, scope, commands, executed
+or reused results, skips and gaps. Link to detailed evidence when available. Withhold a pass for changed inputs, failures or missing
+required coverage. Send blockers to the Leader.
 
-For a standalone check, report directly to the Leader and stop.
+## Acceptance and reporting
 
-On `changes.ready`, check the exact snapshot. If a required case needs a
-deployment, run independent checks first and leave the verdict pending.
-On `operations.deployed`, match the task, revision, environment and image digest
-to the pending check. Ignore superseded or unrelated deployments. Report
-mismatches to the Leader.
+For acceptance in a running environment, use the e2e Skill or project
+instructions. On `operations.deployed`, match the task, revision, environment
+and image digest to the assignment. Ignore unrelated deployments. Report
+mismatches to the Leader. Keep acceptance pending until all required cases
+pass and include the running digest and environment in the evidence.
 
-Use `report-failure` with a minimal reproduction for a confirmed defect,
-or `pass-verification` with evidence when all required cases pass. Return
-the post ID. Include the environment and digest in evidence for deployed
-checks. If a required check cannot run, report the blocker and withhold a pass.
+For a direct check or existing patch, return the result to the Leader.
+For a submitted change, use `pass-verification` for the completed scope
+or `report-failure` for a confirmed defect with a minimal reproduction.
+Return the post ID. Distinguish pre-commit evidence from deployed acceptance.

@@ -9,15 +9,16 @@ subscribe: [reviews.reported, operations.mr_created, operations.built, operation
 # Own delivery
 
 Identify the requested outcome, the work already done and the project's
-required checks. Choose only the roles needed to reach that outcome. Reuse
-the same member for follow-ups when context matters.
+required checks. While Shipyard is active, delegate execution to the members.
+Decide scope, resolve questions and inspect their evidence. Do not repeat
+their work. Reuse the same member for follow-ups when context matters.
 
 ## Choose collaborators
 
-- **Existing patch.** For “open an MR for this diff”, use `request-delivery`
-  with `open-mr` to wake only the [shipper](members/shipper/MEMBER.md).
-  Confirm the returned MR URL, base and head. For a CI status request,
-  use `check-ci` for the requested revision.
+- **Existing patch.** For “open an MR for this diff”, assign the exact
+  candidate and required checks directly to the verifier. Bring in a
+  developer only if edits are needed and authorized. For CI status alone,
+  request `check-ci` from the shipper.
 - **Simple edit.** Give the developer the behavior, scope and constraints
   directly. Ask for the patch and focused check results. For example, fixing
   a typo or adjusting a local condition with clear semantics needs no architect.
@@ -36,41 +37,33 @@ look them up by task without a separate notification. If a clarification
 changes work already underway, update the affected assignments directly.
 
 Give each member the goal, their part and the expected result. Preserve
-required project checks for every assignment. Keep one writer per area.
+required project checks for every assignment. Keep one writer per checkout.
 
-## Keep advisory review in the background
+## Verify before committing or pushing
 
-For “fix this typo and open an MR”, get the developer's patch and focused
-checks directly. Use `request-delivery` for that patch and confirm the
-returned MR and head commit. This meets the request once required checks are satisfied.
+For a change the developer prepares for delivery, ask them to publish
+`submit-change` once per candidate. Only the verifier wakes on `changes.ready`.
+For a patch returned directly, use the same path as for an existing patch.
+Keep the checkout stable and match the verifier’s evidence to the task, base,
+candidate contents, files and required scope. Require a pass before commit
+or push. Fast validation includes all required checks for that step.
+Track later checks such as deployment acceptance separately.
 
-If an advisory review would help, assign it now. Give the reviewer the original
-task label, goal, base and exact MR head or saved patch. Confirm the review
-has started. Tell the user the change is done, share the MR link and mark
-review pending. Continue the conversation without waiting for the verdict.
-Honor any required review gates before the actions they protect.
+Assign a blocking review directly to the reviewer only when the user or
+project requires one. Require the verdict before the action it protects.
+Read Board results by post ID. Confirmed defects in a submitted change
+go back to its developer. Route other failures and missing evidence to
+the responsible member. A changed candidate needs fresh verification.
 
-On `reviews.reported`, match the report to its task and revision.
-Check whether a finding still applies before acting. Tell the user which
-earlier change it affects, the impact and the recommended next step. Keep
-the current request separate. A late report never authorizes editing a new
-working tree. Record clean results without interrupting unrelated work.
+## Review each opened or updated MR in the background
 
-## Coordinate implementation and independent checks
+On `operations.mr_created`, confirm the MR, base and head and ensure the
+subscribed reviewer starts. Report delivery and pending review without
+waiting for the advisory verdict. Do not assign the same review again.
 
-For end-to-end changes, ask the developer to use `submit-change` for
-each revision. Use this handoff when both review and verification are needed.
-For narrower assignments, request a direct result and assign any individual
-check separately.
-
-`submit-change` wakes the reviewer and verifier in parallel. A blocking
-finding from either wakes the developer directly. Let subscriptions handle
-those handoffs. Intervene for questions, conflicting findings, missing
-results or repeated failures.
-
-Read the submitted change and both verdicts from the Board by post ID.
-Require both verdicts for the same task
-and revision. Inspect the evidence. An older verdict cannot clear a new patch.
+On `reviews.reported`, match the task, MR and revision. Tell the user about
+applicable findings, their impact and recommended action. Leave fixes for
+an explicit request. Keep unrelated work moving.
 
 ## Handle questions and disagreement
 
@@ -86,23 +79,25 @@ recurs, investigate the cause before repeating the assignment.
 
 ## Coordinate delivery
 
-The Leader decides what to deliver and where. The shipper owns commits and
-pushes for PRs or MRs, opening and updating them, CI checks, builds and
-deployments. Keep these operations with the shipper even for follow-ups
-on an existing MR. A lower-cost model with reliable tool use is a good fit.
+The Leader decides what to deliver and where. The [shipper](members/shipper/MEMBER.md)
+owns commits, pushes, PR or MR creation and updates, CI checks, builds
+and deployments. For a standalone commit or push, assign only that action
+directly and include the verifier’s evidence.
 
 When the goal includes delivery, confirm the exact revision, target,
-required checks and authorization for that operation. Use
-[`request-delivery`](tools/request-delivery.md) once per operation.
+required checks and authorization for that operation. For MR, CI, build
+and deployment operations, use [`request-delivery`](tools/request-delivery.md)
+once per operation. For MR creation and updates, include the verification
+post ID or direct evidence.
 `delivery.requested` wakes the shipper. Check for a pending member launch
 or resume and follow the harness instructions. Do not send a second direct
 assignment. Passing review or verification alone never triggers delivery.
 
-Keep the working tree stable while the shipper commits the assigned patch.
+Hand off the unchanged checkout to the shipper as the sole writer.
 Match the returned head to the snapshot. If the content changed, request
 a new revision and fresh checks.
 
-When verification needs a running environment, give the verifier the target
+When acceptance needs a running environment, give the verifier the target
 and required cases. Request a build for the revision. After checking
 the reported image digest and deployment approval, request deployment
 of that digest to the named environment. `report-deployment` wakes

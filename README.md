@@ -46,23 +46,24 @@ boundary cases. If the time zone is ambiguous, the Leader asks you. Reply
 “Use the account time zone” and the Leader [records your clarification](teams/shipyard/tools/record-request.md).
 The verifier can check your exact wording when testing the midnight boundary.
 
-Shipyard chooses collaborators for each request. To open or update an MR,
-the Leader uses [`request-delivery`](teams/shipyard/tools/request-delivery.md).
-Only the [shipper](teams/shipyard/members/shipper/MEMBER.md) wakes on
-`delivery.requested`. Passing checks alone never publishes a patch.
-For a small edit, the developer can return the patch directly. The Leader
-can start an advisory review after the MR opens and continue the conversation.
-Everyone can read the [advisory report](teams/shipyard/members/reviewer/tools/report-review.md).
-Only the Leader wakes when it arrives.
-
-For combined review and verification, the developer uses
+For a change headed for delivery, the developer uses
 [`submit-change`](teams/shipyard/members/developer/tools/submit-change.md).
-The harness validates the payload and wakes the
-[reviewer](teams/shipyard/members/reviewer/MEMBER.md) and
-[verifier](teams/shipyard/members/verifier/MEMBER.md) in parallel.
-If a midnight record is missing, the verifier reports a reproduction.
-The developer receives it directly and publishes a revised patch for both
-to check. Required project checks apply throughout.
+Only the [verifier](teams/shipyard/members/verifier/MEMBER.md) wakes.
+If a midnight record is missing, the developer receives a reproduction
+and submits the fix for verification. For an existing patch, the Leader
+can assign verification directly.
+
+Before commit or push the verifier runs fast checks on the exact candidate,
+including all required project checks for that step. For an authorized MR,
+the Leader sends [`request-delivery`](teams/shipyard/tools/request-delivery.md)
+with the evidence. Only the [shipper](teams/shipyard/members/shipper/MEMBER.md)
+wakes. It confirms the patch still matches the report and opens or updates
+the MR.
+
+The MR post wakes the [reviewer](teams/shipyard/members/reviewer/MEMBER.md).
+The Leader shares the MR link without waiting for the
+[advisory report](teams/shipyard/members/reviewer/tools/report-review.md).
+Only the Leader wakes on that report. Required review gates still apply.
 
 These examples use the 0.2 draft. Check your harness for support for
 `MEMBER.md` and generated tools before installing. See
