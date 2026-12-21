@@ -47,6 +47,9 @@ For a Team that needs only assignments and answers, see the
    body, including when to delegate, ask the user and deliver.
 3. Add a file under `members/` per role, then list the role IDs in `members`.
    Reference existing Skills on the roles that use them.
+4. Optionally add [authority rules](spec/agent-teams-spec.md#authority) in
+   `authority/act.md`, `inform.md` and `consult.md`. Leave a file blank or
+   omit it to supply no rules for that level.
 
 The [specification](spec/agent-teams-spec.md) covers file layout, activation,
 question routing and checks for implementers. Team-specific practices such as

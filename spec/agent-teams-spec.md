@@ -53,7 +53,7 @@ the claim. If a missing fact changes the comparison, ask the Leader for it.
 
 ### File format
 
-Each definition MUST be UTF-8 Markdown with a YAML mapping between lines
+`TEAM.md` and `members/<id>.md` MUST be UTF-8 Markdown with a YAML mapping between lines
 containing only `---`, starting on the first line, followed by a nonempty
 instruction body. Keys MUST be unique. Strings MUST contain non-whitespace
 text. Quote values that YAML would otherwise parse as numbers or booleans.
@@ -78,6 +78,36 @@ A harness MUST reject malformed definitions and unsupported format versions
 before activation, identify the offending file and preserve the current
 conversation. It SHOULD warn about unknown fields and MUST NOT rely on them
 for portable behavior.
+
+### Authority
+
+A Team MAY add an `authority/` directory beside `TEAM.md`. Each file contains
+plain UTF-8 Markdown rules. The filename sets the level. No YAML header or
+registration in `TEAM.md` is required.
+
+| Level | File | When a rule applies |
+| --- | --- | --- |
+| L1 | [`authority/act.md`](../teams/shipyard/authority/act.md) | Act within the assigned scope without a separate notice or approval request. |
+| L2 | [`authority/inform.md`](../teams/shipyard/authority/inform.md) | Notify the named people or roles at the specified point. Continue without waiting for a reply. |
+| L3 | [`authority/consult.md`](../teams/shipyard/authority/consult.md) | Obtain explicit human approval for the action and target before proceeding. Keep independent work moving. |
+
+Describe the action, who takes it and when the rule applies. For L2, name
+the recipients and what to report. For L3, Members go through the Leader.
+Silence and Board messages cannot authorize an action. Approval covers only
+the agreed scope. A change in target requires a decision for the new target.
+
+The harness MUST make applicable rules available to the Leader and Members
+before they act, including when a Board event starts a Member. If rules overlap,
+the highest level governs whether to wait. Keep any required notifications.
+Host permissions and required checks still apply at every level.
+
+The directory and each file are optional. Missing, empty or whitespace-only
+files contribute no rules. If no rule matches, the harness decides how to
+proceed under its own policies. There is no default level.
+
+To change a decision's level, move its rule to the corresponding file.
+For example, a team can move a staging deployment from `consult.md` to
+`inform.md`, then to `act.md` as its rollout process matures.
 
 ### Board
 
@@ -228,6 +258,9 @@ goal completion. The Team defines any review or acceptance process.
 | Two conversations activate shipyard in the same project. | Each has its own Board. A revision in one is invisible to the other and only wakes its own subscribers. |
 | Ask which Teams can help with a brief. | The catalog is visible. No Team takes over. |
 | Ask the briefing Team to compare two proposals. | The Leader starts on that request. The user need not repeat it. |
+| The directory is absent, the files are blank or no rule matches. | The harness applies its own policy without assigning a Team level. |
+| A rule for publishing a report moves from `consult.md` to `inform.md`. | The specified recipient is notified. The Team no longer requires a reply before proceeding. |
+| A Board event triggers an action covered by both `act.md` and `consult.md`. | The action waits for human approval. Other work continues. |
 | A Member asks which budget applies. The user replies “Use the annual budget.” | The Leader routes the answer to that assignment. The Member continues without a second user prompt. |
 | The Member finds conflicting totals. | The Leader can send a follow-up to the same Member and receives its revised finding. |
 | An unrelated chat or a new Team is active when a late result arrives. | The result stays with the original assignment. |
