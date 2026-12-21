@@ -147,6 +147,12 @@ A Team that uses only assignments, questions and results can omit it everywhere.
 
 ### Skills and execution backends
 
+Team collaboration tools cover only reads and writes to shared context.
+Every Member can use general capabilities permitted by its own harness.
+For example, a reviewer can inspect a diff using the harness’s built-in tools
+and publish findings through a Board tool. The `skills` list names relevant
+Skills without restricting access to other Skills the harness makes available.
+
 `TEAM.md` skills belong to the Leader. Each Member has its own references.
 A harness MUST resolve a reference by name through the role's Skill catalog
 and make the result or its unavailability known to that role. Load Skill

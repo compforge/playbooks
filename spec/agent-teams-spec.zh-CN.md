@@ -128,6 +128,10 @@ board:
 
 ### Skill 与执行环境
 
+Team 的协作 Tool 只负责读写共享上下文。每个 Member 都可以使用所在 Harness 允许的通用能力。
+例如，评审成员可以用 Harness 的内置工具查看代码差异，再用 Board 工具发布评审结果。
+`skills` 列出角色需要引用的 Skill，不限制角色使用 Harness 提供的其他 Skill。
+
 `TEAM.md` 的 `skills` 属于 Leader，各成员单独声明自己的 Skill 引用。
 Harness 必须按名称从角色的 Skill 目录中解析引用，并让该角色知道解析结果或不可用原因。
 需要时再加载 Skill 正文。如果角色指令允许，可以采用等效方式。
