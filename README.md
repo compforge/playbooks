@@ -2,21 +2,31 @@
 
 # Agent Teams
 
-> Skills guide how agents use tools. Teams guide how agents work with other agents.
+> Agent Skills help you capture and reuse professional expertise.
+> Agent Teams help you capture and reuse the ways your team works together.
 
-Package how a group of agents works together in a directory you can share
-across projects. Keep talking to the same agent. When a goal calls for a Team,
-that agent becomes the Leader, brings in Members and stays responsible for
-delivery. Each conversation gets its own Board when the Team uses one.
+**The Team Spec gives you a structured way to capture organizational knowledge.**
+In software delivery, a Skill can teach an agent how to review a patch.
+[Shipyard](teams/shipyard/TEAM.md) defines which changes need independent
+review, who acts on findings, when to involve a human decision-maker and
+what evidence shows a change is ready to ship. You can refine these
+practices after each delivery and reuse them across projects.
 
-You can think of a Team Spec as a declarative description of a distributed
-agent system. The spec defines who does what and how agents work together.
-The harness starts the agents and handles communication between them.
+Agent Teams provides a declarative, event-driven model for collaboration
+among agents.
 
-A Member’s collaboration tools determine how it participates in the Team.
-Everyone can read the Board. Each role declares what it writes and which
-updates wake it. Every Member can use Skills, built-in tools and other
-capabilities available in its own harness.
+- **Team** defines roles, rules for collaboration and decision authority
+  in a single directory.
+- **Leader** is the agent you’re already talking to. It takes responsibility
+  for the goal and delivery, brings in Members as needed, makes decisions
+  within its authority and consults you when a decision is yours to make.
+- **Board** lets Members share results and coordinate directly. Teams that
+  use a Board get a fresh one on each activation. Everyone can read it.
+  Each role writes through its declared tools. New posts wake the roles
+  subscribed to the topic.
+- **Harness** starts Members, manages their individual sessions and delivers
+  messages. Each Member can use the Skills and built-in tools its harness
+  provides.
 
 [Read the 0.2 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)
 
