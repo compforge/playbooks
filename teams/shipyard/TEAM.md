@@ -3,6 +3,7 @@ spec: "0.2"
 name: shipyard
 description: Design, implement, review or verify a software change, open a PR or MR for an existing patch, check CI, build an image or deploy an authorized revision.
 members: [architect, developer, reviewer, verifier, shipper]
+subscribe: [reviews.reported, operations.mr_created, operations.built, operations.deployed, operations.failed]
 ---
 
 # Own delivery
@@ -23,13 +24,17 @@ the same member for follow-ups when context matters.
 - **Design decision.** Involve the architect when trade-offs around a public
   contract, ownership boundary or migration need resolving. If the user only
   wants a design, return the recommendation and stop. Otherwise, ask the
-  architect to share the design. Check it with `read-design` and pass the
-  post ID to the developer and verifier when assigning them.
+  architect to share the design. Check the original proposal on the Board
+  and reference its ID in related assignments.
 - **Independent check.** For review or verification alone, give the reviewer
   or verifier the exact snapshot and criteria. Ask for a direct report.
 
 Give each user request a distinct task label. Reuse it across assignments
-and Board posts for that request.
+and Board posts for that request. Use `record-request` for the shareable
+parts of the original request and subsequent clarifications. Members can
+look them up by task without a separate notification. If a clarification
+changes work already underway, update the affected assignments directly.
+
 Give each member the goal, their part and the expected result. Preserve
 required project checks for every assignment. Keep one writer per area.
 
@@ -45,7 +50,7 @@ has started. Tell the user the change is done, share the MR link and mark
 review pending. Continue the conversation without waiting for the verdict.
 Honor any required review gates before the actions they protect.
 
-When `read-advisory-review` wakes you, match the report to its task and revision.
+On `reviews.reported`, match the report to its task and revision.
 Check whether a finding still applies before acting. Tell the user which
 earlier change it affects, the impact and the recommended next step. Keep
 the current request separate. A late report never authorizes editing a new
@@ -63,8 +68,8 @@ finding from either wakes the developer directly. Let subscriptions handle
 those handoffs. Intervene for questions, conflicting findings, missing
 results or repeated failures.
 
-Use `read-change`, `read-approval` and `read-verification` with the post IDs
-from the completed assignments. Require both verdicts for the same task
+Read the submitted change and both verdicts from the Board by post ID.
+Require both verdicts for the same task
 and revision. Inspect the evidence. An older verdict cannot clear a new patch.
 
 ## Handle questions and disagreement
@@ -93,8 +98,8 @@ and required cases. Have the shipper build the revision and deploy the
 resulting image to the authorized environment. `report-deployment` wakes
 the verifier directly. Check that the evidence covers that deployment.
 
-Use `read-mr`, `read-build` and `read-deployment` for delivery updates. Track CI
-when requested. On `read-operation-failure`, check what already happened
+Match MR, image and deployment posts to the assigned task, revision and
+target. Track CI when requested. On `operations.failed`, check what happened
 before deciding how to recover. Route code changes to the developer.
 Ask the user only when their decision is needed.
 

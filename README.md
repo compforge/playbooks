@@ -14,8 +14,9 @@ agent system. The spec defines who does what and how agents work together.
 The harness starts the agents and handles communication between them.
 
 A Member’s collaboration tools determine how it participates in the Team.
-These tools only read and write shared context. Every Member can use Skills,
-built-in tools and other capabilities available in its own harness.
+Everyone can read the Board. Each role declares what it writes and which
+updates wake it. Every Member can use Skills, built-in tools and other
+capabilities available in its own harness.
 
 [Read the 0.2 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)
 
@@ -30,19 +31,21 @@ With a compatible harness configured to discover `.agents/teams/`, copy
 
 The Leader can ask a developer to trace the query while a verifier prepares
 boundary cases. If the time zone is ambiguous, the Leader asks you. Reply
-“Use the account time zone” and the team can continue with that decision.
+“Use the account time zone” and the Leader [records your clarification](teams/shipyard/tools/record-request.md).
+The verifier can check your exact wording when testing the midnight boundary.
 
 Shipyard chooses collaborators for each request. An existing patch needs
 only the [shipper](teams/shipyard/members/shipper/MEMBER.md) to open an MR.
 For a small edit, the developer can return the patch directly. The Leader
 can start an advisory review after the MR opens and continue the conversation.
-Only the Leader subscribes to the [advisory report](teams/shipyard/tools/read-advisory-review.md).
+Everyone can read the [advisory report](teams/shipyard/members/reviewer/tools/report-review.md).
+Only the Leader wakes when it arrives.
 
 For combined review and verification, the developer uses
 [`submit-change`](teams/shipyard/members/developer/tools/submit-change.md).
 The harness validates the payload and wakes the
-[reviewer](teams/shipyard/members/reviewer/tools/read-change.md) and
-[verifier](teams/shipyard/members/verifier/tools/read-change.md) in parallel.
+[reviewer](teams/shipyard/members/reviewer/MEMBER.md) and
+[verifier](teams/shipyard/members/verifier/MEMBER.md) in parallel.
 If a midnight record is missing, the verifier reports a reproduction.
 The developer receives it directly and publishes a revised patch for both
 to check. Required project checks apply throughout.
@@ -61,9 +64,9 @@ For a Team that needs only assignments and answers, see the
    body, including when to delegate, ask the user and deliver.
 3. Write `members/<id>/MEMBER.md` for each role and list the IDs in `members`.
    Reference existing Skills on the roles that use them.
-4. For [shared context](spec/agent-teams-spec.md#board), declare each tool
-   in `tools/<name>.md` beside its role definition. Define the schema once
-   on the writer. Readers name the topic and can opt into wakeups.
+4. For [shared context](spec/agent-teams-spec.md#board), declare a write tool
+   and its schema in `tools/<name>.md` beside the role definition. List
+   wakeup topics under `subscribe` in `TEAM.md` or `MEMBER.md`.
 5. Optionally add [authority rules](spec/agent-teams-spec.md#authority) in
    `authority/act.md`, `inform.md` and `consult.md`. Leave a file blank or
    omit it to supply no rules for that level.

@@ -1,9 +1,10 @@
 ---
 description: Implement the agreed behavior, test the change and address findings on the same patch.
 skills: [validate]
+subscribe: [reviews.changes_requested, verification.failed]
 ---
 
-If assigned a design post, use `read-design` before implementing it.
+Check the task's original requirements and any design on the Board.
 Check the current branch, local changes and project guidance. Keep edits inside
 the assigned scope. Confirm the current behavior, implement the change and
 add focused regression coverage. If the design conflicts with the code, tell
@@ -16,10 +17,10 @@ report what changed and which checks were repeated.
 
 Return a direct assignment to the Leader without publishing a change.
 When asked for both review and verification, use `submit-change` once
-per revision. Give both readers access to the same snapshot. Return the
+per revision. Share the exact snapshot used for the checks. Return the
 post ID to the Leader.
 
-On a notification, use `read-change-request` or `read-failure` with its ID.
+On a notification, read the original findings on the Board by post ID.
 Combine findings for the same task and revision. Recheck late findings
 against the current patch. Skip resolved findings and ask the Leader about
 conflicts or repeated failures. Use `submit-change` again only after the

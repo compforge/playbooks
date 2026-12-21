@@ -68,6 +68,7 @@ The following fields apply to `TEAM.md` and `MEMBER.md`.
 | `name` | Team, required | Team identifier. Must match the directory name. |
 | `description` | Both, required | When to use this Team, or what this Member contributes. |
 | `members` | Team, required | Nonempty list of distinct available roles. Listing a role does not start it. Order has no scheduling meaning. |
+| `subscribe` | Both, optional | Distinct, exact Board topics that wake this role. Defaults to `[]`. |
 | `skills` | Both, optional | List of distinct Skill names available for the role to request. |
 | `spec` | Team, optional | Format version as a string. Omission means `"0.2"`. |
 
@@ -115,30 +116,46 @@ For example, a team can move a staging deployment from `consult.md` to
 
 ### Board
 
-A **Board** holds shared context for one Team activation in one conversation.
-The Team declares collaboration tools in Markdown. The harness generates and
-runs them. Each tool binds one operation to one topic. This excerpt from
-[shipyard](../teams/shipyard/TEAM.md) shows how the pieces fit together.
+**Read broadly, write selectively, wake selectively.**
+
+A Board holds shared context for one Team activation in one conversation.
+Every member can access the shared context. Each member decides what to
+read, declares what it contributes, and subscribes to what requires its
+attention. The same rules apply to the Leader.
+
+#### Read original posts on demand
+
+For a Team using a Board, the harness MUST let every role list topics and
+post history, search across topics and retrieve full posts by ID, for
+example through `board_list`, `board_search` and `board_read`. This includes
+earlier posts in the activation, even for a role with no tools or
+subscriptions of its own. The harness SHOULD load content on demand and
+avoid injecting every update into every session. Reading MUST NOT create
+a subscription, wake a role or confer write access.
+
+Teams SHOULD preserve original evidence or source references suitable for
+all participants. Private sessions stay private. Access to a post grants
+no access to external resources it references. This excerpt shows part of
+[shipyard](../teams/shipyard/TEAM.md).
 
 ```text
 shipyard/
 ├── TEAM.md
-├── tools/                          # Leader
-│   └── read-change.md
+├── tools/record-request.md
 └── members/
     ├── developer/
     │   ├── MEMBER.md
     │   └── tools/submit-change.md
     └── reviewer/
         ├── MEMBER.md
-        └── tools/read-change.md
+        └── tools/report-review.md
 ```
 
-The harness MUST discover Leader tools in `tools/*.md` at the Team root and
-Member tools in `members/<id>/tools/*.md` for each listed Member. Each
-directory grants tools only to its own role. An absent or empty directory
-grants no Board access. A Team using only assignments and answers can omit
-all tool directories.
+The harness MUST discover and generate write tools for the Leader from
+`tools/*.md` at the Team root and for each listed Member from its own
+`members/<id>/tools/*.md`. An absent or empty directory grants no writes.
+A Team using only assignments and answers can omit all tools and
+subscriptions and run without a Board.
 
 #### Writers define the data contract
 
@@ -167,42 +184,35 @@ Publish once per immutable revision. Include the agreed behavior in the
 summary and the checks run, observed results and gaps in the evidence.
 ```
 
-#### Readers reference the topic
+| Field | Meaning |
+| --- | --- |
+| `name` | Filename without `.md`. Uses the role identifier syntax and is unique within the role. |
+| `description` | Helps the role select the tool. |
+| `operation` | Always `write`. |
+| `topic` | Exact `channel.event`. Both parts MUST match `^[a-z][a-z0-9_-]*$`. |
+| `input` | JSON Schema (2020-12) for the payload. The root type MUST be `object`. References stay within this schema. |
 
-The [reviewer’s tool](../teams/shipyard/members/reviewer/tools/read-change.md)
-uses the same contract by topic. The verifier also subscribes. The Leader
-can read the same post without waking on each submission.
+All fields are required. The body explains when to publish and what
+evidence to include. Each topic MUST have exactly one write tool and MAY
+have zero subscribers. The harness MUST reject legacy role-level `board`
+fields, unknown tool fields, invalid schemas, duplicate writers and
+subscriptions without a writer. Tool files MUST NOT declare executable
+implementations. The harness MUST never execute their bodies as scripts.
 
-```markdown
----
-name: read-change
-description: Inspect the revision submitted for review.
-operation: read
-topic: changes.ready
-subscribe: true
----
+#### Roles choose which posts wake them
 
-Read the triggering post by ID. Compare its base and revision even if the
-working tree has moved on.
+Declare `subscribe` in the Leader’s `TEAM.md` or a Member’s `MEMBER.md`
+header. For example, the [reviewer](../teams/shipyard/members/reviewer/MEMBER.md)
+uses this subscription.
+
+```yaml
+subscribe: [changes.ready]
 ```
 
-| Field | Applies to | Meaning |
-| --- | --- | --- |
-| `name` | Required | Filename without `.md`. Uses the role identifier syntax and is unique within the role. |
-| `description` | Required | Helps the role select the tool. |
-| `operation` | Required | Either `read` or `write`. |
-| `topic` | Required | Exact `channel.event`. Both parts MUST match `^[a-z][a-z0-9_-]*$`. |
-| `input` | Required on writers only | JSON Schema (2020-12) for the payload. The root type MUST be `object`. References stay within this schema. |
-| `subscribe` | Optional on readers only | Boolean, default `false`. When true, new posts wake the role. |
-
-The body explains when to use the tool and how to handle results. Every
-declared topic MUST have exactly one write tool and MAY have many readers.
-The harness MUST derive the payload schema of each reader from the writer’s
-`input`. Writing grants no read access. Tool declarations are the sole source
-of Board grants. The harness MUST reject legacy role-level `board` fields,
-unknown or misplaced tool fields, invalid schemas and unresolved topics.
-Tool files MUST NOT declare executable implementations. The harness MUST
-treat their bodies as instructions and never execute them as scripts.
+Subscriptions determine only which new posts wake the role. An omitted or
+empty list means no Board wakeups. The reviewer can look up the request
+and design at any time. Only `changes.ready` wakes it. Everyone can read
+an advisory `reviews.reported` post, though only the Leader subscribes.
 
 ### Skills and execution backends
 
@@ -276,33 +286,30 @@ subject to the host's authorization rules.
    activation and preserve the conversation. It MUST NOT silently substitute
    Leader forwarding. A failure discovered when starting an external Member
    MUST be reported to the Leader.
-2. **Generate and bind tools.** The harness MUST expose the declared tools,
-   descriptions and instructions to their roles through native tools, MCP
-   or an equivalent adapter. Bind the role, activation, operation and topic
-   outside caller control. Check access on every call, including reads by ID.
-   Storage and transport are implementation choices.
+2. **Bind tools.** The harness MUST bind general reads to the current
+   activation and supply each role only its own declared write tools,
+   descriptions and instructions. Bind the writer and topic outside caller
+   control. Check the activation on every operation, including listing,
+   search and retrieval by ID. Native tools, MCP or equivalent adapters
+   can provide these capabilities.
 3. **Publish and read.** The harness MUST validate writes against `input`
-   before appending a post to the bound topic. Return a unique ID within the
-   activation. Each post contains its ID, author role, topic and validated
-   payload. A read tool MUST accept a post ID and return the matching post
-   on its own topic. It MAY also list that topic's history. Reject IDs from
-   other topics or activations. Make the post readable before waking
-   subscribers. Rejected writes MUST neither persist nor trigger wakeups.
-   Session histories stay private. Board posts cannot grant approval for actions.
+   before appending a post to the bound topic. Return a unique ID within
+   the activation. Each post contains its ID, author role, topic and full
+   original payload. Make the post readable before waking subscribers.
+   Rejected writes MUST neither persist nor trigger wakeups. Board posts
+   cannot grant approval for actions.
 4. **Wake subscribers.** Subscriptions take effect at activation, even for
-   roles that have never run. For each matching post the harness MUST start
-   or resume the subscriber, or queue the notification if busy, without
-   requiring a Leader turn. Include the author, topic and a retrievable
-   message reference. Exclude the author and notify each recipient at most
-   once per post. Batching MUST preserve each reference. Report delivery
-   failures to the Leader.
-5. **Isolate activations.** Any runtime subscription changes or thread
-   notifications MUST stay within the role's declared read topics. Ending
-   an activation MUST revoke bindings and stop pending notifications. A new
-   activation MUST NOT inherit messages, permissions or subscriptions.
-   Concurrent conversations MUST have independent Boards, even when they use
-   the same Team in the same project. A post in one MUST NOT wake a role in
-   the other.
+   roles that have never run. A new post wakes only exact topic subscribers,
+   excluding its author. The harness MUST start or resume these roles, or
+   queue the notice if busy, without requiring a Leader turn. Deliver each
+   post at most once per recipient with the author, topic and a retrievable
+   reference. Batching MUST preserve each reference. Report delivery failures
+   to the Leader. Assignments and answers can still wake roles independently.
+5. **Isolate activations.** Ending an activation MUST revoke bindings and
+   stop pending notifications. A new activation MUST NOT inherit messages,
+   permissions or subscriptions. Concurrent conversations MUST have independent
+   Boards even for the same Team and project. Posts in one stay inaccessible
+   to the other and cannot cause wakeups there.
 
 ### Keep responsibility for the goal
 
@@ -332,11 +339,11 @@ goal completion. The Team defines any review or acceptance process.
 | An unrelated chat or a new Team is active when a late result arrives. | The result stays with the original assignment. |
 | A requested Skill is missing. | The affected role sees the missing reference and can report a blocker or use an allowed alternative. |
 | A listed role has no definition. | Activation fails with the missing path. The previous conversation remains usable. |
-| Only the Leader has a read tool. | A Member cannot read the post even with its ID. |
-| Two tools write the same topic or a reader has no writer. | Activation fails with the topic and affected files. |
+| A Member with no writers or subscriptions receives an assignment. | It can list, search and retrieve earlier posts in this activation. Reading causes no subscriptions or wakeups. |
+| Two tools write the same topic or a subscription has no writer. | Activation fails with the topic and affected files. |
 | The developer submits a change without `revision`. | The write fails without storing a post or waking anyone. |
-| The reviewer reads `changes.ready`. | The data matches the writer’s schema. IDs from other topics in the same channel are rejected. |
-| Advisory review publishes `reviews.reported`. | Only the Leader receives the notice. The developer continues its current task. |
+| The reviewer checks an earlier clarification. | It can search by task and read the original post without having been woken when it was published. |
+| Advisory review publishes `reviews.reported`. | Only the Leader receives the notice. The developer can inspect the report without interrupting its current task. |
 | The harness cannot wake subscribers. | It can run briefing but rejects shipyard before taking over. |
 | A developer posts `changes.ready` in shipyard. | Reviewer and verifier can both read that revision without a Leader turn. |
 | The developer tries to publish `verification.passed`. | Publication fails and nobody wakes. |

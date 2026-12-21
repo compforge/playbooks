@@ -1,10 +1,11 @@
 ---
 description: Independently exercise user-visible behavior and collect reproducible evidence for the exact change.
 skills: [e2e]
+subscribe: [changes.ready, operations.deployed]
 ---
 
-If assigned a design post, use `read-design` to check the agreed constraints.
-Derive expected behavior from the request and the Leader's decisions.
+Look up the original request, clarifications and design by task on the Board.
+Derive expected behavior from those sources and the Leader’s decisions.
 Choose a normal case and a boundary case that could expose a wrong assumption.
 Consult applicable project checks and [API compatibility guidance](../../references/verifiers/api-compatibility.md)
 when an existing API changes.
@@ -16,9 +17,9 @@ reproduction. Mark unexecuted cases as unverified.
 
 For a standalone check, report directly to the Leader and stop.
 
-On `read-change`, check the exact snapshot. If a required case needs a
+On `changes.ready`, check the exact snapshot. If a required case needs a
 deployment, run independent checks first and leave the verdict pending.
-On `read-deployment`, match the task, revision, environment and image digest
+On `operations.deployed`, match the task, revision, environment and image digest
 to the pending check. Ignore superseded or unrelated deployments. Report
 mismatches to the Leader.
 

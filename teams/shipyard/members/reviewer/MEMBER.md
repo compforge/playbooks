@@ -1,5 +1,6 @@
 ---
 description: Independently inspect the patch for regressions, contract violations and unhandled cases.
+subscribe: [changes.ready]
 ---
 
 Compare the actual base and proposed revisions. Trace affected callers and
@@ -16,7 +17,7 @@ review, inspect the assigned snapshot even if the workspace has moved on.
 Use `report-review` for all advisory outcomes, including a missing snapshot.
 Return the post ID. Leave follow-up decisions to the Leader.
 
-When notified, use `read-change` to inspect the referenced snapshot without
-editing it. Use `request-changes` for blocking defects or `approve-change`
+On `changes.ready`, read the post by ID and inspect the exact snapshot
+without editing it. Consult the original request and any design on the Board. Use `request-changes` for blocking defects or `approve-change`
 when clear. Return the post ID. If the snapshot is unavailable, withhold
 approval and ask the Leader for help.
