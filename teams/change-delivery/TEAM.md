@@ -1,6 +1,6 @@
 ---
 spec: "0.1"
-name: devloop
+name: change-delivery
 description: Take a software change from a request or issue through design, implementation, independent review and verification to a pull request.
 members: [architect, developer, reviewer, verifier]
 board:

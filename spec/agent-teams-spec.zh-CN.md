@@ -71,7 +71,7 @@ description: 追溯争议主张的原始出处，解释证据之间的冲突。
 ### Board
 
 **Board** 保存一次 Team 激活期间各角色主动共享的消息。每个角色可以声明自己能读写哪些频道，
-以及哪些消息会唤醒自己。例如，[devloop 的评审成员](../teams/devloop/members/reviewer.md)
+以及哪些消息会唤醒自己。例如，[change-delivery 的评审成员](../teams/change-delivery/members/reviewer.md)
 在 YAML 头部声明了以下字段。
 
 ```yaml
@@ -183,9 +183,9 @@ Leader 对照用户目标和团队指令判断进度，决定继续工作、请�
 | 已列出的成员缺少定义文件。 | 激活失败并指出缺失路径，原对话仍可使用。 |
 | Leader 有读权限，成员省略了 `board`。 | 该成员没有 Board 工具，猜到消息 ID 也无法读取。 |
 | 角色订阅了不可读频道的主题。 | 激活失败，指出出错的文件。 |
-| Harness 无法唤醒订阅者。 | 可以运行 briefing，在接管对话前拒绝激活 devloop。 |
-| devloop 的开发成员发布 `changes.ready`。 | 评审与验收成员都能读取该版本，无需 Leader 中转。 |
+| Harness 无法唤醒订阅者。 | 可以运行 briefing，在接管对话前拒绝激活 change-delivery。 |
+| change-delivery 的开发成员发布 `changes.ready`。 | 评审与验收成员都能读取该版本，无需 Leader 中转。 |
 | 开发成员尝试发布 `verification.passed`。 | 发布失败，无人被唤醒。 |
 | 评审成员忙碌时新版本到达。 | 当前工作结束后，评审成员收到新版本的消息引用。 |
 
-完整例子见[简报团队模板](../template/briefing/TEAM.md)和[研发交付团队](../teams/devloop/TEAM.md)。
+完整例子见[简报团队模板](../template/briefing/TEAM.md)和[研发交付团队](../teams/change-delivery/TEAM.md)。
