@@ -7,6 +7,9 @@
 把一支团队的分工和协作经验写进可以跨项目复用的目录。用户把目标交给一位 Leader。
 Leader 决定邀请哪些成员、处理成员的疑问，并对最终交付负责。
 
+Team Spec 可以看成一套分布式 Agent 系统的声明式描述。
+规范写明谁负责什么、彼此如何协作。Harness 负责启动 Agent 并在它们之间传递消息。
+
 [阅读 0.1 草案](spec/agent-teams-spec.zh-CN.md) · [复制模板](template/briefing/TEAM.md) · [查看研发交付团队](teams/feature-delivery/TEAM.md)
 
 ## 体验一次委托
