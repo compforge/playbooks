@@ -24,11 +24,13 @@ Leader 可以让开发成员追踪查询逻辑，同时让验收成员准备边�
 如果项目里没有约定按哪个时区划分日期，Leader 会来问你。你只需回答「按账号时区」，
 团队就能带着这个决定继续工作。
 
-[devloop](teams/devloop/TEAM.md) 使用 [Teamwork](https://github.com/compforge/teamwork)
-提供的可选 Board 扩展。开发成员发布 `changes.ready`，评审和验收成员就会并行开始检查。
+[devloop](teams/devloop/TEAM.md) 需要 Harness 支持 [Board](spec/agent-teams-spec.zh-CN.md#board)。
+各角色分别声明频道权限和订阅。开发成员发布 `changes.ready`，评审和验收成员就会并行开始检查。
 如果发现漏掉了零点的记录，验收成员会发布 `verification.failed` 并附上复现步骤。
 开发成员直接收到通知，修复后发布新版本，触发两人重新检查。
-在不支持订阅的 Harness 上，Leader 会负责转交任务和结果。
+
+[Teamwork](https://github.com/compforge/teamwork) 为 DSH 实现了 Board。
+只需分派任务和问答的 Team 可以参考[简报团队模板](template/briefing/TEAM.md)。
 
 ## 编写一个 Team
 

@@ -27,12 +27,16 @@ The Leader can ask a developer to trace the query while a verifier prepares
 boundary cases. If the time zone is ambiguous, the Leader asks you. Reply
 “Use the account time zone” and the team can continue with that decision.
 
-The [devloop Team](teams/devloop/TEAM.md) uses the optional Board extension
-from [Teamwork](https://github.com/compforge/teamwork). A `changes.ready` post
-wakes the reviewer and verifier in parallel. If a midnight record is missing,
+The [devloop Team](teams/devloop/TEAM.md) requires [Board](spec/agent-teams-spec.md#board)
+support. Each role declares its channel permissions and subscriptions.
+A `changes.ready` post wakes the reviewer and verifier in parallel.
+If a midnight record is missing,
 the verifier posts `verification.failed` with a reproduction. The developer
 receives it directly and publishes a revised patch for both to check.
-On a harness without subscriptions, the Leader coordinates the same handoffs.
+
+[Teamwork](https://github.com/compforge/teamwork) implements Board for DSH.
+For a Team that needs only assignments and answers, see the
+[briefing template](template/briefing/TEAM.md).
 
 ## Author a Team
 

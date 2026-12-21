@@ -5,7 +5,8 @@
 A **Team** is a directory of instructions that an agent harness can discover and
 activate for a conversation. One **Leader** owns the user's goal. The Leader
 can bring in **Members** with distinct responsibilities and keep working with
-them as the goal evolves.
+them as the goal evolves. A Team can also use a [Board](#board) to share
+work and wake Members when relevant messages arrive.
 
 The author decides how the team works. The harness supplies discovery, role
 activation and communication. The words **MUST**, **SHOULD** and **MAY** mark
@@ -61,6 +62,7 @@ text. Quote values that YAML would otherwise parse as numbers or booleans.
 | `description` | Both, required | When to use this Team, or what this Member contributes. |
 | `members` | Team, required | Nonempty list of distinct role identifiers. Order has no scheduling meaning. |
 | `skills` | Both, optional | List of distinct Skill names available for the role to request. |
+| `board` | Both, optional | This role’s channel permissions and initial event subscriptions. |
 | `spec` | Team, optional | Format version as a string. Omission means `"0.1"`. |
 
 Team and role identifiers MUST match `^[a-z0-9]+(-[a-z0-9]+)*$`. The role
@@ -74,6 +76,41 @@ A harness MUST reject malformed definitions and unsupported format versions
 before activation, identify the offending file and preserve the current
 conversation. It SHOULD warn about unknown fields and MUST NOT rely on them
 for portable behavior.
+
+### Board
+
+A **Board** holds messages shared during one Team activation. Declare what
+each role can read and publish, and which posts should wake it. For example,
+the [devloop reviewer](../teams/devloop/members/reviewer.md) has this mapping
+in its YAML header.
+
+```yaml
+board:
+  read: [changes]
+  write: [reviews]
+  subscribe: [changes.ready]
+```
+
+The reviewer can read every post in `changes`. Publishing `changes.ready`
+wakes the reviewer, while publishing `changes.draft` leaves it idle. The
+reviewer can publish `reviews.changes_requested` to wake the developer.
+The role instructions define what each event means and what evidence to post.
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `read` | Yes | Channels the role can list, read and subscribe to. |
+| `write` | Yes | Channels the role can publish to. Writing does not grant read access. |
+| `subscribe` | No | Initial list of exact topics that wake the role. Defaults to `[]`. |
+
+Each value MUST be a list of distinct strings. An empty list grants nothing
+in that direction. A topic is exactly `channel.event`. Both parts MUST match
+`^[a-z][a-z0-9_-]*$`. Every subscription MUST name a readable channel.
+The harness MUST reject malformed mappings, including unknown keys inside
+`board`, before activation.
+
+In `TEAM.md`, `board` applies only to the Leader. A Member declares its own
+access. Omitting `board` grants no Board access, including for the Leader.
+A Team that uses only assignments, questions and results can omit it everywhere.
 
 ### Skills and execution backends
 
@@ -112,11 +149,13 @@ session IDs and workspace bindings belong to the deployment.
 
 ### Work together
 
-The Leader chooses when to involve a Member. The harness MUST let the Leader
-start a listed Member with its own instructions, the shared goal, a concrete
-assignment and relevant context. It MUST support sending that Member follow-up
-work with the context needed to continue. A Member's instructions apply only
-to that role.
+The Leader can assign work directly. A Board subscription can also start a
+Member. In either case the harness MUST provide that Member's instructions,
+the shared goal and the context needed to act. For direct work, include the
+Leader's assignment. For a subscription, include the triggering message
+reference so the Member can read it and follow its role instructions.
+The harness MUST support sending follow-up work to the same Member with the
+context needed to continue. A Member's instructions apply only to that role.
 
 A Member MUST be able to raise a question or blocker before finishing. The
 harness MUST deliver questions, decisions and results to the intended recipient
@@ -128,6 +167,38 @@ When the user owns a decision, ask a focused question and keep independent work
 moving where possible. An answer MUST reach the waiting Member through the Leader
 without requiring another instruction to continue. Permission requests remain
 subject to the host's authorization rules.
+
+### Bind tools and deliver Board events
+
+1. **Check capabilities.** Before activation the harness MUST validate all
+   roles and check that it can supply the declared operations and wakeups.
+   If it cannot, it MUST identify the role and missing capability, reject
+   activation and preserve the conversation. It MUST NOT silently substitute
+   Leader forwarding. A failure discovered when starting an external Member
+   MUST be reported to the Leader.
+2. **Bind tools to roles.** The harness MUST make only the granted operations
+   available to each role, through native tools, MCP or an equivalent adapter.
+   It MUST derive the role and activation from the binding and check access on
+   every operation, including listing and reading by ID. Tool names, storage
+   and transport are implementation choices. A Member's own harness only
+   needs to support the supplied tools and follow-up work.
+3. **Publish and read.** Each accepted post MUST have an ID unique within
+   the activation, its author's role, a topic and nonempty text. Readers
+   MUST be able to retrieve it before a wakeup is delivered. A rejected
+   post MUST cause no wakeups. Each role's session history remains private.
+   Board messages cannot grant approval for actions.
+4. **Wake subscribers.** Subscriptions take effect at activation, even for
+   roles that have never run. For each matching post the harness MUST start
+   or resume the subscriber, or queue the notification if busy, without
+   requiring a Leader turn. Include the author, topic and a retrievable
+   message reference. Exclude the author and notify each recipient at most
+   once per post. Batching MUST preserve each reference. Report delivery
+   failures to the Leader.
+5. **Isolate activations.** Runtime subscription changes MAY affect future
+   posts within readable channels. Thread replies MAY also notify prior
+   participants with read access. The same delivery rules apply. Ending an
+   activation MUST revoke its tools and stop pending notifications. A new
+   activation MUST NOT inherit messages, permissions or subscriptions.
 
 ### Keep responsibility for the goal
 
@@ -153,6 +224,12 @@ goal completion. The Team defines any review or acceptance process.
 | An unrelated chat or a new Team is active when a late result arrives. | The result stays with the original assignment. |
 | A requested Skill is missing. | The affected role sees the missing reference and can report a blocker or use an allowed alternative. |
 | A listed role has no definition. | Activation fails with the missing path. The previous conversation remains usable. |
+| A role omits `board` while the Leader has read access. | The role has no Board tools and cannot read by guessing an ID. |
+| A subscription names an unreadable channel. | Activation fails and identifies the offending file. |
+| The harness cannot wake subscribers. | It can run briefing but rejects devloop before taking over. |
+| A developer posts `changes.ready` in devloop. | Reviewer and verifier can both read that revision without a Leader turn. |
+| The developer tries to publish `verification.passed`. | Publication fails and nobody wakes. |
+| A second revision arrives while the reviewer is busy. | The reviewer receives the second reference after its current work. |
 
 See the [briefing template](../template/briefing/TEAM.md) and
 [devloop Team](../teams/devloop/TEAM.md) for complete examples.

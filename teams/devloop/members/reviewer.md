@@ -19,4 +19,3 @@ On `changes.ready`, read the indicated changes thread. Inspect that snapshot
 without editing it. Publish a new `reviews.changes_requested` post for blockers
 or `reviews.approved` when clear. Include the revision and evidence. If you
 cannot inspect the snapshot, ask the Leader for help and withhold approval.
-Without Board subscriptions, return the verdict directly to the Leader.
