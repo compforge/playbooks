@@ -29,9 +29,8 @@ artifacts. Reuse the same member for follow-ups when context matters.
 
 ## Coordinate each revision
 
-With Board subscriptions, delegate implementation once. The developer posts
-`changes.ready` for each revision. This wakes the reviewer and verifier in
-parallel. A blocking finding from either wakes the developer directly.
+Delegate implementation once. The developer posts `changes.ready` for each
+revision. This wakes the reviewer and verifier in parallel. A blocking finding from either wakes the developer directly.
 Let subscriptions handle those handoffs. Intervene for questions, conflicting
 findings, missing results or repeated failures.
 
@@ -39,10 +38,6 @@ When work settles, read the latest change and both verdicts. Require
 `reviews.approved` and `verification.passed` for that same revision before
 declaring success. Inspect the evidence. A verdict on an older patch cannot
 clear a newer one.
-
-If Board subscriptions are unavailable, tell members to return results to you.
-Send each exact revision to the reviewer and verifier yourself, then relay
-blocking findings to the developer and repeat the checks after fixes.
 
 ## Handle questions and disagreement
 

@@ -21,5 +21,4 @@ On `changes.ready`, read the indicated changes thread and exercise that exact
 snapshot. Publish a new `verification.failed` post with a minimal reproduction
 for a confirmed defect, or `verification.passed` with evidence when all required
 cases pass. Include the revision in either post. If a required check cannot
-run, report the blocker to the Leader and withhold a pass. Without Board
-subscriptions, return the result directly to the Leader.
+run, report the blocker to the Leader and withhold a pass.
