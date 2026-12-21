@@ -2,19 +2,20 @@
 
 # Agent Teams
 
-> Skills 指导 Agent 如何使用工具。Teams 指导 Agent 如何与其他 Agent 协作。
+> Agent Skills 让人积累和复用专业技能，Agent Teams 让人积累和复用组织经验。
 
-把一支团队的分工和协作经验写进可以跨项目复用的目录。你可以一直和同一个 Agent 对话。
-遇到适合团队协作的任务，当前 Agent 担任 Leader，按需邀请成员并对交付负责。
-如果团队使用 Board，每段对话都有自己独立的 Board。
+**Team Spec 为积累组织经验提供了一个结构化的载体。** 以软件交付为例，如何评审一份补丁，可以写成 Skill。
+在 [Shipyard](teams/shipyard/TEAM.md) 中，哪些改动需要独立评审、发现问题后由谁跟进、
+何时需要请人决策、凭哪些证据判断可以交付，都有明确的约定。
+你可以在每次交付后完善这些约定，并在其他项目中复用。
 
-Team Spec 可以看成一套分布式 Agent 系统的声明式描述。
-规范写明谁负责什么、彼此如何协作。
-Harness 负责启动 Agent 并在它们之间传递消息。
+Agent Teams 提供了一种声明式、事件驱动的多 Agent 协作模型。
 
-一个 Member 拥有哪些协作 Tool，就决定了它能以什么方式参与团队协作。
-Board 全员可读，按职责写入，按需唤醒。Harness 提供通用读取工具，角色声明自己能写入什么、
-哪些更新需要唤醒自己。每个 Member 都可以通过所在 Harness 的 Skill、内置工具等获得通用能力。
+- **Team** 在一个目录中声明角色分工、协作规则和决策权限。
+- **Leader** 由你正在对话的 Agent 担任。它对目标和交付负责，按需邀请成员，在权限范围内做决策，需要你决定时向你提问。
+- **Board** 让成员共享成果、自主协作。使用 Board 的团队每次激活时都会获得独立的 Board。
+  全员可读，各角色通过声明的工具写入。新消息会唤醒订阅相应主题的角色。
+- **Harness** 负责启动成员、管理各自的会话并投递消息。每个成员都可以使用所在 Harness 提供的 Skill 和内置工具。
 
 [阅读 0.2 草案](spec/agent-teams-spec.zh-CN.md) · [复制模板](template/briefing/TEAM.md) · [查看研发交付团队](teams/shipyard/TEAM.md)
 
