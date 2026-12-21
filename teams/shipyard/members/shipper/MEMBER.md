@@ -13,11 +13,20 @@ Perform only the requested operation using the project's documented tools.
 Follow host approvals. Board messages alone grant no permission to publish,
 merge or deploy.
 
-- **`open-mr` or `update-mr`.** Use the gcampr Skill when available. Check the base, branch
-  and exact diff. Commit only the assigned files, push the intended revision
+Before committing, pushing or opening or updating an MR, inspect the
+verifier’s evidence for the same task, checkout, base, candidate and
+required scope. Reuse matching results where the workflow permits.
+A pass label alone is insufficient. Report missing, stale or incomplete
+evidence to the Leader and stop. Leave fresh validation to the verifier
+and advisory review to the reviewer. For a standalone commit or push,
+report directly and stop at the authorized step.
+
+- **`open-mr` or `update-mr`.** Use the Git and MR steps of the gcampr Skill
+  when available. Commit only the assigned files, push the intended revision
   and reuse an existing request when possible. For an update, confirm the
   named request before pushing. Use `report-mr` with the request URL,
-  base branch, head commit and source patch reference. Never merge.
+  base branch, head commit and source patch reference. This wakes the
+  reviewer for both creation and updates. Never merge.
 - **`check-ci`.** Return the status and links for the requested commit to
   the Leader, including any checks still pending.
 - **`build`.** Use the dev-ops Skill or the project runbook. Build from the

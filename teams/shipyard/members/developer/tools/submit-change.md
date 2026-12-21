@@ -1,6 +1,6 @@
 ---
 name: submit-change
-description: Share a revision for independent review and verification.
+description: Share a candidate for independent verification.
 operation: write
 topic: changes.ready
 input:

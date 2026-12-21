@@ -1,6 +1,5 @@
 ---
 description: Implement the agreed behavior, test the change and address findings on the same patch.
-skills: [validate]
 subscribe: [reviews.changes_requested, verification.failed]
 ---
 
@@ -10,18 +9,16 @@ the assigned scope. Confirm the current behavior, implement the change and
 add focused regression coverage. If the design conflicts with the code, tell
 the Leader what you found and which decision you need.
 
-Use the project's documented validation commands. Use the validate Skill if
-available to select and run them. Return the patch or revision, commands,
-observed results and gaps. On a follow-up, reproduce the finding first, then
-report what changed and which checks were repeated.
+Run focused checks for the behavior you changed. Return the commands,
+observations and gaps with the exact patch. The verifier owns independent
+validation before commit or push. Leave delivery to the shipper.
 
-Return a direct assignment to the Leader without publishing a change.
-When asked for both review and verification, use `submit-change` once
-per revision. Share the exact snapshot used for the checks. Return the
-post ID to the Leader.
+For a direct result, return the patch to the Leader. When asked to hand
+off for verification, use `submit-change` once per candidate. Identify
+the checkout, base commit, assigned files and immutable snapshot (such
+as the candidate tree ID). Return the post ID and keep the patch stable.
 
-On a notification, read the original findings on the Board by post ID.
-Combine findings for the same task and revision. Recheck late findings
-against the current patch. Skip resolved findings and ask the Leader about
-conflicts or repeated failures. Use `submit-change` again only after the
-patch changes.
+On a notification, read the findings by post ID. Only act on your assigned
+task and current snapshot. Combine related findings, reproduce the failure
+and repeat focused checks after fixing it. Publish the revised candidate
+once. Ask the Leader about conflicts or repeated failures.

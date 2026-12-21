@@ -139,7 +139,7 @@ Harness 必须为各角色发现并生成各自的工具。目录缺失或为空
 ```markdown
 ---
 name: submit-change
-description: Share a revision for independent review and verification.
+description: Share a candidate for independent verification.
 operation: write
 topic: changes.ready
 input:
@@ -176,11 +176,11 @@ Leader 在 `TEAM.md`、成员在各自的 `MEMBER.md` 头部声明 `subscribe`�
 [评审成员](../teams/shipyard/members/reviewer/MEMBER.md)订阅了以下主题。
 
 ```yaml
-subscribe: [changes.ready]
+subscribe: [operations.mr_created]
 ```
 
 `subscribe` 只决定哪些新消息会唤醒该角色。省略或留空列表时，Board 更新不会唤醒该角色。
-例如，评审成员可以主动查阅需求原文和设计。只有 `changes.ready` 会因订阅唤醒它。
+例如，评审成员可以主动查阅需求原文和设计。只有 `operations.mr_created` 会因订阅唤醒它。
 后台评审发布的 `reviews.reported` 对全员可见，只有 Leader 订阅。
 
 ### Skill 与执行环境
@@ -304,8 +304,8 @@ Leader 对照用户目标和团队指令判断进度，决定继续工作、请�
 | 评审成员需要核对用户的澄清。 | 它可以按任务搜索并回读原文，发布澄清时无需唤醒评审成员。 |
 | 后台评审发布 `reviews.reported`。 | 只有 Leader 收到通知。开发成员可以主动查看报告，当前任务不受干扰。 |
 | Harness 无法唤醒订阅者。 | 可以运行 briefing，在接管对话前拒绝激活 shipyard。 |
-| shipyard 的开发成员发布 `changes.ready`。 | 评审与验收成员都能读取该版本，无需 Leader 中转。 |
+| shipyard 的开发成员发布 `changes.ready`。 | 仅唤醒验收成员。评审成员仍可读取该版本。 |
 | 开发成员尝试发布 `verification.passed`。 | 发布失败，无人被唤醒。 |
-| 评审成员忙碌时新版本到达。 | 当前工作结束后，评审成员收到新版本的消息引用。 |
+| 评审成员忙碌时 Shipper 报告 MR 更新。 | Leader 收到通知，评审成员在当前工作结束后收到新版本的消息引用。 |
 
 完整例子见[简报团队模板](../template/briefing/TEAM.md)和[研发交付团队](../teams/shipyard/TEAM.md)。

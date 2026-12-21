@@ -34,17 +34,18 @@ Leader 可以让开发成员追踪查询逻辑，同时让验收成员准备边�
 Leader 将[澄清原文](teams/shipyard/tools/record-request.md)记入 Board。验收成员可以直接查阅这条记录，
 核对零点附近的测试结果。
 
-Shipyard 按需选择成员。需要创建或更新 MR 时，Leader 调用
-[`request-delivery`](teams/shipyard/tools/request-delivery.md)，
-`delivery.requested` 只唤醒 [Shipper](teams/shipyard/members/shipper/MEMBER.md)。
-检查通过本身不会触发交付。简单改动可以由开发成员直接交回补丁。MR 创建后，Leader 可以启动后台评审，
-继续和你讨论下一个问题。[后台评审结果](teams/shipyard/members/reviewer/tools/report-review.md)对全员可见，只唤醒 Leader。
+开发成员准备好待交付的补丁后，调用 [`submit-change`](teams/shipyard/members/developer/tools/submit-change.md)，
+只唤醒[验收成员](teams/shipyard/members/verifier/MEMBER.md)。如果漏掉了零点的记录，
+开发成员会直接收到复现步骤，修复后再次提交验收。已有补丁可以由 Leader 直接交给验收成员。
 
-需要同时评审和验收时，开发成员调用 [`submit-change`](teams/shipyard/members/developer/tools/submit-change.md)。
-Harness 校验写入的数据，并行唤醒[评审成员](teams/shipyard/members/reviewer/MEMBER.md)和
-[验收成员](teams/shipyard/members/verifier/MEMBER.md)。
-如果发现漏掉了零点的记录，验收成员会报告复现步骤。开发成员直接收到通知，修复后发布新版本，
-触发两人重新检查。项目要求的检查仍需完成。
+在 commit 或 push 前，验收成员对候选版本做快速验证，完成项目在该阶段要求的全部检查。
+需要创建或更新 MR 时，Leader 确认授权后调用 [`request-delivery`](teams/shipyard/tools/request-delivery.md)，
+附上验证证据，只唤醒 [Shipper](teams/shipyard/members/shipper/MEMBER.md)。
+Shipper 核对补丁与验证报告一致后，创建或更新 MR。
+
+MR 消息会唤醒[评审成员](teams/shipyard/members/reviewer/MEMBER.md)。
+Leader 可以直接分享 MR 链接，无需等待[后台评审结果](teams/shipyard/members/reviewer/tools/report-review.md)。
+这份报告只唤醒 Leader。项目要求的前置评审仍需按时完成。
 
 这些示例采用 0.2 草案。安装前请确认 Harness 支持 `MEMBER.md` 和声明式协作工具。
 宿主集成见 [Teamwork](https://github.com/compforge/team-plugins)。
