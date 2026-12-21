@@ -18,6 +18,8 @@ Board 全员可读，按职责写入，按需唤醒。Harness 提供通用读取
 
 [阅读 0.2 草案](spec/agent-teams-spec.zh-CN.md) · [复制模板](template/briefing/TEAM.md) · [查看研发交付团队](teams/shipyard/TEAM.md)
 
+可以通过 [Member 配置](spec/agent-teams-spec.zh-CN.md#member-配置) 为各角色选择执行环境和模型。省略的选项沿用宿主默认值。
+
 ## 体验一次委托
 
 如果你的 Harness 已支持从 `.agents/teams/` 发现团队，可以将

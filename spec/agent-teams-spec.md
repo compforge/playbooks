@@ -232,8 +232,35 @@ installation.
 
 The harness typically starts a Member as a native subagent when work arrives.
 It MAY use another backend, such as an external coding agent, if it preserves
-the same role, communication and continuation guarantees. Model names, transports, credentials,
-session IDs and workspace bindings belong to the deployment.
+the same role, communication and continuation guarantees.
+
+### Member configuration
+
+A Team MAY include `members/<id>/config.json` next to `MEMBER.md`. For example,
+a [shipper](../teams/shipyard/members/shipper/MEMBER.md) handling routine delivery
+could use a quicker model on a specific local adapter.
+
+```json
+{
+  "profile": "delivery",
+  "model": "fast-model"
+}
+```
+
+The file is a UTF-8 JSON object. Both fields are optional nonempty strings.
+`profile` selects a host-defined execution profile. The host can bind profiles
+to different harnesses or versions. `native` selects the host's native subagent.
+`model` selects a model on the resolved backend. Only the host can define
+commands, credentials, transports, permissions and workspace bindings.
+A Team MUST NOT supply them through this file.
+
+Resolve each field independently at activation, using the host's explicit
+override for this Member, then the file, then the host default. An absent
+file and `{}` have the same effect. Reject invalid configuration, unknown
+fields and unavailable profiles before taking over. If a backend only detects
+an unavailable model at launch, report the blocker to the Leader. Never
+silently substitute a model or profile. Keep the binding for follow-ups,
+answers and subscription wakeups throughout this activation.
 
 ## 2. Use a Team
 
@@ -328,6 +355,8 @@ goal completion. The Team defines any review or acceptance process.
 
 | Scenario | Observable result |
 | --- | --- |
+| Only the shipper selects a model. The host overrides only its profile. | The shipper uses that model on the selected profile. Other Members inherit host defaults. |
+| A Member supplies a command or an unknown profile. | Activation fails and the original conversation continues. |
 | Two conversations activate shipyard in the same project. | Each has its own Board. A revision in one is invisible to the other and only wakes its own subscribers. |
 | Ask which Teams can help with a brief. | The catalog is visible. No Team takes over. |
 | Ask the briefing Team to compare two proposals. | The Leader starts on that request. The user need not repeat it. |
