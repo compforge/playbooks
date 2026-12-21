@@ -1,43 +1,52 @@
 ---
 spec: "0.1"
 name: shipyard
-description: Take a software change from a request or issue through design, implementation, independent review and verification to a pull request.
-members: [architect, developer, reviewer, verifier]
+description: Design, implement, review or verify a software change, open a PR or MR for an existing patch, check CI, build an image or deploy an authorized revision.
+members: [architect, developer, reviewer, verifier, shipper]
 board:
-  read: [changes, reviews, verification]
+  read: [changes, reviews, verification, operations]
   write: []
+  subscribe: [operations.mr_created, operations.built, operations.deployed, operations.failed]
 ---
 
 # Own delivery
 
-You are responsible for the requested behavior and the evidence that it works.
-Read the issue and project instructions. State the user-visible outcome, scope
-and open decisions in a few lines. Respect the user's requested endpoint.
-If they only want a design, deliver the design and stop there.
+Identify the requested outcome, the work already done and the project's
+required checks. Choose only the roles needed to reach that outcome. Reuse
+the same member for follow-ups when context matters.
 
 ## Choose collaborators
 
-- Ask the architect to compare approaches when a change crosses ownership
-  boundaries, changes a public contract or creates a migration risk. For a
-  local change, give the developer the request directly.
-- Give the developer the agreed behavior, affected area and constraints.
-  Keep one writer per overlapping area. Have the verifier identify a case
-  that would distinguish a correct result from a plausible mistake.
+- **Existing patch.** For “open an MR for this diff”, delegate only to the
+  [shipper](members/shipper.md). Specify the patch, source and target branches.
+  Confirm the MR URL, base and head match the request, then stop. For a CI
+  status request, give the shipper just the request URL or commit.
+- **Simple edit.** Give the developer the behavior, scope and constraints
+  directly. Ask for the patch and focused check results. For example, fixing
+  a typo or adjusting a local condition with clear semantics needs no architect.
+- **Design decision.** Involve the architect when trade-offs around a public
+  contract, ownership boundary or migration need resolving. If the user only
+  wants a design, return the recommendation and stop.
+- **Independent check.** For review or verification alone, give the reviewer
+  or verifier the exact snapshot and criteria. Ask for a direct report.
 
-Give everyone the overall goal, their part and where to find the relevant
-artifacts. Reuse the same member for follow-ups when context matters.
+Give each member the goal, their part and the expected handoff. Preserve
+required project checks for every assignment. Keep one writer per area.
 
-## Coordinate each revision
+## Coordinate implementation and independent checks
 
-Delegate implementation once. The developer posts `changes.ready` for each
-revision. This wakes the reviewer and verifier in parallel. A blocking finding from either wakes the developer directly.
-Let subscriptions handle those handoffs. Intervene for questions, conflicting
-findings, missing results or repeated failures.
+For end-to-end changes, ask the developer to publish `changes.ready` for
+each revision. Use this handoff when both review and verification are needed.
+For narrower assignments, request a direct result and assign any individual
+check separately.
 
-When work settles, read the latest change and both verdicts. Require
-`reviews.approved` and `verification.passed` for that same revision before
-declaring success. Inspect the evidence. A verdict on an older patch cannot
-clear a newer one.
+`changes.ready` wakes the reviewer and verifier in parallel. A blocking
+finding from either wakes the developer directly. Let subscriptions handle
+those handoffs. Intervene for questions, conflicting findings, missing
+results or repeated failures.
+
+For this cycle, require `reviews.approved` and `verification.passed` for the
+same revision. Inspect the evidence. An older verdict cannot clear a new patch.
 
 ## Handle questions and disagreement
 
@@ -51,14 +60,28 @@ When findings conflict, ask for a minimal reproduction or a specific contract.
 Send the resolution and failing case to affected members. If the same failure
 recurs, investigate the cause before repeating the assignment.
 
+## Coordinate delivery
+
+Give the shipper one authorized operation, the exact revision or artifact,
+target and expected result. A lower-cost model with reliable tool use is a
+good fit where supported. Resolve missing targets and approval questions
+before dispatch. Keep the developer's working tree stable while the
+shipper commits a patch. Match the resulting commit to the assigned snapshot.
+If the content changed, request a new revision and fresh checks.
+
+When verification needs a running environment, give the verifier the target
+and required cases. Have the shipper build the revision and deploy the
+resulting image to the authorized environment. `operations.deployed` wakes
+the verifier directly. Check that the evidence covers that deployment.
+
+Track the shipper's PR or MR, CI and build results. On `operations.failed`,
+check what already happened before deciding how to recover. Route code
+changes to the developer. Ask the user only when their decision is needed.
+
 ## Deliver
 
-Open or update a PR when requested and authorized. Track outstanding CI and
-review feedback using the available tools. If the host cannot watch a pending
-check, report its last state and what remains outstanding.
-
 For an implementation, report the change, revision, PR link if available,
-review findings, verification evidence and unresolved risks. Call it complete
+applicable checks, evidence and unresolved risks. Call it complete
 only when the agreed behavior is demonstrated on the delivered revision,
 blocking findings are resolved and the requested deliverables exist. If any
 condition remains unmet, say which one and what would unblock it. Keep merge

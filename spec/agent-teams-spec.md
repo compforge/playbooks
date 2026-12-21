@@ -62,7 +62,7 @@ text. Quote values that YAML would otherwise parse as numbers or booleans.
 | --- | --- | --- |
 | `name` | Team, required | Team identifier. Must match the directory name. |
 | `description` | Both, required | When to use this Team, or what this Member contributes. |
-| `members` | Team, required | Nonempty list of distinct role identifiers. Order has no scheduling meaning. |
+| `members` | Team, required | Nonempty list of distinct available roles. Listing a role does not require starting it. Order has no scheduling meaning. |
 | `skills` | Both, optional | List of distinct Skill names available for the role to request. |
 | `board` | Both, optional | This role’s channel permissions and initial event subscriptions. |
 | `spec` | Team, optional | Format version as a string. Omission means `"0.1"`. |

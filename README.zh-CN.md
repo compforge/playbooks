@@ -30,7 +30,11 @@ Leader 可以让开发成员追踪查询逻辑，同时让验收成员准备边�
 如果发现漏掉了零点的记录，验收成员会发布 `verification.failed` 并附上复现步骤。
 开发成员直接收到通知，修复后发布新版本，触发两人重新检查。
 
-[Teamwork](https://github.com/compforge/teamwork) 为 DSH 实现了 Board。
+Leader 根据每次请求选择成员。简单改动可以直接交给开发成员。
+「把当前改动提个 MR」只需委派 [shipper](teams/shipyard/members/shipper.md)。
+如果还需要部署，shipper 会把实际部署的镜像和环境发布到 Board，唤醒验收成员验证运行中的版本。
+
+[Teamwork](https://github.com/compforge/team-plugins) 为 Codex 和 DSH 实现了 Board。
 只需分派任务和问答的 Team 可以参考[简报团队模板](template/briefing/TEAM.md)。
 
 ## 编写一个 Team

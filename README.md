@@ -35,7 +35,12 @@ If a midnight record is missing,
 the verifier posts `verification.failed` with a reproduction. The developer
 receives it directly and publishes a revised patch for both to check.
 
-[Teamwork](https://github.com/compforge/teamwork) implements Board for DSH.
+The Leader chooses members for each request. A simple edit can go straight
+to the developer. “Open an MR for this diff” needs only the
+[shipper](teams/shipyard/members/shipper.md). For a deployment, the shipper
+reports the image and environment so the verifier can check the running change.
+
+[Teamwork](https://github.com/compforge/team-plugins) implements Board for Codex and DSH.
 For a Team that needs only assignments and answers, see the
 [briefing template](template/briefing/TEAM.md).
 

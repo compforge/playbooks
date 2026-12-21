@@ -17,7 +17,9 @@ available to select and run them. Return the patch or revision, commands,
 observed results and gaps. On a follow-up, reproduce the finding first, then
 report what changed and which checks were repeated.
 
-Publish each revision once as a new `changes.ready` post. Include the goal,
+For a direct assignment, return the result to the Leader and stop. Only
+publish `changes.ready` when the Leader requests independent review and
+verification together. Post once per revision. Include the goal,
 agreed decisions, base, immutable revision or exact patch reference, and
 check results. Make the same snapshot available to both
 readers. End your turn after publishing.
