@@ -12,22 +12,22 @@ You can think of a Team Spec as a declarative description of a distributed
 agent system. The spec defines who does what and how agents work together.
 The harness starts the agents and handles communication between them.
 
-[Read the 0.1 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/change-delivery/TEAM.md)
+[Read the 0.1 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)
 
 ## Try the format
 
 With a compatible harness configured to discover `.agents/teams/`, copy
-[the entire change-delivery directory](teams/change-delivery) to
-`.agents/teams/change-delivery/` in a project. Then ask the team to take on a change.
+[the entire shipyard directory](teams/shipyard) to
+`.agents/teams/shipyard/` in a project. Then ask the team to take on a change.
 
-> Use change-delivery to add a date filter to CSV exports. Keep existing
+> Use shipyard to add a date filter to CSV exports. Keep existing
 > clients working and prepare a PR.
 
 The Leader can ask a developer to trace the query while a verifier prepares
 boundary cases. If the time zone is ambiguous, the Leader asks you. Reply
 “Use the account time zone” and the team can continue with that decision.
 
-The [change-delivery Team](teams/change-delivery/TEAM.md) requires [Board](spec/agent-teams-spec.md#board)
+The [shipyard Team](teams/shipyard/TEAM.md) requires [Board](spec/agent-teams-spec.md#board)
 support. Each role declares its channel permissions and subscriptions.
 A `changes.ready` post wakes the reviewer and verifier in parallel.
 If a midnight record is missing,
@@ -49,6 +49,6 @@ For a Team that needs only assignments and answers, see the
 
 The [specification](spec/agent-teams-spec.md) covers file layout, activation,
 question routing and checks for implementers. Team-specific practices such as
-[when to escalate](teams/change-delivery/references/escalation.md) and
-[how to verify compatibility](teams/change-delivery/references/verifiers/api-compatibility.md)
+[when to escalate](teams/shipyard/references/escalation.md) and
+[how to verify compatibility](teams/shipyard/references/verifiers/api-compatibility.md)
 travel with the Team.

@@ -81,7 +81,7 @@ for portable behavior.
 
 A **Board** holds messages shared during one Team activation. Declare what
 each role can read and publish, and which posts should wake it. For example,
-the [change-delivery reviewer](../teams/change-delivery/members/reviewer.md) has this mapping
+the [shipyard reviewer](../teams/shipyard/members/reviewer.md) has this mapping
 in its YAML header.
 
 ```yaml
@@ -226,10 +226,10 @@ goal completion. The Team defines any review or acceptance process.
 | A listed role has no definition. | Activation fails with the missing path. The previous conversation remains usable. |
 | A role omits `board` while the Leader has read access. | The role has no Board tools and cannot read by guessing an ID. |
 | A subscription names an unreadable channel. | Activation fails and identifies the offending file. |
-| The harness cannot wake subscribers. | It can run briefing but rejects change-delivery before taking over. |
-| A developer posts `changes.ready` in change-delivery. | Reviewer and verifier can both read that revision without a Leader turn. |
+| The harness cannot wake subscribers. | It can run briefing but rejects shipyard before taking over. |
+| A developer posts `changes.ready` in shipyard. | Reviewer and verifier can both read that revision without a Leader turn. |
 | The developer tries to publish `verification.passed`. | Publication fails and nobody wakes. |
 | A second revision arrives while the reviewer is busy. | The reviewer receives the second reference after its current work. |
 
 See the [briefing template](../template/briefing/TEAM.md) and
-[change-delivery Team](../teams/change-delivery/TEAM.md) for complete examples.
+[shipyard Team](../teams/shipyard/TEAM.md) for complete examples.
