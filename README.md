@@ -20,6 +20,8 @@ capabilities available in its own harness.
 
 [Read the 0.2 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)
 
+[Member configuration](spec/agent-teams-spec.md#member-configuration) can select a different harness profile or model for each role. Omitted settings use host defaults.
+
 ## Try the format
 
 With a compatible harness configured to discover `.agents/teams/`, copy
