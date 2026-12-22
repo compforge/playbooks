@@ -5,7 +5,7 @@
 A **Playbook** provides reusable guidance for bringing one kind of work to
 completion. It defines what counts as done, which roles can help, who can
 make decisions and when to involve a human. Authors keep this guidance in
-one directory. The harness discovers Playbooks, activates a Playbook for
+a directory tree. The harness discovers Playbooks, activates a Playbook for
 a conversation, starts Members and delivers messages.
 
 A **Team** is the group of Members working together during one activation.
@@ -436,13 +436,39 @@ and subscription wakeups throughout this activation, even if the Session changes
 
 ## 2. Use a Playbook
 
+### File overrides
+
+A harness MAY support file overrides across configured roots. When enabled,
+it MUST treat trusted `<root>/<name>/` directories with the same name as
+layers of one Playbook. Search project roots from nearest to farthest,
+then the user root. For example, a Git-aware harness can look for
+`.agents/playbooks/` from the working directory up to the nearest directory
+containing a `.git` file or directory, inclusive. Outside Git it can check
+just the working directory before `~/.agents/playbooks/`.
+
+- For each relative path, the first file wins in full. A layer MAY omit
+  `PLAYBOOK.md`. The effective tree MUST contain it. The format defines no
+  `extends` field. Text and JSON fields never merge. A blank authority file
+  clears that level. Tool directories contribute all distinct file paths.
+  All rules about absent files and defaults apply to the effective tree.
+- Resolve local links relative to the referring file's logical path, then
+  search all layers in the same order. A user role can read a project
+  reference and vice versa. A Playbook directory may itself be a symlink.
+  The harness MUST reject paths that escape their layer's resolved directory,
+  including through internal symlinks.
+- Apply all format and cross-reference checks to the effective tree alone,
+  including role declarations, writers and subscriptions. An invalid winning
+  file MUST block activation even if a lower layer has a valid copy.
+  When reporting provenance, identify the layer and relative path without
+  disclosing private filesystem paths or file contents.
+
 ### Discover and activate
 
-1. The harness discovers `<root>/<name>/PLAYBOOK.md` under configured roots.
-   Project `.agents/playbooks/` and user `~/.agents/playbooks/` are suggested roots.
-   It MUST expose names and descriptions for selection without putting every
-   role's instructions into the conversation. If names collide, identify the
-   source and resolve the choice before activation. Never merge definitions.
+1. The harness discovers `<name>/PLAYBOOK.md` under configured roots.
+   It MUST list each name once with its effective description, without putting
+   every role's instructions into the conversation. Discovery and activation
+   MUST use the same priority order. The name alone selects the Playbook.
+   Without file overrides, use one directory per Playbook.
 2. Ordinary requests can stay with the current agent. A user can request a Playbook
    by name, or the harness MAY match a goal to a Playbook's `description`. Merely
    listing or discussing a Playbook MUST NOT activate it or create a Board.
@@ -576,6 +602,11 @@ goal completion. The Playbook defines any review or acceptance process.
 
 | Scenario | Observable result |
 | --- | --- |
+| File overrides enabled. Only the user supplies Shipyard's `PLAYBOOK.md`. Two project roots supply `roles/verifier/ROLE.md`. | Shipyard appears once. Activation by name uses the nearer role and the user's tools. |
+| File overrides enabled. A user role links to a project checklist. A project role links to a user checklist. | Both links resolve through the effective tree, including from a symlinked Playbook directory. An internal symlink outside its layer is rejected. |
+| File overrides enabled. The project replaces a role's `config.json` with `{}` and leaves `authority/inform.md` blank. | The user's limit for that role and inform rules are cleared. Other authority files still apply. |
+| File overrides enabled. A project tool replaces a malformed user tool at the same path. Another user tool has a different path. | Both effective tools load. A duplicate topic or a subscription left without a writer blocks activation. |
+| File overrides enabled. A project `config.json` is malformed and the user copy is valid. | Activation fails and identifies the project file. The user copy is ignored. |
 | A Playbook declares `main` or `leader` in `roles`. | Activation fails with the reserved role name. |
 | A harness supporting multiple Members per role starts two architects and four developers without `maxMembers`. | All six are individually addressable. With a Board, the roster includes all six and Main. Separate Sessions are optional. |
 | A role declares `maxMembers: 10` and a subscription. | On a new Board only Main is present, as Leader. A sequence of related assignments reuses one named Member. |

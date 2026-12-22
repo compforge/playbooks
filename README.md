@@ -161,6 +161,17 @@ mechanisms for running Playbooks in a harness.
 For work that needs only assignments and answers, see the
 [briefing template](template/briefing/PLAYBOOK.md).
 
+### Customize Shipyard for one project
+
+If your harness supports [file overrides](spec/agent-playbooks-spec.md#file-overrides),
+keep a complete Shipyard in `~/.agents/playbooks/shipyard/`. In a trusted
+project, copy just the [verifier role](playbooks/shipyard/roles/verifier/ROLE.md)
+to `.agents/playbooks/shipyard/roles/verifier/ROLE.md`. Keep its header and
+add a check to the body, such as “Run `make test-exports` before reporting
+a pass.” Ask for `shipyard` as usual. The project supplies the entire role
+file. Its tools, [API checklist](playbooks/shipyard/references/verifiers/api-compatibility.md)
+and `PLAYBOOK.md` still come from your user directory.
+
 ## Author a Playbook
 
 Think of a project you recently finished. Which decisions would help an
@@ -186,8 +197,8 @@ Put those decisions into the Playbook.
    and its schema in `tools/<name>.md` beside the role definition. List
    wakeup topics under `subscribe` in `PLAYBOOK.md` or `ROLE.md`.
 5. Optionally add [authority rules](spec/agent-playbooks-spec.md#authority) in
-   `authority/act.md`, `inform.md` and `consult.md`. Leave a file blank or
-   omit it to supply no rules for that level.
+   `authority/act.md`, `inform.md` and `consult.md`. A blank file clears the
+   rules at that level. Omitting it lets a lower-priority file apply.
 
 The [specification](spec/agent-playbooks-spec.md) covers file layout, activation,
 question routing and checks for implementers. Practices such as

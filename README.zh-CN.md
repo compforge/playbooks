@@ -116,6 +116,14 @@ Leader 可以直接分享 MR 链接，无需等待[后台评审结果](playbooks
 [Teamwork](https://github.com/compforge/teamwork) 为宿主提供运行 Playbook 所需的协作机制。
 如果工作只需分派任务和问答，可以参考[简报模板](template/briefing/PLAYBOOK.md)。
 
+### 为单个项目定制 Shipyard
+
+如果 Harness 支持[文件覆盖](spec/agent-playbooks-spec.zh-CN.md#文件覆盖)，可以把完整的 Shipyard 放在
+`~/.agents/playbooks/shipyard/`。在受信任的项目中，只需把[验收角色文件](playbooks/shipyard/roles/verifier/ROLE.md)
+复制到 `.agents/playbooks/shipyard/roles/verifier/ROLE.md`。保留文件头，在正文中增加一条检查要求，
+例如「报告验收通过前运行 `make test-exports`」。照常指定 `shipyard` 即可。项目中的角色文件整份生效，
+验收工具、[API 检查清单](playbooks/shipyard/references/verifiers/api-compatibility.md)和 `PLAYBOOK.md` 仍取自用户目录。
+
 ## 编写一个 Playbook
 
 回顾一次实际交付，想想下次遇到同类工作时，哪些判断值得复用。
@@ -135,7 +143,7 @@ Leader 可以直接分享 MR 链接，无需等待[后台评审结果](playbooks
 4. 如需[发布协作消息](spec/agent-playbooks-spec.zh-CN.md#board)，在角色定义同级的 `tools/<name>.md` 中声明写工具和数据契约。
    在 `PLAYBOOK.md` 或 `ROLE.md` 中用 `subscribe` 列出需要唤醒该角色的主题。
 5. 按需在 `authority/` 下用 `act.md`、`inform.md`、`consult.md` 约定[决策权限](spec/agent-playbooks-spec.zh-CN.md#决策权限)。
-   某一级别没有规则时，留空或省略对应文件即可。
+   留空文件可清除该级别的规则。省略文件时，优先级较低的同名文件仍可生效。
 
 [规范](spec/agent-playbooks-spec.zh-CN.md) 定义文件布局、激活、问题路由和实现检查。
 [何时请人决策](playbooks/shipyard/references/escalation.md)和
