@@ -27,9 +27,14 @@ they learn about organizing work. A Skill can teach an agent how to review a pat
 independent review, who reviews them, who follows up on findings and
 what evidence shows a change is ready to ship.
 
-The **Main Session** is your conversation with the Leader about what
-you want delivered. You can clarify a requirement, ask for a fix or
-pursue several goals at once. The Leader divides the work among Members by role.
+A Playbook can take work that one agent would handle in a single
+session and divide it among several Members by role.
+
+The **Main Session** is your conversation with the Leader. Here you can
+clarify requirements, ask for a fix or pursue several goals at once.
+The Leader makes sure everyone shares the same understanding of what to
+deliver and which constraints apply. Members build up context in their
+own Sessions and return to them for follow-ups whenever possible.
 
 For example, a reviewer traces a call, reproduces a bug and shares the steps
 with the developer. When the patch changes, the Leader asks the same
