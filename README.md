@@ -21,8 +21,8 @@ among agents.
   for the goal and delivery, brings in Members as needed, makes decisions
   within its authority and consults you when a decision is yours to make.
 - A **Role** defines responsibilities, Skills, tools and execution settings.
-- A **Member** is defined by its responsibilities, identity, and best-effort continuity of context, independent of how or where it runs.
-  A standalone agent or a subagent can take on a Role in a Team activation.
+- A **Member** takes on a Role for one Team activation. Each Member has a
+  stable identity, even when a standalone agent or subagent changes Sessions.
 - A **Session** can hold conversation history and working context. The
   harness should try to keep each Member's context separate and reuse its
   Session on wakeup when available.
@@ -31,14 +31,19 @@ among agents.
 - **Harness** starts Members and delivers messages.
   Each Member can use the Skills and built-in tools its harness provides.
 
-For example, declare two roles with `members: [architect, developer]`. Two
-architects and four developers make six Members. The Leader can address each
-one individually, even without six separate Sessions. The Leader stays in
-your conversation.
+For example, `roles: [architect, developer]` declares two roles. The Leader
+normally reuses one Member per role. If the API and UI changes can proceed
+independently, it can bring in two developers named `api` and `ui`. The
+Leader gives each Member it starts a meaningful name and uses the same
+name for follow-ups, even if the Session changes.
 
-[Read the 0.2 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)
+[Read the 0.3 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)
 
-[Member configuration](spec/agent-teams-spec.md#member-configuration) can select a different harness profile or model for each role. Omitted settings use host defaults.
+[Role configuration](spec/agent-teams-spec.md#role-configuration) lets you
+choose an execution profile and model or limit the number of Members.
+For example, `{"maxMembers": 1}` in `roles/architect/config.json` allows one
+architect per activation, even across separate assignments. Omit `maxMembers`
+to leave the count up to the harness.
 
 ## What’s on the Board?
 
@@ -74,15 +79,15 @@ boundary cases. If the time zone is ambiguous, the Leader asks you. Reply
 “Use the account time zone” and the Leader [records your clarification](teams/shipyard/tools/record-request.md).
 The verifier can check your exact wording when testing the midnight boundary.
 
-The [steward](teams/shipyard/members/steward/MEMBER.md) can gather issue
+The [steward](teams/shipyard/roles/steward/ROLE.md) can gather issue
 history or prepare the workspace. If CI fails while the developer traces
 the query, the steward finds the failed run, exact commit and relevant
 log excerpt. The Leader passes these to the developer, who diagnoses the
 failure and decides how to fix it.
 
 For a change headed for delivery, the developer uses
-[`submit-change`](teams/shipyard/members/developer/tools/submit-change.md).
-Only the [verifier](teams/shipyard/members/verifier/MEMBER.md) wakes.
+[`submit-change`](teams/shipyard/roles/developer/tools/submit-change.md).
+Only the [verifier](teams/shipyard/roles/verifier/ROLE.md) wakes.
 If a midnight record is missing, the developer receives a reproduction
 and submits the fix for verification. For an existing patch, the Leader
 can assign verification directly.
@@ -93,13 +98,13 @@ the Leader sends [`request-delivery`](teams/shipyard/tools/request-delivery.md)
 with the evidence. Only the steward wakes. It confirms the patch still matches
 the report and opens or updates the MR.
 
-The MR post wakes the [reviewer](teams/shipyard/members/reviewer/MEMBER.md).
+The MR post wakes the [reviewer](teams/shipyard/roles/reviewer/ROLE.md).
 The Leader shares the MR link without waiting for the
-[advisory report](teams/shipyard/members/reviewer/tools/report-review.md).
+[advisory report](teams/shipyard/roles/reviewer/tools/report-review.md).
 Only the Leader wakes on that report. Required review gates still apply.
 
-These examples use the 0.2 draft. Check your harness for support for
-`MEMBER.md` and generated tools before installing. See
+These examples use the 0.3 draft. Check your harness for support for
+`ROLE.md` and generated tools before installing. See
 [Teamwork](https://github.com/compforge/team-plugins) for harness integrations.
 For a Team that needs only assignments and answers, see the
 [briefing template](template/briefing/TEAM.md).
@@ -110,11 +115,11 @@ For a Team that needs only assignments and answers, see the
    its `TEAM.md` the same name.
 2. Describe when to choose the Team. Write the Leader's instructions in the
    body, including when to delegate, ask the user and deliver.
-3. Write `members/<id>/MEMBER.md` for each member role. List the role IDs
-   in `members`. Reference existing Skills on the roles that use them.
+3. Write `roles/<id>/ROLE.md` for each member role. List the role IDs
+   in `roles`. Reference existing Skills on the roles that use them.
 4. For [Board messages](spec/agent-teams-spec.md#board), declare a write tool
    and its schema in `tools/<name>.md` beside the role definition. List
-   wakeup topics under `subscribe` in `TEAM.md` or `MEMBER.md`.
+   wakeup topics under `subscribe` in `TEAM.md` or `ROLE.md`.
 5. Optionally add [authority rules](spec/agent-teams-spec.md#authority) in
    `authority/act.md`, `inform.md` and `consult.md`. Leave a file blank or
    omit it to supply no rules for that level.
