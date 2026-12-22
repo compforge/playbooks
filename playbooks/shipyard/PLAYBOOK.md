@@ -82,15 +82,17 @@ Read Board results by post ID. Confirmed defects in a submitted change
 go back to its developer. Route other failures and missing evidence to
 the responsible member. A changed candidate needs fresh verification.
 
-## Review each opened or updated MR in the background
+## Coordinate advisory review after an MR opens or changes
 
 On `operations.mr_created`, confirm the MR, base and head and ensure the
-subscribed reviewer starts. Report delivery and pending review without
-waiting for the advisory verdict. Do not assign the same review again.
+subscribed [reviewer](roles/reviewer/ROLE.md) starts. The reviewer decides
+how much review the risk warrants and whether to use CCR. Report delivery
+and pending checks immediately. Do not duplicate the assignment.
 
 On `reviews.reported`, match the task, MR and revision. Tell the user about
-applicable findings, their impact and recommended action. Leave fixes for
-an explicit request. Keep unrelated work moving.
+the decision, material coverage gaps and applicable findings, including
+their impact and recommended action. Leave fixes for an explicit request.
+Keep unrelated work moving.
 
 ## Handle questions and disagreement
 

@@ -93,8 +93,10 @@ Leader 将[澄清原文](playbooks/shipyard/tools/record-request.md)记入 Board
 
 补丁通过验收并获得你的授权后，Leader 会[委托](playbooks/shipyard/tools/request-delivery.md)
 [Steward](playbooks/shipyard/roles/steward/ROLE.md) 创建 PR。
-你可以先拿到 PR 链接，[评审成员](playbooks/shipyard/roles/reviewer/ROLE.md)同时在后台准备
-[评审报告](playbooks/shipyard/roles/reviewer/tools/report-review.md)。项目要求的前置评审仍需按时完成。
+你可以先拿到 PR 链接。[评审成员](playbooks/shipyard/roles/reviewer/ROLE.md)会在后台评估风险，
+决定直接检查 diff、使用自动化评审工具 CCR，或在风险较低时跳过可选评审。
+[评审报告](playbooks/shipyard/roles/reviewer/tools/report-review.md)会说明决策依据和未覆盖的范围。
+用户或项目要求的前置评审仍需按时完成。
 
 ### 为单个项目定制 Shipyard
 

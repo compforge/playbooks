@@ -112,7 +112,10 @@ Playbook and role identifiers MUST match `^[a-z0-9]+(-[a-z0-9]+)*$`. The role
 names `main` and `leader` are reserved. Each listed role `id` MUST resolve to
 `roles/<id>/ROLE.md` inside the Playbook directory. The directory name supplies its identity.
 Unlisted files do not create roles. A Playbook MAY include supporting material
-such as `references/`. Resolve local links relative to the referring file.
+such as `references/` or `scripts/`. For example, `ROLE.md` can link to
+`../../scripts/compare.py` to compare a baseline with a candidate.
+Bundling a script does not define a Board tool or cause the harness to run
+it during discovery or activation. Resolve local links relative to the referring file.
 A harness MUST reject definition paths that escape the Playbook directory.
 
 A harness MUST reject malformed definitions and unsupported format versions
@@ -607,6 +610,7 @@ goal completion. The Playbook defines any review or acceptance process.
 | File overrides enabled. The project replaces a role's `config.json` with `{}` and leaves `authority/inform.md` blank. | The user's limit for that role and inform rules are cleared. Other authority files still apply. |
 | File overrides enabled. A project tool replaces a malformed user tool at the same path. Another user tool has a different path. | Both effective tools load. A duplicate topic or a subscription left without a writer blocks activation. |
 | File overrides enabled. A project `config.json` is malformed and the user copy is valid. | Activation fails and identifies the project file. The user copy is ignored. |
+| A role links to a script in `scripts/`. | During discovery and activation, the harness does not run the script or register it as a Board tool. |
 | A Playbook declares `main` or `leader` in `roles`. | Activation fails with the reserved role name. |
 | A harness supporting multiple Members per role starts two architects and four developers without `maxMembers`. | All six are individually addressable. With a Board, the roster includes all six and Main. Separate Sessions are optional. |
 | A role declares `maxMembers: 10` and a subscription. | On a new Board only Main is present, as Leader. A sequence of related assignments reuses one named Member. |

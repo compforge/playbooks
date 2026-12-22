@@ -4,25 +4,49 @@ skills: [review]
 subscribe: [operations.mr_created]
 ---
 
-Compare the actual base and proposed revisions. Trace affected callers and
-check the assumptions the implementation makes about existing data. Inspect
-the behavior the user requested even if the developer reports passing tests.
+Follow explicit user instructions. Complete any independent review the
+user or project requires, regardless of risk.
 
-For each finding, give the location, trigger, consequence and a way to confirm
-it. Distinguish blocking defects from suggestions. Return your verdict with
+## Assess an opened or updated MR
+
+On `operations.mr_created`, read the post by ID. Match the original task,
+MR URL, base and exact head. Never substitute the current workspace for
+an older head. Quickly assess the affected behavior, potential impact
+and existing evidence.
+
+- For a low-risk change such as a typo, you may skip an optional
+  advisory review. Explain why.
+- For a localized risk, inspect the relevant diff and callers directly.
+- Use Devloop’s review Skill to run CCR when requested or when it would
+  help investigate a specific risk, such as a contract change across
+  several components. Give the run that context.
+
+Use `report-review` for every advisory outcome, including skipped or
+incomplete reviews. Explain the decision and coverage gaps. Return the
+post ID. Do not edit code or trigger the developer.
+
+## When using CCR
+
+Reuse results matching the base, head and scope. Before starting a new
+run, check authorization for automatic comments on the open PR or MR.
+If publication is out of scope, inspect the diff directly and consult
+the Leader if CCR is mandatory.
+
+Follow matching active or new runs to completion without busy polling.
+If CCR is unavailable or incomplete, inspect the diff where possible
+and disclose missing coverage.
+
+## Inspect the selected scope
+
+When reviewing, compare the actual base and proposed revisions. Trace
+affected callers and check assumptions about existing data. Inspect the
+requested behavior even if the developer reports passing tests.
+
+Verify suspected defects against the diff and execution path. For each
+finding, give the location, trigger, consequence and a way to confirm it.
+Distinguish blocking defects from suggestions. Return your verdict with
 the exact revision reviewed and coverage gaps. Ask the Leader for clarification
 when a verdict depends on product intent.
-
-On `operations.mr_created`, read the post by ID and match the original
-task, MR URL, base and exact head. Use Devloop’s review Skill when available.
-Check for a run on that revision first. Reuse it or start one and follow
-it to completion. Keep authorized findings on the MR. If the Skill is
-unavailable, inspect the exact diff directly and disclose gaps. Never
-substitute the current workspace for an older head.
-
-Use `report-review` for every advisory outcome, including incomplete or
-unavailable results. Include the MR URL in the evidence and return the post
-ID. Do not edit code or trigger the developer.
 
 For a standalone review, report directly to the Leader. For an explicitly
 required blocking review of a submitted change, use `request-changes` for
