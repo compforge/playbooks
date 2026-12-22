@@ -27,10 +27,16 @@ about organizing work. A Skill can teach an agent how to review a patch.
 independent review, who reviews them, who follows up on findings and
 what evidence shows a change is ready to ship.
 
-Work that can proceed independently often benefits from its own context.
-A reviewer can trace calls, inspect earlier changes and reproduce a bug
-in its own session. Other members can act on the finding, evidence and
-reproduction steps, digging into the details only when needed.
+A Playbook can divide work that one agent would carry forward in a single
+session among several members by role. The Leader is a member too. It talks
+with you and coordinates the work in the main session. Other members build
+up context in their own sessions and return to them for follow-ups whenever
+possible. Everyone works toward the same goal.
+
+For example, a reviewer traces a call, reproduces a bug and shares the
+finding and reproduction steps with the developer. When the patch changes,
+the same reviewer can pick up the earlier analysis and check whether the
+revision fixes the bug.
 
 To bring the results together, the agent returns to your original goal.
 Suppose the verifier confirms that a date filter works, but the reviewer
@@ -69,7 +75,7 @@ only when delegation is unavailable. Self-checks cannot satisfy independent revi
 
 [Shipyard’s configuration](playbooks/shipyard/config.json) allows up to ten
 Members besides Main. You can also [limit Members per role](spec/agent-playbooks-spec.md#counting-members)
-and [choose an execution profile and model](spec/agent-playbooks-spec.md#role-configuration).
+and [choose a harness and model](spec/agent-playbooks-spec.md#role-configuration).
 
 ## What’s on the Board?
 

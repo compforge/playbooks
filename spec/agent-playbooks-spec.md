@@ -358,12 +358,12 @@ and `{}` have the same effect.
 | Field | Meaning |
 | --- | --- |
 | `maxMembers` | Nonnegative safe integer (0 through 9007199254740991). Limits Members in this role, excluding Main. If omitted, any Team limit still applies. |
-| `profile` | Nonempty string selecting a host-defined execution profile. Profiles can bind different harnesses or versions. `native` selects the host's native subagent. |
+| `harness` | Nonempty string naming the harness that runs Members in this role. The host resolves the name. `native` or the current host's name selects its native subagents. |
 | `model` | Nonempty string selecting a model on the resolved backend. |
 
 Before activation, the harness MUST reject invalid Playbook or role configuration
 and unknown fields. For roles that can start Members, it MUST also reject
-unavailable profiles. Only the host can define
+unavailable harnesses. Only the host can define
 commands, credentials, transports, permissions and workspace bindings.
 A Playbook MUST NOT supply them through either file.
 
@@ -419,22 +419,25 @@ self-check as independent verification or approve on a human’s behalf.
 
 #### Execution defaults
 
-The host MAY override only `profile` and `model`. Resolve each independently
+The host MAY override only `harness` and `model`. Resolve each independently
 at activation, using the host's explicit override for this role, then the
-file, then the host default. For example, a
+file. Members of a role share execution settings and keep distinct identities.
+By default they inherit Main's harness and model. If the selected harness
+differs from Main's and the model is unspecified, use the selected harness's
+default model. For example, a
 [steward](../playbooks/shipyard/roles/steward/ROLE.md) could use the following
 defaults for routine delivery work.
 
 ```json
 {
-  "profile": "delivery",
+  "harness": "codex",
   "model": "fast-model"
 }
 ```
 
 If a backend only detects an unavailable model at launch, report the blocker
-to the Leader. Never silently substitute a model or profile. The harness
-MUST keep each Member's profile and model bindings for follow-ups, answers
+to the Leader. Never silently substitute a model or harness. The harness
+MUST keep each Member's harness and model bindings for follow-ups, answers
 and subscription wakeups throughout this activation, even if the Session changes.
 
 ## 2. Use a Playbook
@@ -521,8 +524,9 @@ Include the Leader's assignment or a reference to the triggering post.
 Role instructions apply only while performing that role.
 
 The harness MUST route follow-ups to the intended Member even without an
-existing Session. When a follow-up, answer or Board event wakes a Member,
-the harness SHOULD reuse that Member's Session if available.
+existing Session. When a Member continues work, the harness SHOULD reuse
+that Member's Session if available. This also applies when Main resumes
+the conversation after an interruption.
 
 A Member MUST be able to raise a question or blocker before finishing. The
 harness MUST deliver questions, decisions and results to the intended recipient
@@ -620,8 +624,8 @@ goal completion. The Playbook defines any review or acceptance process.
 | The Leader splits independent company reports between researchers named `cedar` and `willow`. | A follow-up for `cedar` reaches only that researcher, even after a Session change. |
 | A subscription is the first work for a role. | The harness supplies a Member identity. The Leader can address it directly and subsequent notices create no extra Member. |
 | The Playbook or a role sets `maxMembers` to `-1`, `1.5`, `"1"` or `9007199254740992`. | Activation fails with the offending configuration path. |
-| The Playbook's `config.json` contains `profile`, `model` or another unsupported field. | Activation fails with the Playbook configuration path. |
-| A role has `maxMembers: 0` and an unavailable profile. | Activation succeeds. A direct request for a Member fails with guidance for the Leader to cover the role. No backend starts. |
+| The Playbook's `config.json` contains `harness`, `model` or another unsupported field. | Activation fails with the Playbook configuration path. |
+| A role has `maxMembers: 0` and an unavailable harness. | Activation succeeds. A direct request for a Member fails with guidance for the Leader to cover the role. No backend starts. |
 | The Playbook sets `maxMembers: 0`. Main publishes as a developer to a topic both developer and verifier subscribe to. | The post names Main as developer. Main receives a notice for the verifier only. No role switch occurs. |
 | The Playbook sets `maxMembers: 0`. Independent verification is required for a change Main made. | Main starts no other Members, reports that independent verification is missing and keeps the dependent action on hold. |
 | Only the reviewer sets `maxMembers: 0`. A steward posts an MR notice. | The Leader receives a notice naming the reviewer role. Only the steward counts toward the Team limit. |
@@ -630,13 +634,16 @@ goal completion. The Playbook defines any review or acceptance process.
 | One place remains. A post would wake an existing Member and start two others. | The existing Member receives the post. The Leader receives both missing roles in one notice and can decide how to use the remaining place. |
 | With `maxMembers: 1` on the Playbook or role, the first Member's work is queued. The Leader requests a second Member while the first is queued, idle or faulted. | Each attempt reports the applicable limit. No extra work is queued, started or redirected. The original Member can still receive follow-ups after recovery in a new Session. |
 | With `maxMembers: 1` on the Playbook or role, a subscription triggers the first assignment. On another new Board a direct assignment comes first. | In both orders, subscription notices reach the same Member on that Board. A direct request for a different Member fails. |
-| A role sets `maxMembers: 2`. The host overrides its profile. | Two distinct Members can receive work on that profile. A third is rejected. Other roles have independent counts. |
+| A role sets `maxMembers: 2`. The host overrides its harness. | Two distinct Members can receive work on that harness. A third is rejected. Other roles have independent counts. |
 | The Leader follows up with the second of two architects. Its Session is available. | The second architect receives the task and SHOULD continue in its original Session. |
 | A remote agent supports neither separate contexts nor persistent Sessions. All required capabilities are available. | Activation succeeds and follow-ups reach the intended Member. |
 | A Member loses execution context or history. | The harness reports the loss to the Leader. |
 | A Member starts a new Session with the previous history intact. | The harness does not claim that the original Session resumed or that history was lost. |
-| Only the steward role selects a model. The host overrides only its profile. | Each steward uses that model on the selected profile. Other roles inherit host defaults. |
-| A role that can start Members supplies a command or an unknown profile. | Activation fails and the original conversation continues. |
+| Two developers join without execution defaults. Main resumes the conversation and delegates new work to one developer. | Both inherit Main's harness and model. Only the addressed developer wakes. That developer SHOULD continue in the original Session if available. |
+| Only the steward role selects a model. The host overrides only its harness. | Each steward uses that model on the selected harness. Other roles inherit Main's settings. |
+| A role selects `"harness": "codex"` and the host can start Codex. | Codex uses a native subagent. A different host runs that role through its configured Codex integration. Main stays on the original host. |
+| A role supplies `profile` or an empty `harness`. | Activation fails and identifies the role configuration. |
+| A role that can start Members supplies a command or an unknown harness. | Activation fails and the original conversation continues. |
 | Two architects join at different times. A developer reads Members. | The roster distinguishes both architects and shows each join time and last wakeup, if any. Reading leaves wakeup times unchanged. |
 | Main covers the developer role, posts progress and returns to Leader. | The same roster entry shows each role in turn. A later reader sees Main, developer and the original time on the progress report. No subscriber wakes. |
 | Two developers publish to the same topic. | A reader can tell which developer wrote each post, both from the original and from its reference. |
