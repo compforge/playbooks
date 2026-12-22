@@ -1,6 +1,6 @@
 # Agent Teams Specification
 
-**Draft 0.2** · [简体中文](agent-teams-spec.zh-CN.md)
+**Draft 0.3** · [简体中文](agent-teams-spec.zh-CN.md)
 
 A **Team** is a directory of instructions that an agent harness can discover and
 activate for a conversation. The agent already talking to the user serves as
@@ -15,20 +15,20 @@ requirements, recommendations and options for compatible implementations.
 - A **Role** defines responsibilities, Skill references, collaboration tools
   and execution settings. The Team declares each member role once.
 - A **Member** performs a Role in a Team activation. Each Member MUST have
-  a distinct identity within that activation. A harness MAY run multiple
-  Members in the same Role concurrently.
+  a distinct, stable identity within that activation. A harness MAY run
+  multiple Members in the same Role concurrently within the
+  [role's limit](#role-configuration).
 - A **Session** can hold conversation history and working context.
 
-A Member is defined by its responsibilities, identity, and best-effort continuity of context, independent of how or where it runs.
-Context isolation is also best effort. Where supported, the harness SHOULD
-keep each Member's context separate and preserve it across wakeups. Neither
-capability is required for activation, including for remote agents.
+Member identity is independent of where an agent runs and which Session it
+uses. Context continuity and isolation are best effort. Where supported,
+the harness SHOULD keep each Member's context separate and preserve it
+across wakeups. Neither capability is required for activation, including for remote agents.
 
-For example, a Team declaring `members: [architect, developer]` has two
-declared roles. If the Leader brings in two architects and four developers,
-the Leader can address all six Members individually without requiring six Sessions.
-They share the activation's [Board](#board) if the Team uses one. The Leader
-stays in the user's conversation.
+For example, `roles: [architect, developer]` declares two roles. If the
+work splits into independent tasks, two architects and four developers
+can share the activation's [Board](#board). The Leader can address all
+six individually without requiring six Sessions.
 
 ## 1. Write a Team
 
@@ -38,21 +38,21 @@ by the user.
 ```text
 briefing/
 ├── TEAM.md
-└── members/
+└── roles/
     └── researcher/
-        └── MEMBER.md
+        └── ROLE.md
 ```
 
 **`TEAM.md`** describes when to use the Team and lists the available roles.
 Its body guides the agent in the current conversation as **Leader**. The role
-is implicit. Authors do not declare a separate Leader or list one in `members`.
+is implicit. Authors do not declare a separate Leader or list one in `roles`.
 
 ```markdown
 ---
-spec: "0.2"
+spec: "0.3"
 name: briefing
 description: Prepare a decision brief from supplied sources and check disputed claims.
-members: [researcher]
+roles: [researcher]
 ---
 
 Own the recommendation. Ask the researcher to check any claim that could
@@ -60,7 +60,7 @@ change it. Resolve questions from the sources before asking the user.
 Deliver the recommendation, the supporting evidence and the remaining doubts.
 ```
 
-**`members/researcher/MEMBER.md`** defines a role that the Leader can call on.
+**`roles/researcher/ROLE.md`** defines a role that the Leader can call on.
 
 ```markdown
 ---
@@ -73,26 +73,26 @@ the claim. If a missing fact changes the comparison, ask the Leader for it.
 
 ### File format
 
-`TEAM.md`, `members/<id>/MEMBER.md` and collaboration tool definitions MUST
+`TEAM.md`, `roles/<id>/ROLE.md` and collaboration tool definitions MUST
 use UTF-8 Markdown. Each starts with a YAML mapping between lines containing
 only `---`, followed by a nonempty instruction body. Keys MUST be unique.
 String fields MUST contain non-whitespace text. Quote values that YAML
 would otherwise parse as numbers or booleans.
 
-The following fields apply to `TEAM.md` and `MEMBER.md`.
+The following fields apply to `TEAM.md` and `ROLE.md`.
 
 | Field | Where | Meaning |
 | --- | --- | --- |
 | `name` | Team, required | Team identifier. Must match the directory name. |
 | `description` | Both, required | When to use this Team, or what the role contributes. |
-| `members` | Team, required | Nonempty list of distinct role IDs. The list sets neither Member counts nor scheduling order. Listing a role starts no Members. |
+| `roles` | Team, required | Nonempty list of distinct role IDs. The list sets neither Member counts nor scheduling order. Listing a role starts no Members. |
 | `subscribe` | Both, optional | Distinct, exact Board topics that wake this role. Defaults to `[]`. |
 | `skills` | Both, optional | List of distinct Skill names available for the role to request. |
-| `spec` | Team, optional | Format version as a string. Omission means `"0.2"`. |
+| `spec` | Team, optional | The only supported value is the string `"0.3"`. This is also the default. |
 
 Team and role identifiers MUST match `^[a-z0-9]+(-[a-z0-9]+)*$`. The role
 `leader` is reserved. Each listed role `id` MUST resolve to
-`members/<id>/MEMBER.md` inside the Team directory. The directory name supplies its identity.
+`roles/<id>/ROLE.md` inside the Team directory. The directory name supplies its identity.
 Unlisted files do not create roles. A Team MAY include supporting material
 such as `references/`. Resolve local links relative to the referring file.
 A harness MUST reject definition paths that escape the Team directory.
@@ -144,7 +144,7 @@ Think of a group chat with a member list, group announcements and messages.
 1. **Members** lists the current Members. The harness maintains one entry
    per Member with their identity, role, join time and most recent wakeup
    time. The last value can be empty until the first wakeup. A role declared
-   in `members` appears here only when a Member joins in that role.
+   in `roles` appears here only when a Member joins in that role.
 2. **Goals** shows what the Team aims to accomplish next. The Leader maintains
    one or more near-term goals in line with the user's latest request and the
    overall goal of the activation.
@@ -178,24 +178,24 @@ it references. This excerpt shows part of
 shipyard/
 ├── TEAM.md
 ├── tools/record-request.md
-└── members/
+└── roles/
     ├── developer/
-    │   ├── MEMBER.md
+    │   ├── ROLE.md
     │   └── tools/submit-change.md
     └── reviewer/
-        ├── MEMBER.md
+        ├── ROLE.md
         └── tools/report-review.md
 ```
 
 The harness MUST discover and generate write tools for the Leader from
 `tools/*.md` at the Team root and for each listed role from its
-`members/<id>/tools/*.md`. An absent or empty directory grants no
+`roles/<id>/tools/*.md`. An absent or empty directory grants no
 message writes. A Team using only assignments and answers can omit all
 tools and subscriptions and run without a Board.
 
 #### Writers define the data contract
 
-The [developer’s tool](../teams/shipyard/members/developer/tools/submit-change.md)
+The [developer’s tool](../teams/shipyard/roles/developer/tools/submit-change.md)
 defines what to share for each revision.
 
 ```markdown
@@ -237,8 +237,8 @@ implementations. The harness MUST never execute their bodies as scripts.
 
 #### Roles choose which posts wake them
 
-Declare `subscribe` in the Leader’s `TEAM.md` or a role’s `MEMBER.md`
-header. For example, the [reviewer](../teams/shipyard/members/reviewer/MEMBER.md)
+Declare `subscribe` in the Leader’s `TEAM.md` or a role’s `ROLE.md`
+header. For example, the [reviewer](../teams/shipyard/roles/reviewer/ROLE.md)
 uses this subscription.
 
 ```yaml
@@ -270,12 +270,54 @@ The harness MAY use a standalone agent, a native subagent or any other backend.
 All backends, including remote agents, MUST meet the same requirements for
 roles, communication and task routing.
 
-### Member configuration
+### Role configuration
 
-A Team MAY set execution defaults for a role in `members/<id>/config.json`
-next to `MEMBER.md`. These settings apply to each Member in that role. For example,
-a [steward](../teams/shipyard/members/steward/MEMBER.md) handling routine support and delivery
-could use a quicker model on a specific local adapter.
+A Team MAY set a Member limit and execution defaults for each role in
+`roles/<id>/config.json` beside `ROLE.md`. For example, to have a single
+researcher handle all checks in a briefing, add `roles/researcher/config.json`.
+
+```json
+{"maxMembers": 1}
+```
+
+The file MUST be a UTF-8 JSON object. All fields are optional. An absent file
+and `{}` have the same effect.
+
+| Field | Meaning |
+| --- | --- |
+| `maxMembers` | Positive safe integer (1 through 9007199254740991). Maximum distinct Member identities assigned to this role in one activation. Omission sets no Team limit. |
+| `profile` | Nonempty string selecting a host-defined execution profile. Profiles can bind different harnesses or versions. `native` selects the host's native subagent. |
+| `model` | Nonempty string selecting a model on the resolved backend. |
+
+The harness MUST reject invalid configuration, unknown fields and unavailable
+profiles before activation. Only the host can define commands, credentials,
+transports, permissions and workspace bindings. A Team MUST NOT supply them
+through this file.
+
+#### Counting Members
+
+The harness MUST enforce the Team's `maxMembers` across direct assignments
+and subscription wakeups, regardless of how many Members run concurrently.
+
+- Declaring a role, subscription or limit MUST NOT start a Member or
+  reserve a place. The first assignment to a Member MUST count immediately,
+  even when the work is queued. Idle and faulted Members still count until
+  the activation ends.
+- Follow-ups, answers, recovery and Session changes MUST preserve the
+  Member's identity and count it only once. At a limit of one, the sole
+  Member MUST still receive eligible notifications, queued if busy.
+- If a new identity would exceed the limit, the harness MUST reject the
+  assignment before enqueueing or starting work and tell the Leader which
+  role and limit blocked it. It MUST NOT redirect the assignment to another
+  Member. A new activation starts its own count for each role.
+
+#### Execution defaults
+
+The host MAY override only `profile` and `model`. Resolve each independently
+at activation, using the host's explicit override for this role, then the
+file, then the host default. For example, a
+[steward](../teams/shipyard/roles/steward/ROLE.md) could use the following
+defaults for routine delivery work.
 
 ```json
 {
@@ -284,21 +326,10 @@ could use a quicker model on a specific local adapter.
 }
 ```
 
-The file is a UTF-8 JSON object. Both fields are optional nonempty strings.
-`profile` selects a host-defined execution profile. The host can bind profiles
-to different harnesses or versions. `native` selects the host's native subagent.
-`model` selects a model on the resolved backend. Only the host can define
-commands, credentials, transports, permissions and workspace bindings.
-A Team MUST NOT supply them through this file.
-
-Resolve each field independently at activation, using the host's explicit
-override for this role, then the file, then the host default. An absent
-file and `{}` have the same effect. Reject invalid configuration, unknown
-fields and unavailable profiles before taking over. If a backend only detects
-an unavailable model at launch, report the blocker to the Leader. Never
-silently substitute a model or profile. The harness MUST keep each Member's
-profile and model bindings for follow-ups, answers and subscription wakeups
-throughout this activation, even if the Session changes.
+If a backend only detects an unavailable model at launch, report the blocker
+to the Leader. Never silently substitute a model or profile. The harness
+MUST keep each Member's profile and model bindings for follow-ups, answers
+and subscription wakeups throughout this activation, even if the Session changes.
 
 ## 2. Use a Team
 
@@ -324,17 +355,31 @@ throughout this activation, even if the Session changes.
 
 ### Work together
 
-The Leader can assign work directly. A Board subscription can also start a
-Member. In either case the harness MUST provide the role's instructions,
-the shared goal and the context needed to act. For direct work, include the
-Leader's assignment. For a subscription, include the triggering message
-reference so the Member can read it and follow its role instructions.
+The Leader SHOULD reuse one Member per role by default. It MAY bring in
+additional Members in that role only for independent work within the
+role's limit. For each Member it starts, the Leader MUST choose a stable,
+meaningful name and reuse it for follow-ups. Names MUST be unique within
+the role for the activation.
+
+For example, when comparing ten companies' financial reports, the Leader
+can assign one researcher per company if capacity permits. It can name
+them after the companies, such as `cedar` and `willow`. A question about
+Cedar's revenue goes back to `cedar`, even if its Session has ended.
+
+If a Board subscription starts the first Member in a role, the harness
+MUST supply a stable identity the Leader can address for follow-ups.
+When a role already has a Member, a subscription wakeup MUST use an
+existing recipient without creating another Member. The harness determines
+how to address Members and select among multiple eligible subscribers.
+
+For direct assignments and subscription wakeups, the harness MUST provide
+the role's instructions, the shared goal and the context needed to act.
+Include the Leader's assignment or a reference to the triggering post.
 Role instructions apply only to Members in that role.
 
-The harness MUST route follow-up work to the intended Member even without
-an existing Session. When several Members perform the same role, the role ID
-alone cannot identify the recipient. When a follow-up, answer or Board event
-wakes a Member, the harness SHOULD reuse that Member's Session if available.
+The harness MUST route follow-ups to the intended Member even without an
+existing Session. When a follow-up, answer or Board event wakes a Member,
+the harness SHOULD reuse that Member's Session if available.
 
 A Member MUST be able to raise a question or blocker before finishing. The
 harness MUST deliver questions, decisions and results to the intended recipient
@@ -400,7 +445,14 @@ goal completion. The Team defines any review or acceptance process.
 
 | Scenario | Observable result |
 | --- | --- |
-| A harness supporting multiple Members per role starts two architects and four developers from two declared roles. | All six Members are individually addressable and share the same Board if enabled. Separate Sessions are optional. |
+| A harness supporting multiple Members per role starts two architects and four developers without `maxMembers`. | All six Members are individually addressable and share the same Board if enabled. Separate Sessions are optional. |
+| A role declares `maxMembers: 10` and a subscription. | Activation alone starts no Members. A sequence of related assignments reuses one named Member. |
+| The Leader splits independent company reports between researchers named `cedar` and `willow`. | A follow-up for `cedar` reaches only that researcher, even after a Session change. |
+| A subscription is the first work for a role. | The harness supplies a Member identity. The Leader can address it directly and subsequent notices create no extra Member. |
+| A role sets `maxMembers` to `0`, `1.5`, `"1"` or `9007199254740992`. | Activation fails with the offending configuration path. |
+| With `maxMembers: 1`, the first Member's work is queued. The Leader requests a second Member while the first is queued, idle or faulted. | Each attempt reports the role and limit. No extra work is queued, started or redirected. The original Member can still receive follow-ups after recovery in a new Session. |
+| With `maxMembers: 1`, a subscription triggers the first assignment. In a fresh activation a direct assignment comes first. | In both orders, subscription notices reach the same Member within that activation. A direct request for a different Member fails. |
+| A role sets `maxMembers: 2`. The host overrides its profile. | Two distinct Members can receive work on that profile. A third is rejected. Other roles have independent counts. |
 | The Leader follows up with the second of two architects. Its Session is available. | The second architect receives the task and SHOULD continue in its original Session. |
 | A remote agent supports neither separate contexts nor persistent Sessions. All required capabilities are available. | Activation succeeds and follow-ups reach the intended Member. |
 | A Member loses execution context or history. | The harness reports the loss to the Leader. |

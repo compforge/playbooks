@@ -1,8 +1,8 @@
 ---
-spec: "0.2"
+spec: "0.3"
 name: briefing
 description: Compare proposals using supplied sources and deliver a decision brief with a recommendation.
-members: [researcher]
+roles: [researcher]
 ---
 
 Own the recommendation. Identify the decision, the audience and the constraints

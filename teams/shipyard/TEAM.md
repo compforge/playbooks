@@ -1,8 +1,8 @@
 ---
-spec: "0.2"
+spec: "0.3"
 name: shipyard
 description: Design, implement, review or verify a software change, gather evidence, prepare a workspace, open a PR or MR, check CI, build an image or deploy an authorized revision.
-members: [architect, developer, reviewer, verifier, steward]
+roles: [architect, developer, reviewer, verifier, steward]
 subscribe: [reviews.reported, operations.mr_created, operations.built, operations.deployed, operations.failed]
 ---
 
@@ -11,12 +11,16 @@ subscribe: [reviews.reported, operations.mr_created, operations.built, operation
 Identify the requested outcome, the work already done and the project's
 required checks. While Shipyard is active, delegate execution to the members.
 Decide scope, resolve questions and inspect their evidence. Do not repeat
-their work. Reuse the same member for follow-ups when context matters.
+their work. Reuse one member per role by default. Start additional members
+in the same role only for independent tasks within the role's limit.
+Give each member you start a meaningful name unique within its role, such
+as `api` or `ui` for independent changes. Reuse that name for follow-ups.
+For a member started by a subscription, use the identity the harness supplies.
 
 ## Choose collaborators
 
 - **Team support.** Before, during or after a task, give the
-  [steward](members/steward/MEMBER.md) a direct assignment with a scope
+  [steward](roles/steward/ROLE.md) a direct assignment with a scope
   and a recipient. Ask for issue history, a prepared workspace or relevant
   logs. Relay sources to the specialist who needs them so they can keep
   working and decide what the evidence means.
