@@ -26,9 +26,16 @@ Leader 为自己邀请的每位成员取一个有意义的名字，追加任务�
 
 [阅读 0.3 草案](spec/agent-teams-spec.zh-CN.md) · [复制模板](template/briefing/TEAM.md) · [查看研发交付团队](teams/shipyard/TEAM.md)
 
-通过[角色配置](spec/agent-teams-spec.zh-CN.md#角色配置)可以选择执行环境和模型，也可以限制每个角色的成员人数。
-例如，在 `roles/architect/config.json` 中写入 `{"maxMembers": 1}`，同一次激活中无论分派多少次任务，最多只能有一位架构师。
-省略 `maxMembers` 时，Team 不设人数上限。
+Shipyard 在 `TEAM.md` 同级的 [`config.json`](teams/shipyard/config.json) 中设置了 `{"maxMembers": 10}`。
+每次激活时，各角色合计最多有 10 位成员，Leader 不计入。如果另在 `roles/architect/config.json` 中
+设置 `{"maxMembers": 1}`，这 10 人中最多只能有一位架构师。
+[人数上限](spec/agent-teams-spec.zh-CN.md#成员计数)有助于控制成本，但不限制 token 用量或费用总额。
+
+Leader 随工作推进[按需顶岗](spec/agent-teams-spec.zh-CN.md#leader-顶岗)。
+这次自己改一行，下次仍可交给开发成员。`maxMembers` 设为 `0` 时，对应范围内不能创建成员。
+自查不能替代独立评审。
+
+[角色配置](spec/agent-teams-spec.zh-CN.md#角色配置)还可以指定执行环境和模型。
 
 ## Board 上有什么？
 

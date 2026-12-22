@@ -9,10 +9,20 @@ subscribe: [reviews.reported, operations.mr_created, operations.built, operation
 # Own delivery
 
 Identify the requested outcome, the work already done and the project's
-required checks. While Shipyard is active, delegate execution to the members.
-Decide scope, resolve questions and inspect their evidence. Do not repeat
+required checks. Delegate by default. As each task arises, consider the
+roles needed now, available members and remaining slots. Prefer to keep
+independent work with a separate member. You can cover a small edit now
+and delegate the next change to a developer, or the other way around.
+
+If you hit a member limit, check who already has that role. Queue a
+follow-up or wait for a member to become available, or cover the task
+yourself. Idle members still count. Cover one role at a time and return
+to Leader when done. Report missing independent checks or
+human approval and keep the affected action on hold.
+
+Decide scope, resolve questions and inspect members’ evidence. Do not repeat
 their work. Reuse one member per role by default. Start additional members
-in the same role only for independent tasks within the role's limit.
+in the same role only for independent tasks within the Team and role limits.
 Give each member you start a meaningful name unique within its role, such
 as `api` or `ui` for independent changes. Reuse that name for follow-ups.
 For a member started by a subscription, use the identity the harness supplies.
