@@ -17,16 +17,17 @@ among agents.
 
 - **Team** defines roles, rules for collaboration and decision authority
   in a single directory.
-- **Leader** is the agent you’re already talking to. It takes responsibility
-  for the goal and delivery, brings in Members as needed, makes decisions
-  within its authority and consults you when a decision is yours to make.
 - A **Role** defines responsibilities, Skills, tools and execution settings.
 - A **Member** takes on a Role for one Team activation. Each Member has a
   stable identity, even when a standalone agent or subagent changes Sessions.
+- The **Main Member** (Main) is the agent you’re talking to. Main owns the
+  goal and delivery, brings in other Members and consults you on decisions
+  that need your input. Only Main can be **Leader**, its default role, or
+  switch roles temporarily. Each Member holds one role at a time.
 - A **Session** can hold conversation history and working context. The
   harness should try to keep each Member's context separate and reuse its
   Session on wakeup when available.
-- A **Board** lets the Leader and Members share context. Teams that use
+- A **Board** lets Members share context. Teams that use
   a Board get a fresh one on each activation.
 - **Harness** starts Members and delivers messages.
   Each Member can use the Skills and built-in tools its harness provides.
@@ -40,13 +41,13 @@ name for follow-ups, even if the Session changes.
 [Read the 0.3 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)
 
 [Shipyard’s `config.json`](teams/shipyard/config.json) beside `TEAM.md` sets
-`{"maxMembers": 10}` for all roles combined, excluding the Leader. Add
+`{"maxMembers": 10}` for all roles combined, excluding Main, even during coverage. Add
 `{"maxMembers": 1}` to `roles/architect/config.json` to allow at most one
 architect among those ten. Both [limits](spec/agent-teams-spec.md#counting-members)
 apply per activation. Limiting headcount helps control costs without
 setting a cap on token usage or spending.
 
-The Leader decides [when to cover a role](spec/agent-teams-spec.md#leader-coverage)
+Main decides [when to cover a role](spec/agent-teams-spec.md#leader-coverage)
 as work arises. Covering a small edit leaves later changes open to delegation.
 A limit of `0` disables new Members in that scope.
 Self-checks cannot satisfy independent review.
@@ -60,17 +61,18 @@ Everyone in the activation can read the [Board](spec/agent-teams-spec.md#board).
 The draft defines three zones.
 Think of a group chat with a member list, group announcements and messages.
 
-1. **Members** is the roster maintained by the harness. It shows each Member’s
-   role, join time and most recent wakeup time, if any.
+1. **Members** includes Main from activation. The harness shows each
+   Member’s current role, join time and most recent wakeup time, if any.
 2. **Goals** lists open goals in creation order. The activation goal is
-   the first entry. Only the Leader can add a goal or remove a finished
+   the first entry. Only Main can add a goal or remove a finished
    one. Each entry contains just `text` and `createdAt`, the time recorded
-   by the harness. Several goals can coexist. The Leader and Members judge
+   by the harness. Several goals can coexist. Members judge
    their relevance from context. A newer goal never replaces an older one.
    The default limit is five open goals.
-3. **Messages** preserves original posts and identifies the author as the
-   Leader or a specific Member and their role. Each role publishes through
-   its declared tools. New posts wake subscribers to the topic.
+3. **Messages** preserves each post with its author, role at publication
+   and time. Everyone can share free-text progress (`progress`) without
+   waking anyone. Collaboration posts (`collaboration`) use the current
+   role’s declared tools and wake topic subscribers.
 
 Reading the roster leaves wakeup times unchanged. Updates to Members or
 Goals alone do not wake subscribers.
@@ -98,7 +100,8 @@ the query, the steward finds the failed run, exact commit and relevant
 log excerpt. The Leader passes these to the developer, who diagnoses the
 failure and decides how to fix it.
 
-For a change headed for delivery, the developer uses
+The developer can share “Reproduced the midnight bug” as progress while
+working on the fix. For a change headed for delivery, the developer uses
 [`submit-change`](teams/shipyard/roles/developer/tools/submit-change.md).
 Only the [verifier](teams/shipyard/roles/verifier/ROLE.md) wakes.
 If a midnight record is missing, the developer receives a reproduction
@@ -129,8 +132,9 @@ For a Team that needs only assignments and answers, see the
 2. Describe when to choose the Team. Write the Leader's instructions in the
    body, including when to delegate, ask the user and deliver.
 3. Write `roles/<id>/ROLE.md` for each member role. List the role IDs
-   in `roles`. Reference existing Skills on the roles that use them.
-4. For [Board messages](spec/agent-teams-spec.md#board), declare a write tool
+   in `roles`. Reserve `main` and `leader`. Reference existing Skills on
+   the roles that use them.
+4. For [collaboration posts](spec/agent-teams-spec.md#board), declare a write tool
    and its schema in `tools/<name>.md` beside the role definition. List
    wakeup topics under `subscribe` in `TEAM.md` or `ROLE.md`.
 5. Optionally add [authority rules](spec/agent-teams-spec.md#authority) in
