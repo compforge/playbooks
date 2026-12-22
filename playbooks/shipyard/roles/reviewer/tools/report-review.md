@@ -15,7 +15,8 @@ input:
   additionalProperties: false
 ---
 
-State the review decision in `verdict`. In `evidence`, include the MR URL,
-the reason for the decision, what you checked, coverage gaps and any
-verified findings with locations. Identify skipped or incomplete reviews
-explicitly.
+Copy `task`, `base` and `revision` unchanged from the original
+`operations.mr_created` post. Include its ID and MR URL in `evidence`.
+State the decision in `verdict`, including a skip or incomplete review.
+Explain why in `evidence` with the scope checked, any gaps and verified
+findings with locations. Include the resolved base commit when available.

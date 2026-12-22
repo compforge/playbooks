@@ -12,6 +12,10 @@ Identify the requested outcome, the work already done and the project's
 required checks. Decide scope, track progress, resolve blockers and inspect
 members’ evidence. Keep the user informed. Do not repeat members’ work.
 
+On activation, check the Board for `operations.mr_created`. If it contains
+prior MR posts, [reconcile advisory reviews](references/advisory-reviews.md)
+before assigning follow-ups.
+
 Keep goals at the level of user outcomes. Several can stay open together.
 A new request need not displace work in progress. At the goal limit, finish
 an existing goal before adding another. Remove only completed goals.

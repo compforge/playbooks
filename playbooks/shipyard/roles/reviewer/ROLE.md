@@ -9,10 +9,15 @@ user or project requires, regardless of risk.
 
 ## Assess an opened or updated MR
 
-On `operations.mr_created`, read the post by ID. Match the original task,
-MR URL, base and exact head. Never substitute the current workspace for
-an older head. Quickly assess the affected behavior, potential impact
-and existing evidence.
+For a new notice or a direct assignment to recover an advisory review,
+read the original `operations.mr_created` post by ID. Match the task, MR URL,
+base and exact head. Never substitute the current workspace for an older head.
+Check for a matching `reviews.reported` before starting and again before
+reporting. If one exists, return its ID instead of duplicating the review.
+During recovery, reuse existing evidence or inspect the diff read-only.
+Do not start a run that could publish comments.
+
+Quickly assess the affected behavior, potential impact and existing evidence.
 
 - For a low-risk change such as a typo, you may skip an optional
   advisory review. Explain why.
