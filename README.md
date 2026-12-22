@@ -13,8 +13,8 @@ have to say “go on”, relay a result or remind the agent to check its work?
 A **Playbook** captures how to bring one kind of work to completion.
 It describes what counts as done, which roles can help, what an agent
 can decide on its own, when to inform you and when to wait for your approval.
-The agent you’re talking to owns the outcome, whether it works alone or
-brings in other agents.
+The agent you’re talking to owns the outcome and delegates specialist
+work by default.
 
 ## From Skills to Playbooks
 
@@ -76,9 +76,10 @@ architect among those ten. Both [limits](spec/agent-playbooks-spec.md#counting-m
 include returning Members on the Board. Limiting headcount helps control costs without
 setting a cap on token usage or spending.
 
-Main decides [when to cover a role](spec/agent-playbooks-spec.md#leader-coverage)
-as work arises. Covering a small edit leaves later changes open to delegation.
-A limit of `0` disables new Members in that scope.
+In Shipyard, even a one-line edit goes to a developer. If that developer
+is busy, the Leader can queue a follow-up. Main [covers a role](spec/agent-playbooks-spec.md#leader-coverage)
+only when delegation is unavailable and records a brief, non-sensitive
+reason. For example, a limit of `0` disables new Members in that scope.
 Self-checks cannot satisfy independent review.
 
 [Role configuration](spec/agent-playbooks-spec.md#role-configuration) also lets
