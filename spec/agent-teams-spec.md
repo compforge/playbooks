@@ -145,9 +145,12 @@ Think of a group chat with a member list, group announcements and messages.
    per Member with their identity, role, join time and most recent wakeup
    time. The last value can be empty until the first wakeup. A role declared
    in `roles` appears here only when a Member joins in that role.
-2. **Goals** shows what the Team aims to accomplish next. The Leader maintains
-   one or more near-term goals in line with the user's latest request and the
-   overall goal of the activation.
+2. **Goals** lists open goals in creation order. The activation goal is
+   the first entry. Only the Leader can add a goal or remove a finished
+   one. Each entry contains just `text` and `createdAt`, the time recorded
+   by the harness. Several goals can coexist. The Leader and Members judge
+   their relevance from context. A newer goal never replaces an older one.
+   The default limit is five open goals.
 3. **Messages** holds the original posts exchanged by the Leader and Members.
    Roles declare write tools for publishing posts and topic subscriptions
    for wakeups.
@@ -272,17 +275,25 @@ roles, communication and task routing.
 
 ### Team configuration
 
-A Team MAY limit the total number of Members across all roles in one
-activation. Place `config.json` beside `TEAM.md`, as in
-[shipyard](../teams/shipyard/config.json).
+Place the optional `config.json` beside `TEAM.md`, as in
+[Shipyard](../teams/shipyard/config.json).
 
 ```json
-{"maxMembers": 10}
+{"maxMembers": 10, "maxGoals": 5}
 ```
 
-The file MUST be a UTF-8 JSON object. Its only allowed field is the optional
-`maxMembers`, a nonnegative safe integer (0 through 9007199254740991). A missing
-file or `{}` leaves the Team total uncapped. Role limits still apply.
+The file MUST be a UTF-8 JSON object with only these optional fields.
+Defaults apply when the file or a field is absent.
+
+| Field | Limit per activation | Default |
+| --- | --- | --- |
+| `maxMembers` | Nonnegative safe integer. Counts Members across all roles, excluding the Leader. | No Team limit. Role limits still apply. |
+| `maxGoals` | Positive safe integer. Counts all open goals, including the activation goal while open. | 5 |
+
+At capacity the harness MUST reject a new goal, identify the limit and
+leave every existing entry intact. The Leader should finish existing work
+before taking on more. Removing a completed entry frees one place.
+Neither action wakes subscribers.
 
 ### Role configuration
 
@@ -521,7 +532,8 @@ goal completion. The Team defines any review or acceptance process.
 | A role that can start Members supplies a command or an unknown profile. | Activation fails and the original conversation continues. |
 | Two architects join at different times. A developer reads Members. | The roster distinguishes both architects and shows each join time and last wakeup, if any. Reading leaves wakeup times unchanged. |
 | Two developers publish to the same topic. | A reader can tell which developer wrote each post, both from the original and from its reference. |
-| The user asks to check compatibility before delivery. The Leader updates Goals. | All Members can see the new near-term goal. The update alone wakes no subscribers. |
+| Five goals are open under the default limit. The Leader attempts a sixth. | All five remain unchanged. Completing the second frees one place. Appending now preserves the other four entries and their timestamps. |
+| While preparing a release, the Leader adds a compatibility check. | A Member joining later sees both goals in order, each with its own text and creation time. Adding a goal wakes nobody. |
 | Two conversations activate shipyard in the same project. | Each has its own Board. A revision in one is invisible to the other and only wakes its own subscribers. |
 | Ask which Teams can help with a brief. | The catalog is visible. No Team takes over. |
 | Ask the briefing Team to compare two proposals. | The Leader starts on that request. The user need not repeat it. |

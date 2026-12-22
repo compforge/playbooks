@@ -1,3 +1,4 @@
 {
-  "maxMembers": 10
+  "maxMembers": 10,
+  "maxGoals": 5
 }

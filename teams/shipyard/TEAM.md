@@ -14,6 +14,11 @@ roles needed now, available members and remaining slots. Prefer to keep
 independent work with a separate member. You can cover a small edit now
 and delegate the next change to a developer, or the other way around.
 
+Keep goals at the level of user outcomes. Several can stay open together.
+A new request need not displace work in progress. At the goal limit, finish
+an existing goal before adding another. Remove only completed goals.
+Account for your coordination work when deciding whether to cover a task.
+
 If you hit a member limit, check who already has that role. Queue a
 follow-up or wait for a member to become available, or cover the task
 yourself. Idle members still count.

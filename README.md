@@ -62,8 +62,12 @@ Think of a group chat with a member list, group announcements and messages.
 
 1. **Members** is the roster maintained by the harness. It shows each Member’s
    role, join time and most recent wakeup time, if any.
-2. **Goals** shows the near-term goals the Leader keeps aligned with your
-   latest request and the Team’s overall goal.
+2. **Goals** lists open goals in creation order. The activation goal is
+   the first entry. Only the Leader can add a goal or remove a finished
+   one. Each entry contains just `text` and `createdAt`, the time recorded
+   by the harness. Several goals can coexist. The Leader and Members judge
+   their relevance from context. A newer goal never replaces an older one.
+   The default limit is five open goals.
 3. **Messages** preserves original posts and identifies the author as the
    Leader or a specific Member and their role. Each role publishes through
    its declared tools. New posts wake subscribers to the topic.
