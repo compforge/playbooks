@@ -44,17 +44,19 @@ The same delivery and authority rules apply when a single Member handles
 the work alone.
 
 - A **Role** defines responsibilities, Skills, tools and execution settings.
-- A **Member** takes on a Role for one activation. Each Member has a
-  stable identity, even when a standalone agent or subagent changes Sessions.
+- A **Member** has a global identity given by the Playbook name, role name
+  and Member name. For example, `shipyard/developer/api` can work on
+  several Boards. Each Board tracks that Member’s participation separately.
 - The **Main Member** (Main) is the agent you’re talking to. Main owns the
   goal and delivery, brings in other Members and consults you on decisions
   that need your input. Only Main can be **Leader**, its default role, or
-  switch roles temporarily. Each Member holds one role at a time.
-- A **Session** can hold conversation history and working context. The
-  harness should try to keep each Member's context separate and reuse its
-  Session on wakeup when available.
-- A **Board** lets Members share context. When enabled, each activation
-  gets a fresh Board.
+  switch roles temporarily. Main keeps its `<playbook>/leader/main` identity
+  during coverage.
+- A **Session** can hold conversation history and working context. Your
+  conversation with Main is the **Main Session**. The harness should try
+  to keep each Member’s context separate and reuse its Session on wakeup.
+- A **Board** keeps shared context for one Playbook in your conversation.
+  The harness, Main Session ID and Playbook name together identify the Board.
 - The **Harness** starts Members and delivers messages.
   Each Member can use the Skills and built-in tools its harness provides.
 
@@ -71,7 +73,7 @@ name for follow-ups, even if the Session changes.
 `{"maxMembers": 10}` for all roles combined, excluding Main, even during coverage. Add
 `{"maxMembers": 1}` to `roles/architect/config.json` to allow at most one
 architect among those ten. Both [limits](spec/agent-playbooks-spec.md#counting-members)
-apply per activation. Limiting headcount helps control costs without
+include returning Members on the Board. Limiting headcount helps control costs without
 setting a cap on token usage or spending.
 
 Main decides [when to cover a role](spec/agent-playbooks-spec.md#leader-coverage)
@@ -84,15 +86,20 @@ you select an execution profile and model.
 
 ## What’s on the Board?
 
-Everyone in the activation can read the [Board](spec/agent-playbooks-spec.md#board).
-The draft defines three zones.
-Think of a group chat with a member list, group announcements and messages.
+Return to Shipyard in the same Main Session and you can still read the
+team’s earlier work, even after exiting, switching Playbooks or restarting
+the harness.
+A different Main Session or Playbook has its own [Board](spec/agent-playbooks-spec.md#board).
+Reopening a Board does not replay pending work or restore permissions
+or approvals.
+
+Everyone on the Board can read two views. **Current** has three zones.
 
 1. **Members** includes Main from activation. The harness shows each
    Member’s current role, join time and most recent wakeup time, if any.
-2. **Goals** lists open goals in creation order. The activation goal is
-   the first entry. Only Main can add a goal or remove a finished
-   one. Each entry contains just `text` and `createdAt`, the time recorded
+2. **Goals** lists open goals in creation order. Returning with the same
+   open goal keeps its place. Only Main can add a goal or explicitly mark
+   one complete. Each entry contains just `text` and `createdAt`, the time recorded
    by the harness. Several goals can coexist. Members judge
    their relevance from context. A newer goal never replaces an older one.
    The default limit is five open goals.
@@ -101,11 +108,10 @@ Think of a group chat with a member list, group announcements and messages.
    waking anyone. Collaboration posts (`collaboration`) use the current
    role’s declared tools and wake topic subscribers.
 
-Reading the roster leaves wakeup times unchanged. Updates to Members or
-Goals alone do not wake subscribers.
-
-Future zones could include **Docs** for shared documents and **Pins** for
-links to original posts. Check which zones your harness supports.
+**History** shows who did what on this Board and when. For example, after
+Main marks a goal complete, it disappears from the open list. History
+still shows when Main added and completed it. Reading the roster leaves wakeup times unchanged.
+Updates to Members or Goals alone do not wake subscribers.
 
 ## Try the format
 
