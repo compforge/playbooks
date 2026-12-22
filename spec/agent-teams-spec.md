@@ -3,14 +3,32 @@
 **Draft 0.2** · [简体中文](agent-teams-spec.zh-CN.md)
 
 A **Team** is a directory of instructions that an agent harness can discover and
-activate for a conversation. One **Leader** owns the user's goal. The Leader
-can bring in **Members** with distinct responsibilities and keep working with
-them as the goal evolves. A Team can also use a [Board](#board) to share
-work and wake Members when relevant messages arrive.
+activate for a conversation. The agent already talking to the user serves as
+**Leader** and owns the user's goal. The Leader brings in Members as needed.
 
-The author decides how the team works. The harness supplies discovery, role
-activation and communication. The words **MUST**, **SHOULD** and **MAY** mark
+The author decides how the team works. The harness discovers Teams, starts
+Members and delivers messages. The words **MUST**, **SHOULD** and **MAY** mark
 requirements, recommendations and options for compatible implementations.
+
+### Role, Member and Session
+
+- A **Role** defines responsibilities, Skill references, collaboration tools
+  and execution settings. The Team declares each member role once.
+- A **Member** performs a Role in a Team activation. Each Member MUST have
+  a distinct identity within that activation. A harness MAY run multiple
+  Members in the same Role concurrently.
+- A **Session** can hold conversation history and working context.
+
+A Member is defined by its responsibilities, identity, and best-effort continuity of context, independent of how or where it runs.
+Context isolation is also best effort. Where supported, the harness SHOULD
+keep each Member's context separate and preserve it across wakeups. Neither
+capability is required for activation, including for remote agents.
+
+For example, a Team declaring `members: [architect, developer]` has two
+declared roles. If the Leader brings in two architects and four developers,
+the Leader can address all six Members individually without requiring six Sessions.
+They share the activation's [Board](#board) if the Team uses one. The Leader
+stays in the user's conversation.
 
 ## 1. Write a Team
 
@@ -25,7 +43,7 @@ briefing/
         └── MEMBER.md
 ```
 
-**`TEAM.md`** describes when to use the Team and lists the available Members.
+**`TEAM.md`** describes when to use the Team and lists the available roles.
 Its body guides the agent in the current conversation as **Leader**. The role
 is implicit. Authors do not declare a separate Leader or list one in `members`.
 
@@ -66,8 +84,8 @@ The following fields apply to `TEAM.md` and `MEMBER.md`.
 | Field | Where | Meaning |
 | --- | --- | --- |
 | `name` | Team, required | Team identifier. Must match the directory name. |
-| `description` | Both, required | When to use this Team, or what this Member contributes. |
-| `members` | Team, required | Nonempty list of distinct available roles. Listing a role does not start it. Order has no scheduling meaning. |
+| `description` | Both, required | When to use this Team, or what the role contributes. |
+| `members` | Team, required | Nonempty list of distinct role IDs. The list sets neither Member counts nor scheduling order. Listing a role starts no Members. |
 | `subscribe` | Both, optional | Distinct, exact Board topics that wake this role. Defaults to `[]`. |
 | `skills` | Both, optional | List of distinct Skill names available for the role to request. |
 | `spec` | Team, optional | Format version as a string. Omission means `"0.2"`. |
@@ -118,24 +136,42 @@ For example, a team can move a staging deployment from `consult.md` to
 
 **Read broadly, write selectively, wake selectively.**
 
-A Board holds shared context for one Team activation in one conversation.
-Every member can access the shared context. Each member decides what to
-read, declares what it contributes, and subscribes to what requires its
-attention. The same rules apply to the Leader.
+A Board is optional. It holds shared context for one Team activation in one
+conversation. When a Team uses a Board, the harness MUST let the Leader and
+every Member read all its zones. This draft defines three logical zones.
+Think of a group chat with a member list, group announcements and messages.
+
+1. **Members** lists the current Members. The harness maintains one entry
+   per Member with their identity, role, join time and most recent wakeup
+   time. The last value can be empty until the first wakeup. A role declared
+   in `members` appears here only when a Member joins in that role.
+2. **Goals** shows what the Team aims to accomplish next. The Leader maintains
+   one or more near-term goals in line with the user's latest request and the
+   overall goal of the activation.
+3. **Messages** holds the original posts exchanged by the Leader and Members.
+   Roles declare write tools for publishing posts and topic subscriptions
+   for wakeups.
+
+Updating Members or Goals MUST NOT by itself trigger a topic wakeup. Reading
+any zone MUST NOT count as a wakeup, create a subscription, wake a participant
+or confer write access. The harness SHOULD load content on demand and avoid
+injecting every update into every Session.
+
+Future zones could include **Docs** for shared documents and **Pins** for
+links to original posts.
 
 #### Read original posts on demand
 
-For a Team using a Board, the harness MUST let every role list topics and
-post history, search across topics and retrieve full posts by ID, for
+For Messages, the harness MUST let the Leader and every Member list topics
+and post history, search across topics and retrieve full posts by ID, for
 example through `board_list`, `board_search` and `board_read`. This includes
-earlier posts in the activation, even for a role with no tools or
-subscriptions of its own. The harness SHOULD load content on demand and
-avoid injecting every update into every session. Reading MUST NOT create
-a subscription, wake a role or confer write access.
+earlier posts in the activation, even if the reader's role has no tools or
+subscriptions.
 
 Teams SHOULD preserve original evidence or source references suitable for
-all participants. Private sessions stay private. Access to a post grants
-no access to external resources it references. This excerpt shows part of
+all participants. The Board MUST NOT automatically expose private
+conversation history. Access to a post grants no access to external resources
+it references. This excerpt shows part of
 [shipyard](../teams/shipyard/TEAM.md).
 
 ```text
@@ -152,10 +188,10 @@ shipyard/
 ```
 
 The harness MUST discover and generate write tools for the Leader from
-`tools/*.md` at the Team root and for each listed Member from its own
-`members/<id>/tools/*.md`. An absent or empty directory grants no writes.
-A Team using only assignments and answers can omit all tools and
-subscriptions and run without a Board.
+`tools/*.md` at the Team root and for each listed role from its
+`members/<id>/tools/*.md`. An absent or empty directory grants no
+message writes. A Team using only assignments and answers can omit all
+tools and subscriptions and run without a Board.
 
 #### Writers define the data contract
 
@@ -201,7 +237,7 @@ implementations. The harness MUST never execute their bodies as scripts.
 
 #### Roles choose which posts wake them
 
-Declare `subscribe` in the Leader’s `TEAM.md` or a Member’s `MEMBER.md`
+Declare `subscribe` in the Leader’s `TEAM.md` or a role’s `MEMBER.md`
 header. For example, the [reviewer](../teams/shipyard/members/reviewer/MEMBER.md)
 uses this subscription.
 
@@ -216,13 +252,13 @@ an advisory `reviews.reported` post, though only the Leader subscribes.
 
 ### Skills and execution backends
 
-Team collaboration tools cover only reads and writes to shared context.
+Roles declare collaboration tools to publish posts in Messages.
 Every Member can use general capabilities permitted by its own harness.
 For example, a reviewer can inspect a diff using the harness’s built-in tools
 and publish findings through a Board tool. The `skills` list names relevant
 Skills without restricting access to other Skills the harness makes available.
 
-`TEAM.md` skills belong to the Leader. Each Member has its own references.
+`TEAM.md` skills belong to the Leader. Each member role declares its own references.
 A harness MUST resolve a reference by name through the role's Skill catalog
 and make the result or its unavailability known to that role. Load Skill
 instructions when needed. A role MAY use an equivalent method if its
@@ -230,13 +266,14 @@ instructions allow it. If an essential capability is missing, report the
 blocker to the Leader. A reference grants no permissions and triggers no
 installation.
 
-The harness typically starts a Member as a native subagent when work arrives.
-It MAY use another backend, such as an external coding agent, if it preserves
-the same role, communication and continuation guarantees.
+The harness MAY use a standalone agent, a native subagent or any other backend.
+All backends, including remote agents, MUST meet the same requirements for
+roles, communication and task routing.
 
 ### Member configuration
 
-A Team MAY include `members/<id>/config.json` next to `MEMBER.md`. For example,
+A Team MAY set execution defaults for a role in `members/<id>/config.json`
+next to `MEMBER.md`. These settings apply to each Member in that role. For example,
 a [steward](../teams/shipyard/members/steward/MEMBER.md) handling routine support and delivery
 could use a quicker model on a specific local adapter.
 
@@ -255,12 +292,13 @@ commands, credentials, transports, permissions and workspace bindings.
 A Team MUST NOT supply them through this file.
 
 Resolve each field independently at activation, using the host's explicit
-override for this Member, then the file, then the host default. An absent
+override for this role, then the file, then the host default. An absent
 file and `{}` have the same effect. Reject invalid configuration, unknown
 fields and unavailable profiles before taking over. If a backend only detects
 an unavailable model at launch, report the blocker to the Leader. Never
-silently substitute a model or profile. Keep the binding for follow-ups,
-answers and subscription wakeups throughout this activation.
+silently substitute a model or profile. The harness MUST keep each Member's
+profile and model bindings for follow-ups, answers and subscription wakeups
+throughout this activation, even if the Session changes.
 
 ## 2. Use a Team
 
@@ -276,7 +314,7 @@ answers and subscription wakeups throughout this activation.
    listing or discussing a Team MUST NOT activate it or create a Board.
 3. On activation the current agent SHOULD assume the Leader role. The harness
    MUST preserve the user's conversation and give the Leader the original
-   request, relevant context, Team body and each Member's identifier and
+   request, relevant context, Team body and each listed role's identifier and
    description. The Leader handles the triggering request immediately.
    The user should see which Team took over.
 4. Follow-up messages in that conversation MUST reach the active Leader until
@@ -287,12 +325,16 @@ answers and subscription wakeups throughout this activation.
 ### Work together
 
 The Leader can assign work directly. A Board subscription can also start a
-Member. In either case the harness MUST provide that Member's instructions,
+Member. In either case the harness MUST provide the role's instructions,
 the shared goal and the context needed to act. For direct work, include the
 Leader's assignment. For a subscription, include the triggering message
 reference so the Member can read it and follow its role instructions.
-The harness MUST support sending follow-up work to the same Member with the
-context needed to continue. A Member's instructions apply only to that role.
+Role instructions apply only to Members in that role.
+
+The harness MUST route follow-up work to the intended Member even without
+an existing Session. When several Members perform the same role, the role ID
+alone cannot identify the recipient. When a follow-up, answer or Board event
+wakes a Member, the harness SHOULD reuse that Member's Session if available.
 
 A Member MUST be able to raise a question or blocker before finishing. The
 harness MUST deliver questions, decisions and results to the intended recipient
@@ -315,36 +357,39 @@ subject to the host's authorization rules.
    MUST be reported to the Leader.
 2. **Bind tools.** The harness MUST bind general reads to the current
    activation and supply each role only its own declared write tools,
-   descriptions and instructions. Bind the writer and topic outside caller
+   descriptions and instructions. Bind the author and topic outside caller
    control. Check the activation on every operation, including listing,
    search and retrieval by ID. Native tools, MCP or equivalent adapters
    can provide these capabilities.
 3. **Publish and read.** The harness MUST validate writes against `input`
    before appending a post to the bound topic. Return a unique ID within
-   the activation. Each post contains its ID, author role, topic and full
-   original payload. Make the post readable before waking subscribers.
+   the activation. Each post contains its ID, author, topic and full original
+   payload. Posts and their references MUST identify the Leader or the
+   specific Member and their role, even when several Members share that role.
+   Make the post readable before waking subscribers.
    Rejected writes MUST neither persist nor trigger wakeups. Board posts
    cannot grant approval for actions.
-4. **Wake subscribers.** Subscriptions take effect at activation, even for
-   roles that have never run. A new post wakes only exact topic subscribers,
-   excluding its author. The harness MUST start or resume these roles, or
+4. **Wake subscribers.** Role subscriptions take effect at activation,
+   even before a Member joins. A new post wakes only exact topic subscribers,
+   excluding its author. The harness MUST start or resume recipients, or
    queue the notice if busy, without requiring a Leader turn. Deliver each
    post at most once per recipient with the author, topic and a retrievable
    reference. Batching MUST preserve each reference. Report delivery failures
    to the Leader. Assignments and answers can still wake roles independently.
 5. **Isolate activations.** Ending an activation MUST revoke bindings and
-   stop pending notifications. A new activation MUST NOT inherit messages,
+   stop pending notifications. A new activation MUST NOT inherit Board content,
    permissions or subscriptions. Concurrent conversations MUST have independent
-   Boards even for the same Team and project. Posts in one stay inaccessible
+   Boards even for the same Team and project. Content in one stays inaccessible
    to the other and cannot cause wakeups there.
 
 ### Keep responsibility for the goal
 
 While the Team is active, a Member result, failure or requested answer MUST
 allow the Leader to act again even if its previous turn ended. A harness MUST
-surface delivery failures or lost execution context. It MUST NOT present a
-fresh session as a successful recovery. Background execution and recovery
-after a host restart are optional.
+report delivery failures and any loss of execution context or history to
+the Leader. Starting a new Session MUST NOT be reported as resuming the
+original Session, even if the history carries over. Background execution
+and recovery after a host restart are optional.
 
 The Leader evaluates progress against the user’s goal and the Team instructions.
 It should continue, request a decision, report a concrete blocker, or deliver
@@ -355,8 +400,16 @@ goal completion. The Team defines any review or acceptance process.
 
 | Scenario | Observable result |
 | --- | --- |
-| Only the steward selects a model. The host overrides only its profile. | The steward uses that model on the selected profile. Other Members inherit host defaults. |
-| A Member supplies a command or an unknown profile. | Activation fails and the original conversation continues. |
+| A harness supporting multiple Members per role starts two architects and four developers from two declared roles. | All six Members are individually addressable and share the same Board if enabled. Separate Sessions are optional. |
+| The Leader follows up with the second of two architects. Its Session is available. | The second architect receives the task and SHOULD continue in its original Session. |
+| A remote agent supports neither separate contexts nor persistent Sessions. All required capabilities are available. | Activation succeeds and follow-ups reach the intended Member. |
+| A Member loses execution context or history. | The harness reports the loss to the Leader. |
+| A Member starts a new Session with the previous history intact. | The harness does not claim that the original Session resumed or that history was lost. |
+| Only the steward role selects a model. The host overrides only its profile. | Each steward uses that model on the selected profile. Other roles inherit host defaults. |
+| A role's configuration supplies a command or an unknown profile. | Activation fails and the original conversation continues. |
+| Two architects join at different times. A developer reads Members. | The roster distinguishes both architects and shows each join time and last wakeup, if any. Reading leaves wakeup times unchanged. |
+| Two developers publish to the same topic. | A reader can tell which developer wrote each post, both from the original and from its reference. |
+| The user asks to check compatibility before delivery. The Leader updates Goals. | All Members can see the new near-term goal. The update alone wakes no subscribers. |
 | Two conversations activate shipyard in the same project. | Each has its own Board. A revision in one is invisible to the other and only wakes its own subscribers. |
 | Ask which Teams can help with a brief. | The catalog is visible. No Team takes over. |
 | Ask the briefing Team to compare two proposals. | The Leader starts on that request. The user need not repeat it. |
@@ -368,7 +421,7 @@ goal completion. The Team defines any review or acceptance process.
 | An unrelated chat or a new Team is active when a late result arrives. | The result stays with the original assignment. |
 | A requested Skill is missing. | The affected role sees the missing reference and can report a blocker or use an allowed alternative. |
 | A listed role has no definition. | Activation fails with the missing path. The previous conversation remains usable. |
-| A Member with no writers or subscriptions receives an assignment. | It can list, search and retrieve earlier posts in this activation. Reading causes no subscriptions or wakeups. |
+| A Member with no writers or subscriptions receives an assignment. | It can read Members and Goals and look up earlier posts in Messages. Reading causes no subscriptions or wakeups. |
 | Two tools write the same topic or a subscription has no writer. | Activation fails with the topic and affected files. |
 | The developer submits a change without `revision`. | The write fails without storing a post or waking anyone. |
 | The reviewer checks an earlier clarification. | It can search by task and read the original post without having been woken when it was published. |

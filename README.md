@@ -20,17 +20,45 @@ among agents.
 - **Leader** is the agent you’re already talking to. It takes responsibility
   for the goal and delivery, brings in Members as needed, makes decisions
   within its authority and consults you when a decision is yours to make.
-- **Board** lets Members share results and coordinate directly. Teams that
-  use a Board get a fresh one on each activation. Everyone can read it.
-  Each role writes through its declared tools. New posts wake the roles
-  subscribed to the topic.
-- **Harness** starts Members, manages their individual sessions and delivers
-  messages. Each Member can use the Skills and built-in tools its harness
-  provides.
+- A **Role** defines responsibilities, Skills, tools and execution settings.
+- A **Member** is defined by its responsibilities, identity, and best-effort continuity of context, independent of how or where it runs.
+  A standalone agent or a subagent can take on a Role in a Team activation.
+- A **Session** can hold conversation history and working context. The
+  harness should try to keep each Member's context separate and reuse its
+  Session on wakeup when available.
+- A **Board** lets the Leader and Members share context. Teams that use
+  a Board get a fresh one on each activation.
+- **Harness** starts Members and delivers messages.
+  Each Member can use the Skills and built-in tools its harness provides.
+
+For example, declare two roles with `members: [architect, developer]`. Two
+architects and four developers make six Members. The Leader can address each
+one individually, even without six separate Sessions. The Leader stays in
+your conversation.
 
 [Read the 0.2 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)
 
 [Member configuration](spec/agent-teams-spec.md#member-configuration) can select a different harness profile or model for each role. Omitted settings use host defaults.
+
+## What’s on the Board?
+
+Everyone in the activation can read the [Board](spec/agent-teams-spec.md#board).
+The draft defines three zones.
+Think of a group chat with a member list, group announcements and messages.
+
+1. **Members** is the roster maintained by the harness. It shows each Member’s
+   role, join time and most recent wakeup time, if any.
+2. **Goals** shows the near-term goals the Leader keeps aligned with your
+   latest request and the Team’s overall goal.
+3. **Messages** preserves original posts and identifies the author as the
+   Leader or a specific Member and their role. Each role publishes through
+   its declared tools. New posts wake subscribers to the topic.
+
+Reading the roster leaves wakeup times unchanged. Updates to Members or
+Goals alone do not wake subscribers.
+
+Future zones could include **Docs** for shared documents and **Pins** for
+links to original posts. Check which zones your harness supports.
 
 ## Try the format
 
@@ -82,9 +110,9 @@ For a Team that needs only assignments and answers, see the
    its `TEAM.md` the same name.
 2. Describe when to choose the Team. Write the Leader's instructions in the
    body, including when to delegate, ask the user and deliver.
-3. Write `members/<id>/MEMBER.md` for each role and list the IDs in `members`.
-   Reference existing Skills on the roles that use them.
-4. For [shared context](spec/agent-teams-spec.md#board), declare a write tool
+3. Write `members/<id>/MEMBER.md` for each member role. List the role IDs
+   in `members`. Reference existing Skills on the roles that use them.
+4. For [Board messages](spec/agent-teams-spec.md#board), declare a write tool
    and its schema in `tools/<name>.md` beside the role definition. List
    wakeup topics under `subscribe` in `TEAM.md` or `MEMBER.md`.
 5. Optionally add [authority rules](spec/agent-teams-spec.md#authority) in

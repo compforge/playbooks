@@ -13,13 +13,35 @@ Agent Teams 提供了一种声明式、事件驱动的多 Agent 协作模型。
 
 - **Team** 在一个目录中声明角色分工、协作规则和决策权限。
 - **Leader** 由你正在对话的 Agent 担任。它对目标和交付负责，按需邀请成员，在权限范围内做决策，需要你决定时向你提问。
-- **Board** 让成员共享成果、自主协作。使用 Board 的团队每次激活时都会获得独立的 Board。
-  全员可读，各角色通过声明的工具写入。新消息会唤醒订阅相应主题的角色。
-- **Harness** 负责启动成员、管理各自的会话并投递消息。每个成员都可以使用所在 Harness 提供的 Skill 和内置工具。
+- **Role（角色）** 定义职责、Skill、工具和执行配置。
+- **Member（成员）** 有明确的职责和身份。无论成员是独立 Agent 还是子 Agent，在本地还是远程运行，
+  Harness 都应该尽量保持其工作上下文的连续性。
+- **Session（会话）** 可以保存对话历史和工作上下文。Harness 应该尽量让各成员的上下文相互独立，
+  并在再次唤醒同一成员时尽量复用原会话。
+- **Board** 让 Leader 和成员共享上下文。使用 Board 的团队每次激活时都会获得独立的 Board。
+- **Harness** 负责启动成员和投递消息。每个成员都可以使用所在 Harness 提供的 Skill 和内置工具。
+
+例如，`members: [architect, developer]` 声明了两个角色。两位架构师和四位开发者共六位成员，
+即使没有六个独立会话，Leader 也能分别向每位成员分派任务。Leader 继续在你原有的对话中工作。
 
 [阅读 0.2 草案](spec/agent-teams-spec.zh-CN.md) · [复制模板](template/briefing/TEAM.md) · [查看研发交付团队](teams/shipyard/TEAM.md)
 
 可以通过 [Member 配置](spec/agent-teams-spec.zh-CN.md#member-配置) 为各角色选择执行环境和模型。省略的选项沿用宿主默认值。
+
+## Board 上有什么？
+
+本次激活的所有参与者都能查阅 [Board](spec/agent-teams-spec.zh-CN.md#board)。草案定义了三个分区。
+可以把这三个分区想成即时通讯群里的群成员列表、群公告和群消息。
+
+1. **Members（成员名册）** 由 Harness 维护，列出当前成员、担任的角色、加入时间和上次唤醒时间。尚未唤醒时，后者可留空。
+2. **Goals（近期目标）** 由 Leader 根据你的最新请求维护，说明团队接下来要完成什么，并与团队总体目标保持一致。
+3. **Messages（成员交流）** 保存消息原文，标明发布者是 Leader 或具体成员及其角色。
+   各角色通过声明的工具发布消息，新消息会唤醒相应主题的订阅者。
+
+查阅名册不会改变唤醒时间。更新 Members 或 Goals 本身不会唤醒订阅者。
+
+未来还可以增加 **Docs（群文档）** 和 **Pins（置顶）** 等分区，置顶条目可以引用消息原文。
+使用前请确认你的 Harness 支持哪些分区。
 
 ## 体验一次委托
 
@@ -59,8 +81,8 @@ Leader 可以直接分享 MR 链接，无需等待[后台评审结果](teams/shi
 
 1. 复制[简报团队模板](template/briefing)，让目录名和 `TEAM.md` 的 `name` 一致。
 2. 描述什么情况下选用这个团队。在正文中给 Leader 写明何时分工、何时询问用户、如何判断可以交付。
-3. 为每个角色编写 `members/<id>/MEMBER.md`，用 `members` 列出角色标识。由各角色按需引用已有 Skill。
-4. 如需[共享上下文](spec/agent-teams-spec.zh-CN.md#board)，在角色定义同级的 `tools/<name>.md` 中声明写工具和数据契约。
+3. 为每个成员角色编写 `members/<id>/MEMBER.md`，用 `members` 列出角色标识。由各角色按需引用已有 Skill。
+4. 如需[发布 Board 消息](spec/agent-teams-spec.zh-CN.md#board)，在角色定义同级的 `tools/<name>.md` 中声明写工具和数据契约。
    在 `TEAM.md` 或 `MEMBER.md` 中用 `subscribe` 列出需要唤醒该角色的主题。
 5. 按需在 `authority/` 下用 `act.md`、`inform.md`、`consult.md` 约定[决策权限](spec/agent-teams-spec.zh-CN.md#决策权限)。
    某一级别没有规则时，留空或省略对应文件即可。
