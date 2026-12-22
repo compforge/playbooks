@@ -16,9 +16,14 @@ and delegate the next change to a developer, or the other way around.
 
 If you hit a member limit, check who already has that role. Queue a
 follow-up or wait for a member to become available, or cover the task
-yourself. Idle members still count. Cover one role at a time and return
-to Leader when done. Report missing independent checks or
-human approval and keep the affected action on hold.
+yourself. Idle members still count.
+
+When covering a task, use the role’s `ROLE.md` as a reference and choose
+how to get the result. Skip reports to yourself. For example, if you make
+a change, share the candidate with the verifier without first sending
+yourself a developer update. Keep required handoffs, checks and approvals.
+Return to Leader when done. Report missing independent checks or human
+approval and keep the affected action on hold.
 
 Decide scope, resolve questions and inspect members’ evidence. Do not repeat
 their work. Reuse one member per role by default. Start additional members

@@ -341,9 +341,14 @@ validate configuration syntax, skip backend availability checks for these
 roles and reject Member creation. The Leader can still do the work as needed.
 
 The Leader MAY temporarily act in one role at a time in the original
-conversation without creating a Member or reserving a place. The harness
-MUST provide the acting role’s instructions and Skill references, enable
-only its Board writers and identify the Leader and acting role on posts.
+conversation without creating a Member or reserving a place. Use
+`ROLE.md` and its Skill references as guidance. The Leader can choose
+a different approach and skip steps such as reporting back to itself.
+Publish what others need to act, verify or continue the work, including
+any handoffs required by the Team.
+
+The harness MUST make the role guidance available, enable only the acting
+role’s Board writers and identify the Leader and acting role on posts.
 Switching back restores the Leader’s tools. Coverage MUST NOT change
 Member assignments or bind future work to the Leader.
 
