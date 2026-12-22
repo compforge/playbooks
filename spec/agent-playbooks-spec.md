@@ -22,22 +22,28 @@ recommendations and options for compatible implementations.
 - A **Role** defines responsibilities, Skill references, collaboration tools
   and execution settings. **Leader** is implicit. The Playbook declares each
   additional role once.
-- A **Member** performs a Role in a Playbook activation. Each Member MUST have
-  a distinct, stable identity and hold exactly one role at a time. Leader is
-  Main’s default role and is exclusive to Main. Main MAY switch roles to
+- A **Member** MUST hold one role at a time in a Team. Leader is Main’s
+  default role and is exclusive to Main. Main MAY switch roles to
   [cover work temporarily](#leader-coverage). All other Members MUST keep
   their original role. A harness MAY run multiple Members
   in the same declared role within the [Team and role limits](#counting-members).
-- A **Session** can hold conversation history and working context.
+- A **Session** can hold conversation history and working context. The
+  **Main Session** is the conversation between Main and the user.
 
-Member identity is independent of where an agent runs and which Session it
-uses. Context continuity and isolation are best effort. Where supported,
-the harness SHOULD keep each Member's context separate and preserve it
-across wakeups. Neither capability is required for activation, including for remote agents.
+The harness MUST identify a Member globally by Playbook name, role name
+and Member name. Main MUST keep the identity `<playbook>/leader/main`
+even during coverage. The same Member can participate in several Teams.
+Each [Board](#board) tracks participation independently. A shared identity
+grants no access to another Board.
+
+Identity persists across changes of backend or Session. Context continuity
+and isolation are best effort. Where supported, the harness SHOULD keep each
+Member's context separate and preserve it across wakeups. Neither capability
+is required for activation, including for remote agents.
 
 For example, `roles: [architect, developer]` declares two roles. If the
 work splits into independent tasks, two architects and four developers
-can share the activation's [Board](#board) with Main. The Leader can address
+can share a Board with Main. The Leader can address
 all six individually without requiring six more Sessions.
 
 ## 1. Write a Playbook
@@ -147,21 +153,31 @@ For example, a team can move a staging deployment from `consult.md` to
 
 **Everyone can read and share progress. Roles control collaboration posts and subscriptions.**
 
-A Board is optional. It holds shared context for one Playbook activation in one
-conversation. When a Playbook uses a Board, the harness MUST let every Member
-read all its zones. This draft defines three logical zones.
-Think of a group chat with a member list, group announcements and messages.
+A **Board** is optional. When enabled, it holds shared context for one
+combination of harness, Main Session ID and Playbook name. The harness MUST
+reopen the same Board on later activations with that combination, including
+after exit, a switch to another Playbook and back, or a harness restart.
+Changing any one of the three selects a separate Board. Activations control
+who can act on a Board and when.
+
+The harness MUST preserve two logical views across activations and let
+every Member on the Board read both. Presentation and storage are up to
+the harness.
+
+#### Current
+
+**Current** presents the Board’s state in three zones.
 
 1. **Members** lists all Members, including Main from activation. The harness
    MUST maintain one entry per Member with their identity, current role, join
-   time and most recent wakeup time, if any. When Main switches roles, the
-   harness updates the role in the same entry.
-2. **Goals** lists open goals in creation order. The activation goal is
-   the first entry. Only Main can add a goal or remove a finished
-   one. Each entry contains just `text` and `createdAt`, the time recorded
-   by the harness. Several goals can coexist. Members judge
-   their relevance from context. A newer goal never replaces an older one.
-   The default limit is five open goals.
+   time and most recent wakeup time, if any. Main keeps the same entry
+   when switching roles. Reopening the Board preserves join and wakeup times.
+2. **Goals** lists open goals in creation order. Each entry contains just
+   `text` and `createdAt`, the time recorded by the harness. Only Main can
+   add goals or explicitly complete one by its text and creation time.
+   Completion removes that entry from Goals. Several goals can coexist.
+   Members judge their relevance from context. A newer goal never replaces
+   an older one.
 3. **Messages** preserves two kinds of original posts.
    - **`progress`** is a free-text update. The harness MUST let every Member,
      including Main, share progress without a declared tool. Progress MUST
@@ -169,19 +185,34 @@ Think of a group chat with a member list, group announcements and messages.
    - **`collaboration`** is a post published through a write tool declared
      for the author's current role. Only these posts can wake topic subscribers.
 
-Updating Members or Goals MUST NOT by itself trigger a topic wakeup. Reading
-any zone MUST NOT count as a wakeup, create a subscription, wake a participant
-or confer write access. The harness SHOULD load content on demand and avoid
-injecting every update into every Session.
+The first goal comes from the initial activation. On reentry, if the
+activation goal matches the text of an open goal, the harness MUST reuse
+that entry without changing its timestamp or position. Otherwise it MUST
+apply the [goal limit](#playbook-configuration) to the new entry. At capacity,
+the harness MUST keep the Board accessible so Main can complete existing work.
 
-Future zones could include **Docs** for shared documents and **Pins** for
-links to original posts.
+#### History
+
+**History** records Member operations on this Board in order, including
+joins, wakeups, role changes, adding and completing goals, publishing
+messages, listing, searching and reading. Each record MUST identify the
+Member and their role, when the operation took place, what they did
+and which zone it affected. Include references to entries where applicable.
+For example, the creation and completion of a goal remain traceable after
+it leaves Goals.
+Search text need not be retained.
+
+Reading either view MUST NOT change Current, create a subscription, wake
+anyone or confer write access. Only new collaboration posts trigger topic
+wakeups. The harness SHOULD load content on demand and avoid injecting
+every update into every Session.
 
 #### Read original posts on demand
 
 The harness MUST let every Member list topics, browse and search both
 kinds of messages and retrieve full posts by ID. This includes earlier
-posts in the activation, even if the reader's role has no tools or subscriptions.
+posts on this Board from before the Member joined or from a previous
+activation, even if the reader's role has no tools or subscriptions.
 
 Teams SHOULD preserve original evidence or source references suitable for
 all participants. The Board MUST NOT automatically expose private
@@ -296,7 +327,7 @@ Place the optional `config.json` beside `PLAYBOOK.md`, as in
 The file MUST be a UTF-8 JSON object with only these optional fields.
 Defaults apply when the file or a field is absent.
 
-| Field | Limit per activation | Default |
+| Field | Limit | Default |
 | --- | --- | --- |
 | `maxMembers` | Nonnegative safe integer. Counts Members across all roles, excluding Main. | No Team limit. Role limits still apply. |
 | `maxGoals` | Positive safe integer. Counts all open goals, including the activation goal while open. | 5 |
@@ -321,7 +352,7 @@ and `{}` have the same effect.
 
 | Field | Meaning |
 | --- | --- |
-| `maxMembers` | Nonnegative safe integer (0 through 9007199254740991). Limits Members in this role per activation, excluding Main. If omitted, any Team limit still applies. |
+| `maxMembers` | Nonnegative safe integer (0 through 9007199254740991). Limits Members in this role, excluding Main. If omitted, any Team limit still applies. |
 | `profile` | Nonempty string selecting a host-defined execution profile. Profiles can bind different harnesses or versions. `native` selects the host's native subagent. |
 | `model` | Nonempty string selecting a model on the resolved backend. |
 
@@ -336,13 +367,13 @@ A Playbook MUST NOT supply them through either file.
 For every direct assignment and subscription wakeup, the harness MUST
 enforce both applicable limits. Main MUST NOT count toward either limit,
 even during coverage. Each other Member counts once toward the Team total
-and once toward its role. Counts start at zero for each activation, regardless
-of concurrency.
+and once toward its role. Counts are per Board, independent of concurrency.
+Returning Members MUST count on reentry, even before their first new
+assignment. Without a Board, counts apply to the current activation.
 
 - Declaring a role, subscription or limit MUST NOT start a Member or
   reserve a place. The first assignment to a Member MUST count immediately,
-  even when the work is queued. Idle and faulted Members still count until
-  the activation ends.
+  even when the work is queued. Idle and faulted Members still count.
 - Follow-ups, answers, recovery and Session changes MUST preserve the
   Member's identity. At capacity, posts requiring no new Members MUST still
   reach eligible recipients, queuing notices for busy Members.
@@ -427,7 +458,11 @@ The Leader SHOULD reuse one Member per role by default. It MAY bring in
 additional Members in that role only for independent work within the
 Team and role limits. For each Member it starts, the Leader MUST choose
 a stable, meaningful name and reuse it for follow-ups. Names MUST be
-unique within the role for the activation.
+unique within the role. Within Shipyard, `developer@api` can address
+`shipyard/developer/api` and `main` can address `shipyard/leader/main`.
+When the Member name defaults to the role name, the local address
+`developer` identifies `shipyard/developer/developer`. These addresses
+resolve within the active Board.
 
 For example, when comparing ten companies' financial reports, the Leader
 can assign one researcher per company if capacity permits. It can name
@@ -477,7 +512,7 @@ subject to the host's authorization rules.
    search and retrieval by ID. Native tools, MCP or equivalent adapters
    can provide these capabilities.
 3. **Publish and read.** For both kinds of post, the harness MUST return a
-   unique ID within the activation and preserve the full original content.
+   unique ID within the Board and preserve the full original content.
    Each post MUST include its ID, kind and publication time recorded by
    the harness. Posts and references MUST identify the specific Member
    and their role at publication, even after a role switch. Collaboration
@@ -500,11 +535,12 @@ subject to the host's authorization rules.
    fit, refer them together to Main without allocating
    scarce places by role order. Identify the affected roles and the limit in quota notices.
    A notice MUST NOT switch Main’s role.
-5. **Isolate activations.** Ending an activation MUST revoke bindings and
-   stop pending notifications. A new activation MUST NOT inherit Board content,
-   permissions or subscriptions. Concurrent conversations MUST have independent
-   Boards even for the same Playbook and project. Content in one stays inaccessible
-   to the other and cannot cause wakeups there.
+5. **End routing.** Ending an activation MUST revoke its bindings and stop
+   pending notifications. On reentry the harness MUST bind tools and
+   subscriptions anew, with Main as Leader. Reopening Current and History
+   MUST NOT replay assignments, questions or notifications, wake restored
+   Members or restore permissions or approvals. Reads, writes and wakeups
+   MUST stay within the active Board, even for the same Member on two Boards.
 
 ### Keep responsibility for the goal
 
@@ -513,7 +549,8 @@ allow Main to act again even if its previous turn ended. A harness MUST
 report delivery failures and any loss of execution context or history to
 Main. Starting a new Session MUST NOT be reported as resuming the
 original Session, even if the history carries over. Background execution
-and recovery after a host restart are optional.
+and recovery of execution context after a restart are optional.
+A harness using a Board MUST still preserve Current and History.
 
 When delegating, Main identifies work that can proceed independently and
 gives each Member the goal, constraints and context needed to act.
@@ -530,7 +567,7 @@ goal completion. The Playbook defines any review or acceptance process.
 | --- | --- |
 | A Playbook declares `main` or `leader` in `roles`. | Activation fails with the reserved role name. |
 | A harness supporting multiple Members per role starts two architects and four developers without `maxMembers`. | All six are individually addressable. With a Board, the roster includes all six and Main. Separate Sessions are optional. |
-| A role declares `maxMembers: 10` and a subscription. | At activation only Main is present, as Leader. A sequence of related assignments reuses one named Member. |
+| A role declares `maxMembers: 10` and a subscription. | On a new Board only Main is present, as Leader. A sequence of related assignments reuses one named Member. |
 | The Leader splits independent company reports between researchers named `cedar` and `willow`. | A follow-up for `cedar` reaches only that researcher, even after a Session change. |
 | A subscription is the first work for a role. | The harness supplies a Member identity. The Leader can address it directly and subsequent notices create no extra Member. |
 | The Playbook or a role sets `maxMembers` to `-1`, `1.5`, `"1"` or `9007199254740992`. | Activation fails with the offending configuration path. |
@@ -543,7 +580,7 @@ goal completion. The Playbook defines any review or acceptance process.
 | Main covers the reviewer, then switches back to Leader with a slot available. | The next review notice starts a reviewer. Later temporary coverage leaves that Member’s subscription intact. |
 | One place remains. A post would wake an existing Member and start two others. | The existing Member receives the post. The Leader receives both missing roles in one notice and can decide how to use the remaining place. |
 | With `maxMembers: 1` on the Playbook or role, the first Member's work is queued. The Leader requests a second Member while the first is queued, idle or faulted. | Each attempt reports the applicable limit. No extra work is queued, started or redirected. The original Member can still receive follow-ups after recovery in a new Session. |
-| With `maxMembers: 1` on the Playbook or role, a subscription triggers the first assignment. In a fresh activation a direct assignment comes first. | In both orders, subscription notices reach the same Member within that activation. A direct request for a different Member fails. |
+| With `maxMembers: 1` on the Playbook or role, a subscription triggers the first assignment. On another new Board a direct assignment comes first. | In both orders, subscription notices reach the same Member on that Board. A direct request for a different Member fails. |
 | A role sets `maxMembers: 2`. The host overrides its profile. | Two distinct Members can receive work on that profile. A third is rejected. Other roles have independent counts. |
 | The Leader follows up with the second of two architects. Its Session is available. | The second architect receives the task and SHOULD continue in its original Session. |
 | A remote agent supports neither separate contexts nor persistent Sessions. All required capabilities are available. | Activation succeeds and follow-ups reach the intended Member. |
@@ -556,7 +593,12 @@ goal completion. The Playbook defines any review or acceptance process.
 | Two developers publish to the same topic. | A reader can tell which developer wrote each post, both from the original and from its reference. |
 | Five goals are open under the default limit. The Leader attempts a sixth. | All five remain unchanged. Completing the second frees one place. Appending now preserves the other four entries and their timestamps. |
 | While preparing a release, the Leader adds a compatibility check. | A Member joining later sees both goals in order, each with its own text and creation time. Adding a goal wakes nobody. |
-| Two conversations activate shipyard in the same project. | Each has its own Board. A revision in one is invisible to the other and only wakes its own subscribers. |
+| Exit Shipyard, switch away and back, or restart the harness. Reactivate in the original Main Session. | The same Board retains its roster, open goals, original post IDs and History. Main returns as Leader. Old bindings fail. No pending work, wakeups, permissions or approvals carry over. |
+| Change only the harness, Main Session ID or Playbook name. | Each combination has a separate Board. A post on one is invisible to the others and cannot wake their subscribers. |
+| Two Main Sessions each assign `developer@api` in Shipyard. | Both address `shipyard/developer/api`. Membership, wakeup times, History and limits are independent on each Board. |
+| In Shipyard, Main covers a developer and posts as that role. A reviewer lists, searches and reads the post. | History identifies `shipyard/leader/main` in the developer role and the reviewer’s operations on Messages. Reading leaves Current unchanged. |
+| Reopen a Board at `maxMembers: 1` with one developer besides Main. | A follow-up reaches the original developer even with a new Session. A second Member is rejected. |
+| Reenter at `maxGoals: 1` first with the open goal, then with a different goal. | The original goal keeps its timestamp. The harness reports the limit to Main and keeps the Board accessible. Main can explicitly complete the goal and add another. History retains both operations. |
 | Ask which Playbooks can help with a brief. | The catalog is visible. No Playbook is activated. |
 | Ask the agent to use briefing to compare two proposals. | The Leader starts on that request. The user need not repeat it. |
 | The `authority/` directory is absent, the files are blank or no rule matches. | The harness applies its own policy without assigning a Playbook level. |

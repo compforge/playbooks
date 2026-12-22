@@ -35,12 +35,13 @@ Agent 可以据此安排修复和复验，无需你在会话之间传话。
 即使只有一位成员，Playbook 中的交付要求和权限规则也照常适用。
 
 - **Role（角色）** 定义职责、Skill、工具和执行配置。
-- **Member（成员）** 在本次激活中担任某个角色。无论由独立 Agent 还是子 Agent 执行，成员身份在切换会话后保持不变。
+- **Member（成员）** 的全局身份由 Playbook 名、角色名和成员名共同确定。
+  例如，`shipyard/developer/api` 可以参与多个 Board，各 Board 分别记录这位成员的参与情况。
 - **Main Member（主成员，简称 Main）** 是直接与你对话的 Agent，负责目标和交付，按需邀请其他成员，需要你决定时向你提问。
-  **Leader** 是 Main 的默认角色，只有 Main 能担任 Leader 或临时切换角色。每位成员同一时刻只担任一个角色。
-- **Session（会话）** 可以保存对话历史和工作上下文。Harness 应该尽量让各成员的上下文相互独立，
-  并在再次唤醒同一成员时尽量复用原会话。
-- **Board** 让成员共享上下文。启用时，每次激活都会获得独立的 Board。
+  **Leader** 是 Main 的默认角色，只有 Main 能担任 Leader 或临时切换角色。顶岗时 Main 仍保留 `<playbook>/leader/main` 身份。
+- **Session（会话）** 可以保存对话历史和工作上下文。你与 Main 的对话称为 **Main 会话**。
+  Harness 应该尽量让各成员的上下文相互独立，并在再次唤醒同一成员时尽量复用原会话。
+- **Board** 保存一段对话中某个 Playbook 的共享上下文，由 Harness、Main 会话 ID 和 Playbook 名共同确定。
 - **Harness** 负责启动成员和投递消息。每个成员都可以使用所在 Harness 提供的 Skill 和内置工具。
 
 例如，`roles: [architect, developer]` 声明了两个角色。声明角色不会启动成员。需要分工时，Leader 通常为每个角色复用同一位成员。
@@ -50,7 +51,7 @@ Leader 为自己邀请的每位成员取一个有意义的名字，追加任务�
 [阅读 0.3 草案](spec/agent-playbooks-spec.zh-CN.md) · [复制模板](template/briefing/PLAYBOOK.md) · [查看研发交付 Playbook](playbooks/shipyard/PLAYBOOK.md)
 
 Shipyard 在 `PLAYBOOK.md` 同级的 [`config.json`](playbooks/shipyard/config.json) 中设置了 `{"maxMembers": 10}`。
-每次激活时，各角色合计最多有 10 位成员，Main 即使顶岗也不计入。如果另在 `roles/architect/config.json` 中
+各角色合计最多有 10 位成员，恢复 Board 时已有成员仍占名额。Main 即使顶岗也不计入。如果另在 `roles/architect/config.json` 中
 设置 `{"maxMembers": 1}`，这 10 人中最多只能有一位架构师。
 [人数上限](spec/agent-playbooks-spec.zh-CN.md#成员计数)有助于控制成本，但不限制 token 用量或费用总额。
 
@@ -62,21 +63,23 @@ Main 随工作推进[按需顶岗](spec/agent-playbooks-spec.zh-CN.md#leader-顶
 
 ## Board 上有什么？
 
-本次激活的所有参与者都能查阅 [Board](spec/agent-playbooks-spec.zh-CN.md#board)。草案定义了三个分区。
-可以把这三个分区想成即时通讯群里的群成员列表、群公告和群消息。
+退出、切换 Playbook 或重启 Harness 后，在同一 Main 会话中再次使用 Shipyard，就能接着查阅原来的记录。
+换一段 Main 会话或换一个 Playbook，会使用独立的 [Board](spec/agent-playbooks-spec.zh-CN.md#board)。
+重新打开 Board 不会自动执行遗留任务，也不会恢复之前的权限或批准。
+
+所有成员都能查阅两个视图。**Current（现状）** 包含三个分区。
 
 1. **Members（成员名册）** 从激活起就包含 Main。Harness 列出每位成员的当前角色、加入时间和上次唤醒时间。尚未唤醒时，后者可留空。
-2. **Goals（在办目标）** 按创建顺序列出目标，第一条来自激活 Playbook 时的目标。
-   只有 Main 可以追加目标或移除已完成的目标。每条仅含原文 `text` 和 Harness 记录的创建时间 `createdAt`。
+2. **Goals（在办目标）** 按创建顺序列出目标。再次激活时，同一条在办目标保持原位。
+   只有 Main 可以追加目标或显式标记目标完成。每条仅含原文 `text` 和 Harness 记录的创建时间 `createdAt`。
    默认最多同时保留 5 条。新目标不会自动取代旧目标，哪些仍然有效由成员结合上下文判断。
 3. **Messages（成员交流）** 保存消息原文，标明发布成员、发布时的角色和时间。
    全员都可以用自由文本报告进度（`progress`），不会唤醒任何人。
    协作消息（`collaboration`）通过当前角色声明的工具发布，会唤醒对应主题的订阅者。
 
+**History（历史）** 记录谁在何时对这个 Board 做了什么。例如，Main 完成一项目标后，
+它会从 Goals 中移除，创建和完成记录仍可在 History 中查到。
 查阅名册不会改变唤醒时间。更新 Members 或 Goals 本身不会唤醒订阅者。
-
-未来还可以增加 **Docs（群文档）** 和 **Pins（置顶）** 等分区，置顶条目可以引用消息原文。
-使用前请确认你的 Harness 支持哪些分区。
 
 ## 体验一次委托
 
