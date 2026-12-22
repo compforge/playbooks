@@ -17,7 +17,7 @@ requirements, recommendations and options for compatible implementations.
 - A **Member** performs a Role in a Team activation. Each Member MUST have
   a distinct, stable identity within that activation. A harness MAY run
   multiple Members in the same Role concurrently within the
-  [role's limit](#role-configuration).
+  [Team and role limits](#counting-members).
 - A **Session** can hold conversation history and working context.
 
 Member identity is independent of where an agent runs and which Session it
@@ -145,9 +145,12 @@ Think of a group chat with a member list, group announcements and messages.
    per Member with their identity, role, join time and most recent wakeup
    time. The last value can be empty until the first wakeup. A role declared
    in `roles` appears here only when a Member joins in that role.
-2. **Goals** shows what the Team aims to accomplish next. The Leader maintains
-   one or more near-term goals in line with the user's latest request and the
-   overall goal of the activation.
+2. **Goals** lists open goals in creation order. The activation goal is
+   the first entry. Only the Leader can add a goal or remove a finished
+   one. Each entry contains just `text` and `createdAt`, the time recorded
+   by the harness. Several goals can coexist. The Leader and Members judge
+   their relevance from context. A newer goal never replaces an older one.
+   The default limit is five open goals.
 3. **Messages** holds the original posts exchanged by the Leader and Members.
    Roles declare write tools for publishing posts and topic subscriptions
    for wakeups.
@@ -270,6 +273,28 @@ The harness MAY use a standalone agent, a native subagent or any other backend.
 All backends, including remote agents, MUST meet the same requirements for
 roles, communication and task routing.
 
+### Team configuration
+
+Place the optional `config.json` beside `TEAM.md`, as in
+[Shipyard](../teams/shipyard/config.json).
+
+```json
+{"maxMembers": 10, "maxGoals": 5}
+```
+
+The file MUST be a UTF-8 JSON object with only these optional fields.
+Defaults apply when the file or a field is absent.
+
+| Field | Limit per activation | Default |
+| --- | --- | --- |
+| `maxMembers` | Nonnegative safe integer. Counts Members across all roles, excluding the Leader. | No Team limit. Role limits still apply. |
+| `maxGoals` | Positive safe integer. Counts all open goals, including the activation goal while open. | 5 |
+
+At capacity the harness MUST reject a new goal, identify the limit and
+leave every existing entry intact. The Leader should finish existing work
+before taking on more. Removing a completed entry frees one place.
+Neither action wakes subscribers.
+
 ### Role configuration
 
 A Team MAY set a Member limit and execution defaults for each role in
@@ -285,31 +310,62 @@ and `{}` have the same effect.
 
 | Field | Meaning |
 | --- | --- |
-| `maxMembers` | Positive safe integer (1 through 9007199254740991). Maximum distinct Member identities assigned to this role in one activation. Omission sets no Team limit. |
+| `maxMembers` | Nonnegative safe integer (0 through 9007199254740991). Limits Members in this role per activation. If omitted, any Team limit still applies. |
 | `profile` | Nonempty string selecting a host-defined execution profile. Profiles can bind different harnesses or versions. `native` selects the host's native subagent. |
 | `model` | Nonempty string selecting a model on the resolved backend. |
 
-The harness MUST reject invalid configuration, unknown fields and unavailable
-profiles before activation. Only the host can define commands, credentials,
-transports, permissions and workspace bindings. A Team MUST NOT supply them
-through this file.
+Before activation, the harness MUST reject invalid Team or role configuration
+and unknown fields. For roles that can start Members, it MUST also reject
+unavailable profiles. Only the host can define
+commands, credentials, transports, permissions and workspace bindings.
+A Team MUST NOT supply them through either file.
 
 #### Counting Members
 
-The harness MUST enforce the Team's `maxMembers` across direct assignments
-and subscription wakeups, regardless of how many Members run concurrently.
+For every direct assignment and subscription wakeup, the harness MUST
+enforce both applicable limits. Each distinct Member counts once toward
+the Team total and once toward its role. The Leader is excluded. Counts
+start at zero for each activation, regardless of concurrency.
 
 - Declaring a role, subscription or limit MUST NOT start a Member or
   reserve a place. The first assignment to a Member MUST count immediately,
   even when the work is queued. Idle and faulted Members still count until
   the activation ends.
 - Follow-ups, answers, recovery and Session changes MUST preserve the
-  Member's identity and count it only once. At a limit of one, the sole
-  Member MUST still receive eligible notifications, queued if busy.
-- If a new identity would exceed the limit, the harness MUST reject the
-  assignment before enqueueing or starting work and tell the Leader which
-  role and limit blocked it. It MUST NOT redirect the assignment to another
-  Member. A new activation starts its own count for each role.
+  Member's identity. At capacity, posts requiring no new Members MUST still
+  reach eligible recipients, queuing notices for busy Members.
+- If a direct assignment would exceed a positive limit, the harness MUST reject
+  it before queuing or starting work. It MUST tell the Leader which Team or
+  role limit blocked the assignment and MUST NOT redirect it.
+
+#### Leader coverage
+
+The Leader decides whether to cover a role as each task arises. No staffing
+plan is required at activation. When a Member limit is reached, consider
+waiting for an existing Member in the same role, assigning a follow-up or
+covering the work temporarily. For example, the Leader can make a small
+edit while a developer is busy and delegate the next change to that same
+developer.
+
+A limit of `0` prevents creating Members in that scope. The harness MUST
+validate configuration syntax, skip backend availability checks for these
+roles and reject Member creation. The Leader can still do the work as needed.
+
+The Leader MAY temporarily act in one role at a time in the original
+conversation without creating a Member or reserving a place. Use
+`ROLE.md` and its Skill references as guidance. The Leader can choose
+a different approach and skip steps such as reporting back to itself.
+Publish what others need to act, verify or continue the work, including
+any handoffs required by the Team.
+
+The harness MUST make the role guidance available, enable only the acting
+role’s Board writers and identify the Leader and acting role on posts.
+Switching back restores the Leader’s tools. Coverage MUST NOT change
+Member assignments or bind future work to the Leader.
+
+Authority rules, host permissions and independence requirements still apply.
+The Leader MUST report any unmet requirement. It MUST NOT present a
+self-check as independent verification or approve on a human’s behalf.
 
 #### Execution defaults
 
@@ -357,9 +413,9 @@ and subscription wakeups throughout this activation, even if the Session changes
 
 The Leader SHOULD reuse one Member per role by default. It MAY bring in
 additional Members in that role only for independent work within the
-role's limit. For each Member it starts, the Leader MUST choose a stable,
-meaningful name and reuse it for follow-ups. Names MUST be unique within
-the role for the activation.
+Team and role limits. For each Member it starts, the Leader MUST choose
+a stable, meaningful name and reuse it for follow-ups. Names MUST be
+unique within the role for the activation.
 
 For example, when comparing ten companies' financial reports, the Leader
 can assign one researcher per company if capacity permits. It can name
@@ -375,7 +431,7 @@ how to address Members and select among multiple eligible subscribers.
 For direct assignments and subscription wakeups, the harness MUST provide
 the role's instructions, the shared goal and the context needed to act.
 Include the Leader's assignment or a reference to the triggering post.
-Role instructions apply only to Members in that role.
+Role instructions apply only while performing that role.
 
 The harness MUST route follow-ups to the intended Member even without an
 existing Session. When a follow-up, answer or Board event wakes a Member,
@@ -416,11 +472,18 @@ subject to the host's authorization rules.
    cannot grant approval for actions.
 4. **Wake subscribers.** Role subscriptions take effect at activation,
    even before a Member joins. A new post wakes only exact topic subscribers,
-   excluding its author. The harness MUST start or resume recipients, or
-   queue the notice if busy, without requiring a Leader turn. Deliver each
-   post at most once per recipient with the author, topic and a retrievable
-   reference. Batching MUST preserve each reference. Report delivery failures
-   to the Leader. Assignments and answers can still wake roles independently.
+   excluding the author in the publishing role. The harness MUST start or
+   resume recipients, or queue the notice if busy, without requiring a
+   Leader turn. Deliver each post at most once per recipient with the
+   author, topic and a retrievable reference. Batching MUST preserve each
+   reference. Report delivery failures to the Leader. Assignments and
+   answers can still wake roles independently.
+   Respect [Member limits](#counting-members). Keep existing recipients.
+   If a role has no Member and the Leader is currently covering it or its
+   limit is zero, notify the Leader. If the remaining new subscribers
+   cannot all fit, refer them together to the Leader without allocating
+   scarce places by role order. Identify the affected roles and the limit in quota notices.
+   A notice MUST NOT switch the Leader’s role.
 5. **Isolate activations.** Ending an activation MUST revoke bindings and
    stop pending notifications. A new activation MUST NOT inherit Board content,
    permissions or subscriptions. Concurrent conversations MUST have independent
@@ -449,19 +512,28 @@ goal completion. The Team defines any review or acceptance process.
 | A role declares `maxMembers: 10` and a subscription. | Activation alone starts no Members. A sequence of related assignments reuses one named Member. |
 | The Leader splits independent company reports between researchers named `cedar` and `willow`. | A follow-up for `cedar` reaches only that researcher, even after a Session change. |
 | A subscription is the first work for a role. | The harness supplies a Member identity. The Leader can address it directly and subsequent notices create no extra Member. |
-| A role sets `maxMembers` to `0`, `1.5`, `"1"` or `9007199254740992`. | Activation fails with the offending configuration path. |
-| With `maxMembers: 1`, the first Member's work is queued. The Leader requests a second Member while the first is queued, idle or faulted. | Each attempt reports the role and limit. No extra work is queued, started or redirected. The original Member can still receive follow-ups after recovery in a new Session. |
-| With `maxMembers: 1`, a subscription triggers the first assignment. In a fresh activation a direct assignment comes first. | In both orders, subscription notices reach the same Member within that activation. A direct request for a different Member fails. |
+| The Team or a role sets `maxMembers` to `-1`, `1.5`, `"1"` or `9007199254740992`. | Activation fails with the offending configuration path. |
+| The Team's `config.json` contains `profile`, `model` or another unsupported field. | Activation fails with the Team configuration path. |
+| A role has `maxMembers: 0` and an unavailable profile. | Activation succeeds. A direct request for a Member fails with guidance for the Leader to cover the role. No backend starts. |
+| The Team sets `maxMembers: 0`. The Leader publishes as a developer to a topic both developer and verifier subscribe to. | The post names the Leader acting as developer. The Leader receives a notice for the verifier only. No role switch occurs. |
+| The Team sets `maxMembers: 0`. Independent verification is required for a change the Leader made. | The Leader covers the roles in turn, starts no Members and reports that independent verification is still needed. |
+| Only the reviewer sets `maxMembers: 0`. A steward posts an MR notice. | The Leader receives a notice naming the reviewer role. Only the steward counts toward the Team limit. |
+| The Team allows two Members and the architect role allows one. | One architect joins. A second architect is rejected. A developer can still join. The Team limit then blocks a reviewer. |
+| The Leader covers the reviewer, then switches back with a slot available. | The next review notice starts a reviewer. Later temporary coverage leaves that Member’s subscription intact. |
+| One place remains. A post would wake an existing Member and start two others. | The existing Member receives the post. The Leader receives both missing roles in one notice and can decide how to use the remaining place. |
+| With `maxMembers: 1` on the Team or role, the first Member's work is queued. The Leader requests a second Member while the first is queued, idle or faulted. | Each attempt reports the applicable limit. No extra work is queued, started or redirected. The original Member can still receive follow-ups after recovery in a new Session. |
+| With `maxMembers: 1` on the Team or role, a subscription triggers the first assignment. In a fresh activation a direct assignment comes first. | In both orders, subscription notices reach the same Member within that activation. A direct request for a different Member fails. |
 | A role sets `maxMembers: 2`. The host overrides its profile. | Two distinct Members can receive work on that profile. A third is rejected. Other roles have independent counts. |
 | The Leader follows up with the second of two architects. Its Session is available. | The second architect receives the task and SHOULD continue in its original Session. |
 | A remote agent supports neither separate contexts nor persistent Sessions. All required capabilities are available. | Activation succeeds and follow-ups reach the intended Member. |
 | A Member loses execution context or history. | The harness reports the loss to the Leader. |
 | A Member starts a new Session with the previous history intact. | The harness does not claim that the original Session resumed or that history was lost. |
 | Only the steward role selects a model. The host overrides only its profile. | Each steward uses that model on the selected profile. Other roles inherit host defaults. |
-| A role's configuration supplies a command or an unknown profile. | Activation fails and the original conversation continues. |
+| A role that can start Members supplies a command or an unknown profile. | Activation fails and the original conversation continues. |
 | Two architects join at different times. A developer reads Members. | The roster distinguishes both architects and shows each join time and last wakeup, if any. Reading leaves wakeup times unchanged. |
 | Two developers publish to the same topic. | A reader can tell which developer wrote each post, both from the original and from its reference. |
-| The user asks to check compatibility before delivery. The Leader updates Goals. | All Members can see the new near-term goal. The update alone wakes no subscribers. |
+| Five goals are open under the default limit. The Leader attempts a sixth. | All five remain unchanged. Completing the second frees one place. Appending now preserves the other four entries and their timestamps. |
+| While preparing a release, the Leader adds a compatibility check. | A Member joining later sees both goals in order, each with its own text and creation time. Adding a goal wakes nobody. |
 | Two conversations activate shipyard in the same project. | Each has its own Board. A revision in one is invisible to the other and only wakes its own subscribers. |
 | Ask which Teams can help with a brief. | The catalog is visible. No Team takes over. |
 | Ask the briefing Team to compare two proposals. | The Leader starts on that request. The user need not repeat it. |

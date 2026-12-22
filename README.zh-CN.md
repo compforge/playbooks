@@ -26,9 +26,16 @@ Leader 为自己邀请的每位成员取一个有意义的名字，追加任务�
 
 [阅读 0.3 草案](spec/agent-teams-spec.zh-CN.md) · [复制模板](template/briefing/TEAM.md) · [查看研发交付团队](teams/shipyard/TEAM.md)
 
-通过[角色配置](spec/agent-teams-spec.zh-CN.md#角色配置)可以选择执行环境和模型，也可以限制每个角色的成员人数。
-例如，在 `roles/architect/config.json` 中写入 `{"maxMembers": 1}`，同一次激活中无论分派多少次任务，最多只能有一位架构师。
-省略 `maxMembers` 时，Team 不设人数上限。
+Shipyard 在 `TEAM.md` 同级的 [`config.json`](teams/shipyard/config.json) 中设置了 `{"maxMembers": 10}`。
+每次激活时，各角色合计最多有 10 位成员，Leader 不计入。如果另在 `roles/architect/config.json` 中
+设置 `{"maxMembers": 1}`，这 10 人中最多只能有一位架构师。
+[人数上限](spec/agent-teams-spec.zh-CN.md#成员计数)有助于控制成本，但不限制 token 用量或费用总额。
+
+Leader 随工作推进[按需顶岗](spec/agent-teams-spec.zh-CN.md#leader-顶岗)。
+这次自己改一行，下次仍可交给开发成员。`maxMembers` 设为 `0` 时，对应范围内不能创建成员。
+自查不能替代独立评审。
+
+[角色配置](spec/agent-teams-spec.zh-CN.md#角色配置)还可以指定执行环境和模型。
 
 ## Board 上有什么？
 
@@ -36,7 +43,9 @@ Leader 为自己邀请的每位成员取一个有意义的名字，追加任务�
 可以把这三个分区想成即时通讯群里的群成员列表、群公告和群消息。
 
 1. **Members（成员名册）** 由 Harness 维护，列出当前成员、担任的角色、加入时间和上次唤醒时间。尚未唤醒时，后者可留空。
-2. **Goals（近期目标）** 由 Leader 根据你的最新请求维护，说明团队接下来要完成什么，并与团队总体目标保持一致。
+2. **Goals（在办目标）** 按创建顺序列出目标，第一条来自激活团队时的目标。
+   只有 Leader 可以追加目标或移除已完成的目标。每条仅含原文 `text` 和 Harness 记录的创建时间 `createdAt`。
+   默认最多同时保留 5 条。新目标不会自动取代旧目标，哪些仍然有效由 Leader 和成员结合上下文判断。
 3. **Messages（成员交流）** 保存消息原文，标明发布者是 Leader 或具体成员及其角色。
    各角色通过声明的工具发布消息，新消息会唤醒相应主题的订阅者。
 

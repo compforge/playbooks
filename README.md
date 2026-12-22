@@ -39,11 +39,20 @@ name for follow-ups, even if the Session changes.
 
 [Read the 0.3 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)
 
-[Role configuration](spec/agent-teams-spec.md#role-configuration) lets you
-choose an execution profile and model or limit the number of Members.
-For example, `{"maxMembers": 1}` in `roles/architect/config.json` allows one
-architect per activation, even across separate assignments. Omit `maxMembers`
-to leave the count up to the harness.
+[Shipyard’s `config.json`](teams/shipyard/config.json) beside `TEAM.md` sets
+`{"maxMembers": 10}` for all roles combined, excluding the Leader. Add
+`{"maxMembers": 1}` to `roles/architect/config.json` to allow at most one
+architect among those ten. Both [limits](spec/agent-teams-spec.md#counting-members)
+apply per activation. Limiting headcount helps control costs without
+setting a cap on token usage or spending.
+
+The Leader decides [when to cover a role](spec/agent-teams-spec.md#leader-coverage)
+as work arises. Covering a small edit leaves later changes open to delegation.
+A limit of `0` disables new Members in that scope.
+Self-checks cannot satisfy independent review.
+
+[Role configuration](spec/agent-teams-spec.md#role-configuration) also lets
+you select an execution profile and model.
 
 ## What’s on the Board?
 
@@ -53,8 +62,12 @@ Think of a group chat with a member list, group announcements and messages.
 
 1. **Members** is the roster maintained by the harness. It shows each Member’s
    role, join time and most recent wakeup time, if any.
-2. **Goals** shows the near-term goals the Leader keeps aligned with your
-   latest request and the Team’s overall goal.
+2. **Goals** lists open goals in creation order. The activation goal is
+   the first entry. Only the Leader can add a goal or remove a finished
+   one. Each entry contains just `text` and `createdAt`, the time recorded
+   by the harness. Several goals can coexist. The Leader and Members judge
+   their relevance from context. A newer goal never replaces an older one.
+   The default limit is five open goals.
 3. **Messages** preserves original posts and identifies the author as the
    Leader or a specific Member and their role. Each role publishes through
    its declared tools. New posts wake subscribers to the topic.
