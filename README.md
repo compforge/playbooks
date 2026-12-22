@@ -2,6 +2,18 @@
 
 # Agent Teams
 
+**Delegate a goal, not a sequence of prompts.**
+
+Team Spec helps an agent keep working toward a goal until the job is done.
+We measure progress by how often you still have to step in just to keep
+the work moving. You should expect to supply missing information and make
+important decisions. How often do you also have to say “go on”, relay a
+result or remind the agent to check its work?
+
+Our current approach is to divide the work among agents when it helps.
+One agent stays responsible for the outcome, even when it handles the
+whole task itself.
+
 > Agent Skills help you capture and reuse professional expertise.
 > Agent Teams help you capture and reuse the ways your team works together.
 
