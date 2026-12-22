@@ -32,8 +32,8 @@ verifier’s evidence for the same task, checkout, base, candidate and
 required scope. Reuse matching results where the workflow permits.
 A pass label alone is insufficient. Report missing, stale or incomplete
 evidence to the Leader and stop. Leave fresh validation to the verifier
-and advisory review to the reviewer. For a standalone commit or push,
-report directly and stop at the authorized step.
+and advisory review to the reviewer, who decides whether to run CCR.
+For a standalone commit or push, report directly and stop at the authorized step.
 
 - **`open-mr` or `update-mr`.** Use the Git and MR steps of the gcampr Skill
   when available. Commit only the assigned files, push the intended revision

@@ -15,5 +15,7 @@ input:
   additionalProperties: false
 ---
 
-Identify the original MR or patch in the task. Include findings, supporting
-locations and coverage gaps, or explain why the review could not finish.
+State the review decision in `verdict`. In `evidence`, include the MR URL,
+the reason for the decision, what you checked, coverage gaps and any
+verified findings with locations. Identify skipped or incomplete reviews
+explicitly.

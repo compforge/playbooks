@@ -122,8 +122,9 @@ With a verified patch and your authorization, the Leader
 [asks](playbooks/shipyard/tools/request-delivery.md) the
 [steward](playbooks/shipyard/roles/steward/ROLE.md) to open the PR.
 You get the link while the [reviewer](playbooks/shipyard/roles/reviewer/ROLE.md)
-prepares an [advisory report](playbooks/shipyard/roles/reviewer/tools/report-review.md).
-Required review gates still apply.
+assesses risk and decides whether to inspect the diff directly, use automated review (CCR) or
+skip a low-risk advisory review. The [report](playbooks/shipyard/roles/reviewer/tools/report-review.md)
+explains that decision and any gaps. Required review gates still apply.
 
 ### Customize Shipyard for one project
 
