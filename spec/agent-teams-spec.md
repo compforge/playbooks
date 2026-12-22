@@ -14,16 +14,21 @@ requirements, recommendations and options for compatible implementations.
 
 - A **Role** defines responsibilities, Skill references, collaboration tools
   and execution settings. The Team declares each member role once.
-- A **Member** is one participant performing a Role in a Team activation.
-  A harness MAY run multiple Members in the same Role concurrently.
-- A **Session** is the private conversation history and working context the
-  harness maintains for one Member. Different Members MUST have separate
-  Sessions, even when they perform the same Role.
+- A **Member** performs a Role in a Team activation. Each Member MUST have
+  a distinct identity within that activation. A harness MAY run multiple
+  Members in the same Role concurrently.
+- A **Session** can hold conversation history and working context.
+
+A Member is defined by its responsibilities, identity, and best-effort continuity of context, independent of how or where it runs.
+Context isolation is also best effort. Where supported, the harness SHOULD
+keep each Member's context separate and preserve it across wakeups. Neither
+capability is required for activation, including for remote agents.
 
 For example, a Team declaring `members: [architect, developer]` has two
 declared roles. If the Leader brings in two architects and four developers,
-the six Members have six Sessions. They share the activation's [Board](#board)
-if the Team uses one. The Leader stays in the user's conversation.
+the Leader can address all six Members individually without requiring six Sessions.
+They share the activation's [Board](#board) if the Team uses one. The Leader
+stays in the user's conversation.
 
 ## 1. Write a Team
 
@@ -164,8 +169,9 @@ earlier posts in the activation, even if the reader's role has no tools or
 subscriptions.
 
 Teams SHOULD preserve original evidence or source references suitable for
-all participants. The Board keeps Sessions private. Access to a post grants
-no access to external resources it references. This excerpt shows part of
+all participants. The Board MUST NOT automatically expose private
+conversation history. Access to a post grants no access to external resources
+it references. This excerpt shows part of
 [shipyard](../teams/shipyard/TEAM.md).
 
 ```text
@@ -260,9 +266,9 @@ instructions allow it. If an essential capability is missing, report the
 blocker to the Leader. A reference grants no permissions and triggers no
 installation.
 
-The harness typically starts a Member as a native subagent when work arrives.
-It MAY use another backend, such as an external coding agent, if it preserves
-the same role, communication and continuation guarantees.
+The harness MAY use a standalone agent, a native subagent or any other backend.
+All backends, including remote agents, MUST meet the same requirements for
+roles, communication and task routing.
 
 ### Member configuration
 
@@ -290,8 +296,9 @@ override for this role, then the file, then the host default. An absent
 file and `{}` have the same effect. Reject invalid configuration, unknown
 fields and unavailable profiles before taking over. If a backend only detects
 an unavailable model at launch, report the blocker to the Leader. Never
-silently substitute a model or profile. Keep each Member's binding for
-follow-ups, answers and subscription wakeups throughout this activation.
+silently substitute a model or profile. The harness MUST keep each Member's
+profile and model bindings for follow-ups, answers and subscription wakeups
+throughout this activation, even if the Session changes.
 
 ## 2. Use a Team
 
@@ -324,11 +331,10 @@ Leader's assignment. For a subscription, include the triggering message
 reference so the Member can read it and follow its role instructions.
 Role instructions apply only to Members in that role.
 
-The harness MUST support sending follow-up work to the same Member with the
-context needed to continue. When several Members perform the same role, the
-role ID alone cannot identify the intended recipient. When a follow-up,
-answer or Board event wakes the same Member, the harness SHOULD reuse that
-Member's Session whenever available.
+The harness MUST route follow-up work to the intended Member even without
+an existing Session. When several Members perform the same role, the role ID
+alone cannot identify the recipient. When a follow-up, answer or Board event
+wakes a Member, the harness SHOULD reuse that Member's Session if available.
 
 A Member MUST be able to raise a question or blocker before finishing. The
 harness MUST deliver questions, decisions and results to the intended recipient
@@ -380,9 +386,9 @@ subject to the host's authorization rules.
 
 While the Team is active, a Member result, failure or requested answer MUST
 allow the Leader to act again even if its previous turn ended. A harness MUST
-report delivery failures or lost execution context to the Leader. If recovery
-requires a new Session, the harness MUST disclose the loss of the previous
-history and MUST NOT report a successful resumption. Background execution
+report delivery failures and any loss of execution context or history to
+the Leader. Starting a new Session MUST NOT be reported as resuming the
+original Session, even if the history carries over. Background execution
 and recovery after a host restart are optional.
 
 The Leader evaluates progress against the user’s goal and the Team instructions.
@@ -394,9 +400,11 @@ goal completion. The Team defines any review or acceptance process.
 
 | Scenario | Observable result |
 | --- | --- |
-| A harness supporting multiple Members per role starts two architects and four developers from two declared roles. | Six Members have six private Sessions and access to the same Board if enabled. |
+| A harness supporting multiple Members per role starts two architects and four developers from two declared roles. | All six Members are individually addressable and share the same Board if enabled. Separate Sessions are optional. |
 | The Leader follows up with the second of two architects. Its Session is available. | The second architect receives the task and SHOULD continue in its original Session. |
-| A Member's Session is lost and the harness starts a replacement. | The Leader learns that the previous history was lost. |
+| A remote agent supports neither separate contexts nor persistent Sessions. All required capabilities are available. | Activation succeeds and follow-ups reach the intended Member. |
+| A Member loses execution context or history. | The harness reports the loss to the Leader. |
+| A Member starts a new Session with the previous history intact. | The harness does not claim that the original Session resumed or that history was lost. |
 | Only the steward role selects a model. The host overrides only its profile. | Each steward uses that model on the selected profile. Other roles inherit host defaults. |
 | A role's configuration supplies a command or an unknown profile. | Activation fails and the original conversation continues. |
 | Two architects join at different times. A developer reads Members. | The roster distinguishes both architects and shows each join time and last wakeup, if any. Reading leaves wakeup times unchanged. |

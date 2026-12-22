@@ -14,13 +14,15 @@ Agent Teams 提供了一种声明式、事件驱动的多 Agent 协作模型。
 - **Team** 在一个目录中声明角色分工、协作规则和决策权限。
 - **Leader** 由你正在对话的 Agent 担任。它对目标和交付负责，按需邀请成员，在权限范围内做决策，需要你决定时向你提问。
 - **Role（角色）** 定义职责、Skill、工具和执行配置。
-- **Member（成员）** 在一次团队激活中担任某个角色。Harness 可以支持多位成员担任同一角色。
-- **Session（会话）** 保存一位成员的私有历史和工作上下文。再次唤醒同一成员时，Harness 应该尽量复用原会话。
+- **Member（成员）** 有明确的职责和身份。无论成员是独立 Agent 还是子 Agent，在本地还是远程运行，
+  Harness 都应该尽量保持其工作上下文的连续性。
+- **Session（会话）** 可以保存对话历史和工作上下文。Harness 应该尽量让各成员的上下文相互独立，
+  并在再次唤醒同一成员时尽量复用原会话。
 - **Board** 让 Leader 和成员共享上下文。使用 Board 的团队每次激活时都会获得独立的 Board。
-- **Harness** 负责启动成员、管理各自的会话并投递消息。每个成员都可以使用所在 Harness 提供的 Skill 和内置工具。
+- **Harness** 负责启动成员和投递消息。每个成员都可以使用所在 Harness 提供的 Skill 和内置工具。
 
 例如，`members: [architect, developer]` 声明了两个角色。两位架构师和四位开发者共六位成员，
-各自拥有独立的会话。Leader 继续在你原有的对话中工作。
+即使没有六个独立会话，Leader 也能分别向每位成员分派任务。Leader 继续在你原有的对话中工作。
 
 [阅读 0.2 草案](spec/agent-teams-spec.zh-CN.md) · [复制模板](template/briefing/TEAM.md) · [查看研发交付团队](teams/shipyard/TEAM.md)
 

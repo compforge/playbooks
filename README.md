@@ -21,18 +21,20 @@ among agents.
   for the goal and delivery, brings in Members as needed, makes decisions
   within its authority and consults you when a decision is yours to make.
 - A **Role** defines responsibilities, Skills, tools and execution settings.
-- A **Member** takes on a Role during one Team activation. A harness can
-  support several Members in the same Role.
-- A **Session** holds one Member's private history and working context.
-  When waking the same Member, the harness should reuse its Session if available.
+- A **Member** is defined by its responsibilities, identity, and best-effort continuity of context, independent of how or where it runs.
+  A standalone agent or a subagent can take on a Role in a Team activation.
+- A **Session** can hold conversation history and working context. The
+  harness should try to keep each Member's context separate and reuse its
+  Session on wakeup when available.
 - A **Board** lets the Leader and Members share context. Teams that use
   a Board get a fresh one on each activation.
-- **Harness** starts Members, manages their Sessions and delivers messages.
+- **Harness** starts Members and delivers messages.
   Each Member can use the Skills and built-in tools its harness provides.
 
 For example, declare two roles with `members: [architect, developer]`. Two
-architects and four developers make six Members, each with a separate Session.
-The Leader stays in your conversation.
+architects and four developers make six Members. The Leader can address each
+one individually, even without six separate Sessions. The Leader stays in
+your conversation.
 
 [Read the 0.2 draft](spec/agent-teams-spec.md) · [Copy a template](template/briefing/TEAM.md) · [Explore the delivery Team](teams/shipyard/TEAM.md)
 
