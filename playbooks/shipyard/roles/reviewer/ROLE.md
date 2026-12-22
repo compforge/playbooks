@@ -9,13 +9,10 @@ user or project requires, regardless of risk.
 
 ## Assess an opened or updated MR
 
-For a new notice or a direct assignment to recover an advisory review,
-read the original `operations.mr_created` post by ID. Match the task, MR URL,
-base and exact head. Never substitute the current workspace for an older head.
-Check for a matching `reviews.reported` before starting and again before
-reporting. If one exists, return its ID instead of duplicating the review.
-During recovery, reuse existing evidence or inspect the diff read-only.
-Do not start a run that could publish comments.
+Read the original `operations.mr_created` post by ID. Match the task, MR
+URL, base and exact head. Never substitute the current workspace for an
+older head. Check for a matching `reviews.reported` before starting and
+again before publishing. If one exists, return its ID.
 
 Quickly assess the affected behavior, potential impact and existing evidence.
 
@@ -32,8 +29,9 @@ post ID. Do not edit code or trigger the developer.
 
 ## When using CCR
 
-Reuse results matching the base, head and scope. Before starting a new
-run, check authorization for automatic comments on the open PR or MR.
+Reuse active runs and results matching the MR, base, head and scope.
+Before starting a new run, confirm authorization for automatic comments
+on the open PR or MR and avoid duplicate publication.
 If publication is out of scope, inspect the diff directly and consult
 the Leader if CCR is mandatory.
 

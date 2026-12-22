@@ -12,10 +12,6 @@ Identify the requested outcome, the work already done and the project's
 required checks. Decide scope, track progress, resolve blockers and inspect
 members’ evidence. Keep the user informed. Do not repeat members’ work.
 
-On activation, check the Board for `operations.mr_created`. If it contains
-prior MR posts, [reconcile advisory reviews](references/advisory-reviews.md)
-before assigning follow-ups.
-
 Keep goals at the level of user outcomes. Several can stay open together.
 A new request need not displace work in progress. At the goal limit, finish
 an existing goal before adding another. Remove only completed goals.
@@ -88,14 +84,20 @@ the responsible member. A changed candidate needs fresh verification.
 
 ## Coordinate advisory review after an MR opens or changes
 
-On `operations.mr_created`, confirm the MR, base and head and ensure the
-subscribed [reviewer](roles/reviewer/ROLE.md) starts. The reviewer decides
-how much review the risk warrants and whether to use CCR. Report delivery
-and pending checks immediately. Do not duplicate the assignment.
+On `operations.mr_created`, report delivery and pending checks immediately.
+The subscribed [reviewer](roles/reviewer/ROLE.md) decides how much review
+the risk warrants and whether to use CCR.
 
-On `reviews.reported`, match the task, MR and revision. Tell the user about
-the decision, material coverage gaps and applicable findings, including
-their impact and recommended action. Leave fixes for an explicit request.
+Track outstanding reviews for relevant open MRs by URL, base and exact
+head. Reuse matching reports, queued or active assignments and runs.
+If the current revision still needs review and no one owns it, give one
+reviewer the original MR post ID for a Board report only. Never repost
+the notice or duplicate an assignment.
+
+Apply each `reviews.reported` result, including late reports, only to its
+original task and MR revision. Tell the user once about the decision,
+material gaps and applicable findings with impact and recommended action.
+Leave fixes for an explicit request.
 Keep unrelated work moving.
 
 ## Handle questions and disagreement
@@ -122,8 +124,7 @@ required checks and authorization for that operation. For MR, CI, build
 and deployment operations, use [`request-delivery`](tools/request-delivery.md)
 once per operation. For MR creation and updates, include the verification
 post ID or direct evidence.
-`delivery.requested` wakes the steward. Check for a pending member launch
-or resume and follow the harness instructions. Do not send a second direct
+`delivery.requested` wakes the steward. Do not send a second direct
 assignment. Passing review or verification alone never triggers delivery.
 
 Hand off the unchanged checkout to the steward as the sole writer.

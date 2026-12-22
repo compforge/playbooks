@@ -8,9 +8,14 @@ make decisions and when to involve a human. Authors keep this guidance in
 a directory tree. The harness discovers Playbooks, activates a Playbook for
 a conversation, starts Members and delivers messages.
 
-A **Team** is the group of Members working together during one activation.
-The agent talking directly to the user joins as the **Main Member** (Main).
-Main owns the user's goal throughout the activation.
+The agent talking directly to the user is the **Main Member** (Main).
+The **Main Session** is the conversation between the user and the Leader.
+It carries the user’s intent for a delivery as they clarify requirements,
+request fixes or pursue several goals at once. Main owns the outcome.
+
+The Members working together in one Main Session under one Playbook form
+a **Team**. The same Team can continue across activations. Each activation
+sets the lifetime of tool bindings and message routing.
 
 **Delegation is the default. Coverage is a fallback.** The Leader
 coordinates the work and assigns specialist tasks to Members as needed.
@@ -29,8 +34,8 @@ recommendations and options for compatible implementations.
   [cover work temporarily](#leader-coverage). All other Members MUST keep
   their original role. A harness MAY run multiple Members
   in the same declared role within the [Team and role limits](#counting-members).
-- A **Session** can hold conversation history and working context. The
-  **Main Session** is the conversation between Main and the user.
+- A **Session** can hold conversation history and working context.
+  Members may have their own Sessions for work on the Team.
 
 The harness MUST identify a Member globally by Playbook name, role name
 and Member name. Main MUST keep the identity `<playbook>/leader/main`
@@ -38,10 +43,10 @@ even during coverage. The same Member can participate in several Teams.
 Each [Board](#board) tracks participation independently. A shared identity
 grants no access to another Board.
 
-Identity persists across changes of backend or Session. Context continuity
-and isolation are best effort. Where supported, the harness SHOULD keep each
-Member's context separate and preserve it across wakeups. Neither capability
-is required for activation, including for remote agents.
+Identity persists across changes of backend or Session. Where supported,
+the harness SHOULD keep each Member’s context separate and preserve it
+across wakeups. Neither isolation nor continuity is required for activation,
+including for remote agents.
 
 For example, `roles: [architect, developer]` declares two roles. If the
 work splits into independent tasks, two architects and four developers
@@ -523,10 +528,12 @@ the role's instructions, the shared goal and the context needed to act.
 Include the Leader's assignment or a reference to the triggering post.
 Role instructions apply only while performing that role.
 
-The harness MUST route follow-ups to the intended Member even without an
-existing Session. When a Member continues work, the harness SHOULD reuse
-that Member's Session if available. This also applies when Main resumes
-the conversation after an interruption.
+Within the same Main Session and Playbook, the harness MUST route a
+follow-up to the same Member, even after an interruption or reactivation.
+Session reuse is best effort. On each subsequent wakeup, the harness
+SHOULD resume that Member’s original Session for this Main Session and
+Playbook when possible. If the Member’s harness cannot resume a Session
+by ID or cannot find it, it MAY start a new Session for the same Member.
 
 A Member MUST be able to raise a question or blocker before finishing. The
 harness MUST deliver questions, decisions and results to the intended recipient
@@ -635,7 +642,8 @@ goal completion. The Playbook defines any review or acceptance process.
 | With `maxMembers: 1` on the Playbook or role, the first Member's work is queued. The Leader requests a second Member while the first is queued, idle or faulted. | Each attempt reports the applicable limit. No extra work is queued, started or redirected. The original Member can still receive follow-ups after recovery in a new Session. |
 | With `maxMembers: 1` on the Playbook or role, a subscription triggers the first assignment. On another new Board a direct assignment comes first. | In both orders, subscription notices reach the same Member on that Board. A direct request for a different Member fails. |
 | A role sets `maxMembers: 2`. The host overrides its harness. | Two distinct Members can receive work on that harness. A third is rejected. Other roles have independent counts. |
-| The Leader follows up with the second of two architects. Its Session is available. | The second architect receives the task and SHOULD continue in its original Session. |
+| The user reopens the same Playbook in the same Main Session and clarifies a requirement. The second of two architects handled it and its Session can be resumed. | Only the second architect receives the follow-up and SHOULD continue in its original Session. |
+| The Member’s harness cannot resume a Session by ID, or the original Session is missing. | The same Member receives the follow-up. A new Session is allowed. The harness does not report a new Session as a resumption of the original. |
 | A remote agent supports neither separate contexts nor persistent Sessions. All required capabilities are available. | Activation succeeds and follow-ups reach the intended Member. |
 | A Member loses execution context or history. | The harness reports the loss to the Leader. |
 | A Member starts a new Session with the previous history intact. | The harness does not claim that the original Session resumed or that history was lost. |
@@ -649,9 +657,9 @@ goal completion. The Playbook defines any review or acceptance process.
 | Two developers publish to the same topic. | A reader can tell which developer wrote each post, both from the original and from its reference. |
 | Five goals are open under the default limit. The Leader attempts a sixth. | All five remain unchanged. Completing the second frees one place. Appending now preserves the other four entries and their timestamps. |
 | While preparing a release, the Leader adds a compatibility check. | A Member joining later sees both goals in order, each with its own text and creation time. Adding a goal wakes nobody. |
-| Exit Shipyard, switch away and back, or restart the harness. Reactivate in the original Main Session. | The same Board retains its roster, open goals, original post IDs and History. Main returns as Leader. Old bindings fail. No pending work, wakeups, permissions or approvals carry over. |
+| Exit Shipyard, switch away and back, or restart the harness. Reactivate in the original Main Session. | The same Board retains its roster, open goals, original post IDs and History. Main returns as Leader. Old bindings fail. No assignments, questions or notices replay. No Members wake automatically. No permissions or approvals are restored. |
 | Change only the harness, Main Session ID or Playbook name. | Each combination has a separate Board. A post on one is invisible to the others and cannot wake their subscribers. |
-| Two Main Sessions each assign `developer@api` in Shipyard. | Both address `shipyard/developer/api`. Membership, wakeup times, History and limits are independent on each Board. |
+| Two Main Sessions each assign `developer@api` in Shipyard. Both developer Sessions are resumable. | Both address `shipyard/developer/api`. Each wakeup SHOULD resume the developer Session for that Main Session. Membership, wakeup times, History and limits are independent on each Board. |
 | In Shipyard, Main covers a developer and posts as that role. A reviewer lists, searches and reads the post. | History identifies `shipyard/leader/main` in the developer role and the reviewer’s operations on Messages. Reading leaves Current unchanged. |
 | Reopen a Board at `maxMembers: 1` with one developer besides Main. | A follow-up reaches the original developer even with a new Session. A second Member is rejected. |
 | Reenter at `maxGoals: 1` first with the open goal, then with a different goal. | The original goal keeps its timestamp. The harness reports the limit to Main and keeps the Board accessible. Main can explicitly complete the goal and add another. History retains both operations. |

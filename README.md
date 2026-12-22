@@ -21,24 +21,22 @@ work by default.
 **Skills guide how agents use tools. Playbooks guide how agents delegate
 work and bring results together.**
 
-The Playbook Spec gives teams a way to capture and reuse what they learn
-about organizing work. A Skill can teach an agent how to review a patch.
+The Playbook Spec gives teams a structured way to capture and reuse what
+they learn about organizing work. A Skill can teach an agent how to review a patch.
 [Shipyard](playbooks/shipyard/PLAYBOOK.md) defines which changes need
 independent review, who reviews them, who follows up on findings and
 what evidence shows a change is ready to ship.
 
-A Playbook can divide work that one agent would carry forward in a single
-session among several members by role. The Leader is a member too. It talks
-with you and coordinates the work in the main session. Other members build
-up context in their own sessions and return to them for follow-ups whenever
-possible. Everyone works toward the same goal.
+The **Main Session** is your conversation with the Leader about what
+you want delivered. You can clarify a requirement, ask for a fix or
+pursue several goals at once. The Leader divides the work among Members by role.
 
-For example, a reviewer traces a call, reproduces a bug and shares the
-finding and reproduction steps with the developer. When the patch changes,
-the same reviewer can pick up the earlier analysis and check whether the
-revision fixes the bug.
+For example, a reviewer traces a call, reproduces a bug and shares the steps
+with the developer. When the patch changes, the Leader asks the same
+reviewer to check the fix, even if you’ve left and reopened Shipyard
+in that Main Session.
 
-To bring the results together, the agent returns to your original goal.
+The Leader checks the combined results against your latest requirements.
 Suppose the verifier confirms that a date filter works, but the reviewer
 finds that older clients can no longer export data without supplying dates.
 Both findings hold. The change still breaks compatibility. The agent can
@@ -46,9 +44,10 @@ arrange a fix and another check without asking you to relay messages.
 
 ## Who drives the work?
 
-The Members working together during one activation form a **Team**.
-The same delivery and authority rules apply when a single Member handles
-the work alone.
+The Members working together in one Main Session under one Playbook
+form a **Team**. Activating the Playbook enables communication and tools
+for that work. The same delivery and authority rules apply when a single
+Member handles the work alone.
 
 - A **Role** defines responsibilities, Skills, tools and execution settings.
 - A **Member** is an agent working in a role. A name like
@@ -56,9 +55,11 @@ the work alone.
 - The **Main Member** (Main) is the agent you’re talking to. Main owns the
   goal and delivery, brings in other Members and consults you on decisions
   that need your input. Only Main can be **Leader**, its default role.
-- A **Session** can hold conversation history and working context. Your
-  conversation with Main is the **Main Session**. Where possible, each
-  Member resumes its own Session when it returns to work.
+- A **Session** can hold conversation history and working context.
+  When a Member wakes again under the same Main Session and Playbook,
+  reusing that Member’s original Session is best effort. If the Member’s harness
+  can’t resume a Session by ID or can’t find it, the same Member
+  can continue in a new one.
 - An optional **Board** keeps the shared record for one Playbook in one Main Session
   on a given harness.
 - The **Harness** starts Members and delivers messages.
