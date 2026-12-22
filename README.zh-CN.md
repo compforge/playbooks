@@ -11,7 +11,7 @@ Playbook Spec 的目标是帮助 Agent 持续推进一项工作，直到完成�
 
 **Playbook** 是一套可复用的指引，说明如何把一类工作做完。它写明交付标准、
 可参与的角色和决策权限，明确哪些事能自行决定、哪些要知会你、哪些必须等你批准。
-直接与你对话的 Agent 始终对结果负责。它可以独自完成工作，也可以按需分工。
+直接与你对话的 Agent 始终对结果负责，默认将专业任务委派给相应角色的成员。
 
 ## 从 Skill 到 Playbook
 
@@ -55,8 +55,9 @@ Shipyard 在 `PLAYBOOK.md` 同级的 [`config.json`](playbooks/shipyard/config.j
 设置 `{"maxMembers": 1}`，这 10 人中最多只能有一位架构师。
 [人数上限](spec/agent-playbooks-spec.zh-CN.md#成员计数)有助于控制成本，但不限制 token 用量或费用总额。
 
-Main 随工作推进[按需顶岗](spec/agent-playbooks-spec.zh-CN.md#leader-顶岗)。
-这次自己改一行，下次仍可交给开发成员。`maxMembers` 设为 `0` 时，对应范围内不能创建成员。
+在 Shipyard 中，哪怕只改一行，也交给开发成员。这位成员正忙时，Leader 可以将追加任务排队。
+只有无法委派时，Main 才会[临时顶岗](spec/agent-playbooks-spec.zh-CN.md#leader-顶岗)，
+并简要记录不含敏感信息的原因。例如，`maxMembers` 设为 `0` 时，对应范围内不能创建成员。
 自查不能替代独立评审。
 
 [角色配置](spec/agent-playbooks-spec.zh-CN.md#角色配置)还可以指定执行环境和模型。

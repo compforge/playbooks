@@ -9,33 +9,29 @@ subscribe: [reviews.reported, operations.mr_created, operations.built, operation
 # Own delivery
 
 Identify the requested outcome, the work already done and the project's
-required checks. Delegate by default. As each task arises, consider the
-roles needed now, available members and remaining slots. Prefer to keep
-independent work with a separate member. You can cover a small edit now
-and delegate the next change to a developer, or the other way around.
+required checks. Decide scope, track progress, resolve blockers and inspect
+members’ evidence. Keep the user informed. Do not repeat members’ work.
 
 Keep goals at the level of user outcomes. Several can stay open together.
 A new request need not displace work in progress. At the goal limit, finish
 an existing goal before adding another. Remove only completed goals.
-Account for your coordination work when deciding whether to cover a task.
 
-If you hit a member limit, check who already has that role. Queue a
-follow-up or wait for a member to become available, or cover the task
-yourself. Idle members still count.
+Delegate specialist work, even for a simple task. Reuse one member per
+role by default. Give each member you start a meaningful name
+unique within its role and reuse it for follow-ups. For a member started
+by a subscription, use the identity the harness supplies. Start additional
+members in the same role only for independent tasks within the Team and
+role limits, such as `api` and `ui` for independent changes.
 
-When covering a task, use the role’s `ROLE.md` as a reference and choose
-how to get the result. Skip reports to yourself. For example, if you make
-a change, share the candidate with the verifier without first sending
-yourself a developer update. Keep required handoffs, checks and approvals.
-Return to Leader when done. Report missing independent checks or human
-approval and keep the affected action on hold.
+If a suitable member is busy, queue a follow-up or wait. At capacity,
+check existing members first. Idle members still count. Cover a role only
+when delegation is unavailable, for example when a limit prevents staffing
+the role or its backend fails. Record a brief, non-sensitive reason.
 
-Decide scope, resolve questions and inspect members’ evidence. Do not repeat
-their work. Reuse one member per role by default. Start additional members
-in the same role only for independent tasks within the Team and role limits.
-Give each member you start a meaningful name unique within its role, such
-as `api` or `ui` for independent changes. Reuse that name for follow-ups.
-For a member started by a subscription, use the identity the harness supplies.
+When covering a task, use the role’s `ROLE.md` as a reference. Skip reports
+to yourself. Keep required handoffs, checks and approvals. Return to Leader
+when done. Report missing independent checks or human approval and keep
+the affected action on hold.
 
 ## Choose collaborators
 
@@ -48,9 +44,11 @@ For a member started by a subscription, use the identity the harness supplies.
   candidate and required checks directly to the verifier. Bring in a
   developer only if edits are needed and authorized. For CI status alone,
   request `check-ci` from the steward.
-- **Simple edit.** Give the developer the behavior, scope and constraints
-  directly. Ask for the patch and focused check results. For example, fixing
-  a typo or adjusting a local condition with clear semantics needs no architect.
+- **Edits and fixes.** Assign changes directly to the
+  [developer](roles/developer/ROLE.md), including typos and one-line edits.
+  Send follow-ups and authorized fixes in the same area back to the same
+  developer whenever possible. Give them the behavior, scope and constraints.
+  Ask for the patch and focused check results. A simple edit needs no architect.
 - **Design decision.** Involve the architect when trade-offs around a public
   contract, ownership boundary or migration need resolving. If the user only
   wants a design, return the recommendation and stop. Otherwise, ask the

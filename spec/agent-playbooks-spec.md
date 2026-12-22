@@ -10,9 +10,11 @@ a conversation, starts Members and delivers messages.
 
 A **Team** is the group of Members working together during one activation.
 The agent talking directly to the user joins as the **Main Member** (Main).
-Main owns the user's goal throughout the activation and can work alone or
-bring in other Members as needed. Roles can remain unfilled. Authority and
-independence requirements apply in either case.
+Main owns the user's goal throughout the activation.
+
+**Delegation is the default. Coverage is a fallback.** The Leader
+coordinates the work and assigns specialist tasks to Members as needed.
+Roles can remain unfilled. Authority and independence requirements always apply.
 
 The words **MUST**, **SHOULD** and **MAY** mark requirements,
 recommendations and options for compatible implementations.
@@ -61,7 +63,7 @@ briefing/
 
 **`PLAYBOOK.md`** describes when to use the Playbook and lists the available roles.
 Its body guides the agent in the current conversation as **Leader**. The role
-is implicit. Authors do not declare a separate Leader or list one in `roles`.
+is implicit. Authors MUST NOT define `roles/leader/ROLE.md` or list `leader` in `roles`.
 
 ```markdown
 ---
@@ -383,23 +385,25 @@ assignment. Without a Board, counts apply to the current activation.
 
 #### Leader coverage
 
-The Leader decides whether to cover a role as each task arises. No staffing
-plan is required at activation. When a Member limit is reached, consider
-waiting for an existing Member in the same role, assigning a follow-up or
-covering the work temporarily. For example, the Leader can make a small
-edit while a developer is busy and delegate the next change to that same
-developer.
+Main MAY temporarily cover a declared role only when delegation is
+unavailable. For example, no suitable Member can take the task and a
+Team or role limit prevents starting one, or an execution backend fails
+and leaves the role without a working Member. Task simplicity alone never
+justifies coverage. If a suitable Member is busy, queue a follow-up or
+wait for that Member.
 
 A limit of `0` prevents creating additional Members in that scope. The harness MUST
 validate configuration syntax, skip backend availability checks for these
-roles and reject Member creation. The Leader can still do the work as needed.
+roles and reject Member creation.
 
-Main MAY temporarily switch from Leader to a declared role in the original
-conversation without creating a Member or reserving a place. Use
-`ROLE.md` and its Skill references as guidance. Main can choose
+Main switches roles in the original conversation without creating a
+Member or reserving a place. When taking on a declared role, Main MUST
+record a brief, non-sensitive reason why delegation is unavailable.
+Use `ROLE.md` and its Skill references as guidance. Main can choose
 a different approach and skip steps such as reporting back to itself.
 Publish what others need to act, verify or continue the work, including
-any handoffs required by the Playbook.
+any handoffs required by the Playbook. Main returns to Leader when the
+task ends. No reason is required for that return.
 
 The harness MUST make the role guidance available and enable only the
 current role’s collaboration writers. Returning to Leader restores the
@@ -454,7 +458,13 @@ and subscription wakeups throughout this activation, even if the Session changes
 
 ### Work together
 
-The Leader SHOULD reuse one Member per role by default. It MAY bring in
+The Leader coordinates the work directly. For work that belongs to a
+declared role, the Leader MUST delegate to a suitable Member whenever
+possible, even for a simple task. [Coverage](#leader-coverage) is the
+fallback when delegation is unavailable.
+
+The Leader SHOULD reuse one Member per role by default and send related
+follow-ups to the same Member. It MAY bring in
 additional Members in that role only for independent work within the
 Team and role limits. For each Member it starts, the Leader MUST choose
 a stable, meaningful name and reuse it for follow-ups. Names MUST be
@@ -552,12 +562,13 @@ original Session, even if the history carries over. Background execution
 and recovery of execution context after a restart are optional.
 A harness using a Board MUST still preserve Current and History.
 
-When delegating, Main identifies work that can proceed independently and
-gives each Member the goal, constraints and context needed to act.
-Main coordinates dependent tasks, resolves disagreements and brings
-the results together. It checks for unmet requirements against the user’s
-goal and the Playbook instructions, then decides whether to continue,
-request a decision, report a concrete blocker or deliver the outcome.
+Main maintains the user's goals and gives each Member the goal, constraints
+and context needed to act. Main tracks progress, addresses blockers,
+coordinates dependencies and resolves disagreements. It communicates
+decisions to the Team and reports progress and results to the user.
+Main brings the results together and checks the evidence against the
+user's goals and the Playbook's acceptance criteria. It decides whether to
+continue, request a decision, report a concrete blocker or deliver the outcome.
 Ending a turn or a Member assignment alone never establishes
 goal completion. The Playbook defines any review or acceptance process.
 
@@ -568,16 +579,19 @@ goal completion. The Playbook defines any review or acceptance process.
 | A Playbook declares `main` or `leader` in `roles`. | Activation fails with the reserved role name. |
 | A harness supporting multiple Members per role starts two architects and four developers without `maxMembers`. | All six are individually addressable. With a Board, the roster includes all six and Main. Separate Sessions are optional. |
 | A role declares `maxMembers: 10` and a subscription. | On a new Board only Main is present, as Leader. A sequence of related assignments reuses one named Member. |
+| Shipyard needs a one-line edit and can start a developer. | The Leader assigns the edit to a developer and stays in the Leader role. |
+| The Team is full and the developer responsible for a fix is busy. | The Leader queues the follow-up for that developer or waits for them. Main does not cover the fix. |
+| The only available backend fails at launch and Main covers the role. | Main records a brief, non-sensitive reason for coverage and returns to Leader without needing another reason. |
 | The Leader splits independent company reports between researchers named `cedar` and `willow`. | A follow-up for `cedar` reaches only that researcher, even after a Session change. |
 | A subscription is the first work for a role. | The harness supplies a Member identity. The Leader can address it directly and subsequent notices create no extra Member. |
 | The Playbook or a role sets `maxMembers` to `-1`, `1.5`, `"1"` or `9007199254740992`. | Activation fails with the offending configuration path. |
 | The Playbook's `config.json` contains `profile`, `model` or another unsupported field. | Activation fails with the Playbook configuration path. |
 | A role has `maxMembers: 0` and an unavailable profile. | Activation succeeds. A direct request for a Member fails with guidance for the Leader to cover the role. No backend starts. |
 | The Playbook sets `maxMembers: 0`. Main publishes as a developer to a topic both developer and verifier subscribe to. | The post names Main as developer. Main receives a notice for the verifier only. No role switch occurs. |
-| The Playbook sets `maxMembers: 0`. Independent verification is required for a change Main made. | Main covers the roles in turn, starts no other Members and reports that independent verification is still needed. |
+| The Playbook sets `maxMembers: 0`. Independent verification is required for a change Main made. | Main starts no other Members, reports that independent verification is missing and keeps the dependent action on hold. |
 | Only the reviewer sets `maxMembers: 0`. A steward posts an MR notice. | The Leader receives a notice naming the reviewer role. Only the steward counts toward the Team limit. |
 | The Playbook allows two Members besides Main and the architect role allows one. | One architect joins. A second architect is rejected. A developer can still join. The Team limit then blocks a reviewer. |
-| Main covers the reviewer, then switches back to Leader with a slot available. | The next review notice starts a reviewer. Later temporary coverage leaves that Member’s subscription intact. |
+| Main covers the reviewer during a backend outage and returns to Leader. The backend recovers and a slot is available. | The next review notice starts a reviewer. If that Member later becomes unavailable, temporary coverage leaves its subscription intact. |
 | One place remains. A post would wake an existing Member and start two others. | The existing Member receives the post. The Leader receives both missing roles in one notice and can decide how to use the remaining place. |
 | With `maxMembers: 1` on the Playbook or role, the first Member's work is queued. The Leader requests a second Member while the first is queued, idle or faulted. | Each attempt reports the applicable limit. No extra work is queued, started or redirected. The original Member can still receive follow-ups after recovery in a new Session. |
 | With `maxMembers: 1` on the Playbook or role, a subscription triggers the first assignment. On another new Board a direct assignment comes first. | In both orders, subscription notices reach the same Member on that Board. A direct request for a different Member fails. |
