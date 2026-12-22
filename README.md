@@ -21,7 +21,8 @@ work by default.
 **Skills guide how agents use tools. Playbooks guide how agents delegate
 work and bring results together.**
 
-A Skill can teach an agent how to review a patch.
+The Playbook Spec gives teams a way to capture and reuse what they learn
+about organizing work. A Skill can teach an agent how to review a patch.
 [Shipyard](playbooks/shipyard/PLAYBOOK.md) defines which changes need
 independent review, who reviews them, who follows up on findings and
 what evidence shows a change is ready to ship.
@@ -44,46 +45,31 @@ The same delivery and authority rules apply when a single Member handles
 the work alone.
 
 - A **Role** defines responsibilities, Skills, tools and execution settings.
-- A **Member** has a global identity given by the Playbook name, role name
-  and Member name. For example, `shipyard/developer/api` can work on
-  several Boards. Each Board tracks that Member’s participation separately.
+- A **Member** is an agent working in a role. A name like
+  `shipyard/developer/api` identifies the same Member across Boards.
 - The **Main Member** (Main) is the agent you’re talking to. Main owns the
   goal and delivery, brings in other Members and consults you on decisions
-  that need your input. Only Main can be **Leader**, its default role, or
-  switch roles temporarily. Main keeps its `<playbook>/leader/main` identity
-  during coverage.
+  that need your input. Only Main can be **Leader**, its default role.
 - A **Session** can hold conversation history and working context. Your
-  conversation with Main is the **Main Session**. The harness should try
-  to keep each Member’s context separate and reuse its Session on wakeup.
-- A **Board** keeps shared context for one Playbook in your conversation.
-  The harness, Main Session ID and Playbook name together identify the Board.
+  conversation with Main is the **Main Session**. Where possible, each
+  Member resumes its own Session when it returns to work.
+- An optional **Board** keeps the shared record for one Playbook in one Main Session
+  on a given harness.
 - The **Harness** starts Members and delivers messages.
   Each Member can use the Skills and built-in tools its harness provides.
 
-For example, `roles: [architect, developer]` declares two roles without
-starting any Members. When delegating, the Leader normally reuses one
-Member per role. If the API and UI changes can proceed
-independently, it can bring in two developers named `api` and `ui`. The
-Leader gives each Member it starts a meaningful name and uses the same
-name for follow-ups, even if the Session changes.
-
-[Read the 0.3 draft](spec/agent-playbooks-spec.md) · [Copy a template](template/briefing/PLAYBOOK.md) · [Explore the delivery Playbook](playbooks/shipyard/PLAYBOOK.md)
-
-[Shipyard’s `config.json`](playbooks/shipyard/config.json) beside `PLAYBOOK.md` sets
-`{"maxMembers": 10}` for all roles combined, excluding Main, even during coverage. Add
-`{"maxMembers": 1}` to `roles/architect/config.json` to allow at most one
-architect among those ten. Both [limits](spec/agent-playbooks-spec.md#counting-members)
-include returning Members on the Board. Limiting headcount helps control costs without
-setting a cap on token usage or spending.
+Declaring a role doesn’t start a Member. The Leader usually reuses one
+Member per role. When API and UI changes can proceed independently, it
+can bring in two developers named `api` and `ui` and send follow-ups
+to each by name.
 
 In Shipyard, even a one-line edit goes to a developer. If that developer
 is busy, the Leader can queue a follow-up. Main [covers a role](spec/agent-playbooks-spec.md#leader-coverage)
-only when delegation is unavailable and records a brief, non-sensitive
-reason. For example, a limit of `0` disables new Members in that scope.
-Self-checks cannot satisfy independent review.
+only when delegation is unavailable. Self-checks cannot satisfy independent review.
 
-[Role configuration](spec/agent-playbooks-spec.md#role-configuration) also lets
-you select an execution profile and model.
+[Shipyard’s configuration](playbooks/shipyard/config.json) allows up to ten
+Members besides Main. You can also [limit Members per role](spec/agent-playbooks-spec.md#counting-members)
+and [choose an execution profile and model](spec/agent-playbooks-spec.md#role-configuration).
 
 ## What’s on the Board?
 
@@ -96,29 +82,27 @@ or approvals.
 
 Everyone on the Board can read two views. **Current** has three zones.
 
-1. **Members** includes Main from activation. The harness shows each
-   Member’s current role, join time and most recent wakeup time, if any.
-2. **Goals** lists open goals in creation order. Returning with the same
-   open goal keeps its place. Only Main can add a goal or explicitly mark
-   one complete. Each entry contains just `text` and `createdAt`, the time recorded
-   by the harness. Several goals can coexist. Members judge
-   their relevance from context. A newer goal never replaces an older one.
-   The default limit is five open goals.
-3. **Messages** preserves each post with its author, role at publication
-   and time. Everyone can share free-text progress (`progress`) without
-   waking anyone. Collaboration posts (`collaboration`) use the current
-   role’s declared tools and wake topic subscribers.
+1. **Members** shows who has joined, including Main, and each Member’s current role.
+2. **Goals** lists the open goals. Only Main can add or complete a goal.
+   A new request can sit alongside unfinished work.
+3. **Messages** preserves what each Member shared. Progress updates let
+   others catch up without interrupting them. Collaboration posts wake
+   the roles subscribed to the topic.
 
 **History** shows who did what on this Board and when. For example, after
 Main marks a goal complete, it disappears from the open list. History
-still shows when Main added and completed it. Reading the roster leaves wakeup times unchanged.
-Updates to Members or Goals alone do not wake subscribers.
+still shows when Main added and completed it.
 
 ## Try the format
 
-A compatible harness can discover Playbooks at
-`.agents/playbooks/{name}/PLAYBOOK.md`. To try Shipyard, copy
-[the entire shipyard directory](playbooks/shipyard) to
+These examples use the [0.3 draft](spec/agent-playbooks-spec.md).
+[Teamwork](https://github.com/compforge/teamwork) provides the coordination
+mechanisms for running Playbooks in a harness. Check that your harness
+supports `PLAYBOOK.md`, `ROLE.md`, the Board and collaboration tools.
+For work that needs only assignments and answers, see the
+[briefing template](template/briefing/PLAYBOOK.md).
+
+Copy [the entire shipyard directory](playbooks/shipyard) to
 `.agents/playbooks/shipyard/` in a project. Then ask the agent to use it.
 
 > Use shipyard to add a date filter to CSV exports. Keep existing
@@ -129,37 +113,17 @@ boundary cases. If the time zone is ambiguous, the Leader asks you. Reply
 “Use the account time zone” and the Leader [records your clarification](playbooks/shipyard/tools/record-request.md).
 The verifier can check your exact wording when testing the midnight boundary.
 
-The [steward](playbooks/shipyard/roles/steward/ROLE.md) can gather issue
-history or prepare the workspace. If CI fails while the developer traces
-the query, the steward finds the failed run, exact commit and relevant
-log excerpt. The Leader passes these to the developer, who diagnoses the
-failure and decides how to fix it.
+When the developer [submits the patch](playbooks/shipyard/roles/developer/tools/submit-change.md),
+the [verifier](playbooks/shipyard/roles/verifier/ROLE.md) checks it before
+commit or push. If midnight records are missing, the verifier sends the
+developer steps to reproduce the bug. The developer fixes the patch and submits it again.
 
-The developer can share “Reproduced the midnight bug” as progress while
-working on the fix. For a change headed for delivery, the developer uses
-[`submit-change`](playbooks/shipyard/roles/developer/tools/submit-change.md).
-Only the [verifier](playbooks/shipyard/roles/verifier/ROLE.md) wakes.
-If a midnight record is missing, the developer receives a reproduction
-and submits the fix for verification. For an existing patch, the Leader
-can assign verification directly.
-
-Before commit or push the verifier runs fast checks on the exact candidate,
-including all required project checks for that step. For an authorized MR,
-the Leader sends [`request-delivery`](playbooks/shipyard/tools/request-delivery.md)
-with the evidence. Only the steward wakes. It confirms the patch still matches
-the report and opens or updates the MR.
-
-The MR post wakes the [reviewer](playbooks/shipyard/roles/reviewer/ROLE.md).
-The Leader shares the MR link without waiting for the
-[advisory report](playbooks/shipyard/roles/reviewer/tools/report-review.md).
-Only the Leader wakes on that report. Required review gates still apply.
-
-These examples use the 0.3 draft. Check your harness for support for
-`PLAYBOOK.md`, `ROLE.md` and generated tools before installing.
-[Teamwork](https://github.com/compforge/teamwork) provides the coordination
-mechanisms for running Playbooks in a harness.
-For work that needs only assignments and answers, see the
-[briefing template](template/briefing/PLAYBOOK.md).
+With a verified patch and your authorization, the Leader
+[asks](playbooks/shipyard/tools/request-delivery.md) the
+[steward](playbooks/shipyard/roles/steward/ROLE.md) to open the PR.
+You get the link while the [reviewer](playbooks/shipyard/roles/reviewer/ROLE.md)
+prepares an [advisory report](playbooks/shipyard/roles/reviewer/tools/report-review.md).
+Required review gates still apply.
 
 ### Customize Shipyard for one project
 
@@ -174,34 +138,12 @@ and `PLAYBOOK.md` still come from your user directory.
 
 ## Author a Playbook
 
-Think of a project you recently finished. Which decisions would help an
-agent handle similar work next time?
+Think of a project you recently finished. What counted as done, who
+checked the result and which decisions needed your approval?
 
-- What would show that the user’s goal is met?
-- What should the agent handle itself? Who can take on the other parts?
-- What context does each recipient need to work independently?
-- What should members share, and which updates should wake someone else?
-- How should the agent check the combined results for gaps, and who follows up?
-- When should the agent inform the user, and when must it wait for a decision?
-
-Put those decisions into the Playbook.
-
-1. Copy [the briefing template](template/briefing) and match the `name` in
-   `PLAYBOOK.md` to its directory name.
-2. Describe the kind of work the Playbook covers. In the body, tell the
-   Leader what counts as done, when to delegate and when to ask the user.
-3. Write `roles/<id>/ROLE.md` for each member role. List the role IDs
-   in `roles`. Reserve `main` and `leader`. Reference existing Skills on
-   the roles that use them.
-4. For [collaboration posts](spec/agent-playbooks-spec.md#board), declare a write tool
-   and its schema in `tools/<name>.md` beside the role definition. List
-   wakeup topics under `subscribe` in `PLAYBOOK.md` or `ROLE.md`.
-5. Optionally add [authority rules](spec/agent-playbooks-spec.md#authority) in
-   `authority/act.md`, `inform.md` and `consult.md`. A blank file clears the
-   rules at that level. Omitting it lets a lower-priority file apply.
-
-The [specification](spec/agent-playbooks-spec.md) covers file layout, activation,
-question routing and checks for implementers. Practices such as
+Copy the [briefing template](template/briefing) for a simple example of
+delegation and follow-up. See the [specification](spec/agent-playbooks-spec.md#1-write-a-playbook)
+for the file format and how to describe [decision authority](spec/agent-playbooks-spec.md#authority).
+Shipyard shows how to include practical guidance on
 [when to escalate](playbooks/shipyard/references/escalation.md) and
-[how to verify compatibility](playbooks/shipyard/references/verifiers/api-compatibility.md)
-travel with the Playbook.
+[how to verify compatibility](playbooks/shipyard/references/verifiers/api-compatibility.md).
