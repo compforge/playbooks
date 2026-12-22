@@ -515,9 +515,13 @@ Main. Starting a new Session MUST NOT be reported as resuming the
 original Session, even if the history carries over. Background execution
 and recovery after a host restart are optional.
 
-Main evaluates progress against the user’s goal and the Playbook instructions.
-It should continue, request a decision, report a concrete blocker, or deliver
-the outcome. Ending a turn or a Member assignment alone never establishes
+When delegating, Main identifies work that can proceed independently and
+gives each Member the goal, constraints and context needed to act.
+Main coordinates dependent tasks, resolves disagreements and brings
+the results together. It checks for unmet requirements against the user’s
+goal and the Playbook instructions, then decides whether to continue,
+request a decision, report a concrete blocker or deliver the outcome.
+Ending a turn or a Member assignment alone never establishes
 goal completion. The Playbook defines any review or acceptance process.
 
 ## 3. Check an implementation

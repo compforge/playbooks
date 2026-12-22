@@ -10,28 +10,38 @@ the work moving. You might need to decide which time zone to use for
 existing customers’ exports. After you answer, how often do you still
 have to say “go on”, relay a result or remind the agent to check its work?
 
-Our current approach is to divide the work among agents when it helps.
-The agent you’re talking to stays responsible for the outcome, whether
-it works alone or brings in other agents.
-
 A **Playbook** captures how to bring one kind of work to completion.
 It describes what counts as done, which roles can help, what an agent
 can decide on its own, when to inform you and when to wait for your approval.
-The Members working together during one activation form a **Team**.
-The same delivery and authority rules apply when the agent you’re talking
-to handles the work alone.
+The agent you’re talking to owns the outcome, whether it works alone or
+brings in other agents.
 
-In software delivery, a Skill can teach an agent how to review a patch.
-[Shipyard](playbooks/shipyard/PLAYBOOK.md) defines which changes need independent
-review, who acts on findings, when to involve a human decision-maker and
-what evidence shows a change is ready to ship. You can refine these
-practices after each delivery and reuse them across projects.
+## From Skills to Playbooks
+
+**Skills guide how agents use tools. Playbooks guide how agents delegate
+work and bring results together.**
+
+A Skill can teach an agent how to review a patch.
+[Shipyard](playbooks/shipyard/PLAYBOOK.md) defines which changes need
+independent review, who reviews them, who follows up on findings and
+what evidence shows a change is ready to ship.
+
+Work that can proceed independently often benefits from its own context.
+A reviewer can trace calls, inspect earlier changes and reproduce a bug
+in its own session. Other members can act on the finding, evidence and
+reproduction steps, digging into the details only when needed.
+
+To bring the results together, the agent returns to your original goal.
+Suppose the verifier confirms that a date filter works, but the reviewer
+finds that older clients can no longer export data without supplying dates.
+Both findings hold. The change still breaks compatibility. The agent can
+arrange a fix and another check without asking you to relay messages.
 
 ## Who drives the work?
 
-A Playbook keeps reusable guidance in one directory. Once the Playbook
-is active, the Team can divide the work as needed and coordinate through
-events.
+The Members working together during one activation form a **Team**.
+The same delivery and authority rules apply when a single Member handles
+the work alone.
 
 - A **Role** defines responsibilities, Skills, tools and execution settings.
 - A **Member** takes on a Role for one activation. Each Member has a
@@ -145,6 +155,18 @@ For work that needs only assignments and answers, see the
 [briefing template](template/briefing/PLAYBOOK.md).
 
 ## Author a Playbook
+
+Think of a project you recently finished. Which decisions would help an
+agent handle similar work next time?
+
+- What would show that the user’s goal is met?
+- What should the agent handle itself? Who can take on the other parts?
+- What context does each recipient need to work independently?
+- What should members share, and which updates should wake someone else?
+- How should the agent check the combined results for gaps, and who follows up?
+- When should the agent inform the user, and when must it wait for a decision?
+
+Put those decisions into the Playbook.
 
 1. Copy [the briefing template](template/briefing) and match the `name` in
    `PLAYBOOK.md` to its directory name.
