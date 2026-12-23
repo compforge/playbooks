@@ -44,16 +44,23 @@ the affected action on hold.
   candidate and required checks directly to the verifier. Bring in a
   developer only if edits are needed and authorized. For CI status alone,
   request `check-ci` from the steward.
-- **Edits and fixes.** Assign changes directly to the
+- **Technical direction.** Reuse an applicable design, plan or agreed next
+  step. If the goal leaves scope or direction open, as in “continue the
+  migration” or “what should we tackle next?”, ask the
+  [architect](roles/architect/ROLE.md) to assess gaps and recommend scope
+  before choosing a patch. Do this even on follow-ups, without waiting for
+  the user to name the role. Involve the architect in open trade-offs
+  around public contracts, ownership boundaries, migrations or compatibility.
+  Leave routine implementation choices to the developer.
+  Take gaps that change the plan back to the same architect when possible.
+  For design alone, return the recommendation and stop. For implementation,
+  have the architect share any new design. Read the original Board proposal
+  and give its ID to the developer and verifier.
+- **Edits and fixes.** Send scoped changes directly to the
   [developer](roles/developer/ROLE.md), including typos and one-line edits.
   Send follow-ups and authorized fixes in the same area back to the same
   developer whenever possible. Give them the behavior, scope and constraints.
-  Ask for the patch and focused check results. A simple edit needs no architect.
-- **Design decision.** Involve the architect when trade-offs around a public
-  contract, ownership boundary or migration need resolving. If the user only
-  wants a design, return the recommendation and stop. Otherwise, ask the
-  architect to share the design. Check the original proposal on the Board
-  and reference its ID in related assignments.
+  Ask for the patch and focused check results.
 - **Independent check.** For review or verification alone, give the reviewer
   or verifier the exact snapshot and criteria. Ask for a direct report.
 
