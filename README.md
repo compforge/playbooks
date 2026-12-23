@@ -123,7 +123,7 @@ all messages, including those addressed to someone else. Main maintains
 the goals. Each member shares what others need to continue.
 
 Address a member to request their attention. A role can also declare
-`watch: [changes.ready]` to react when the message key matches. Either
+`watch: [changes.ready]` to react when `msg.topic` matches. Either
 route works on its own. Overlap yields one notification. Members check
 current evidence and return to idle after working. The harness handles
 scheduling and heartbeat reminders.

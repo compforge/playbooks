@@ -109,7 +109,7 @@ The following fields apply to `PLAYBOOK.md` and `ROLE.md`.
 | `name` | Playbook, required | Playbook identifier. Must match the directory name. |
 | `description` | Both, required | When to use this Playbook, or what the role contributes. |
 | `roles` | Playbook, required | Nonempty list of distinct role IDs. The list sets neither Member counts nor scheduling order. Listing a role starts no Members. |
-| `watch` | Both, optional | Distinct, nonempty, exact message keys that wake this role. Defaults to `[]`. |
+| `watch` | Both, optional | Distinct, nonempty, exact message topics that wake this role. Defaults to `[]`. |
 | `skills` | Both, optional | List of distinct Skill names available for the role to request. |
 | `spec` | Playbook, required | Use the string `"0.4"`. |
 
@@ -169,16 +169,16 @@ including messages addressed to other Members. Watches affect attention only.
 - **Goals** are long-lived messages maintained by Main. Members MUST be able
   to read open goals in creation order. Adding or completing a goal wakes nobody.
 - **Messages** carry content, a sender and optionally one or more receivers
-  and a key. The harness MUST bind the sender and role at publication, assign
+  and a `topic`. The harness MUST bind the sender and role at publication, assign
   a stable reference and preserve the original content. A task label or reply
   reference can connect related messages. Requests, questions, answers and
   results all use the same channel.
 
 Describe what to share in the role instructions. No writer registration,
-payload schema or shared key catalog is required. For example, a developer
+payload schema or shared topic catalog is required. For example, a developer
 shares a candidate under `changes.ready`. A verifier declares
 `watch: [changes.ready]` and describes how to check that candidate.
-A key grants no authority. Check the sender and evidence before acting.
+A topic grants no authority. Check the sender and evidence before acting.
 
 On reentry the harness MUST restore this Board's goals, messages and
 eligible identities. Reuse each Member Session where supported and available.
@@ -379,8 +379,8 @@ Member for related work when possible. Members publish what others need
 and address questions to the person who can resolve them.
 
 1. **Direct.** A message MUST notify its explicit receivers even when they
-   have no watches. A directed message needs no key.
-2. **Watch.** A role can opt into exact matches on `msg.key`. The harness
+   have no watches. A directed message needs no topic.
+2. **Watch.** A role can opt into exact matches on `msg.topic`. The harness
    MUST route a match to an appropriate Member of that role, respecting
    identity, task ownership and capacity. If staffing fails, alert Main.
    Do not require the author to specify a scheduling policy.
@@ -389,7 +389,7 @@ and address questions to the person who can resolve them.
 
 Make messages readable before notification. Combine Direct and Watch,
 exclude the sender and notify each selected Member once per message.
-A progress update without receivers or a matching key stays quiet.
+A progress update without receivers or a matching topic stays quiet.
 Members read the referenced messages and current context, decide what
 still needs doing, share results and return to idle without permission.
 A busy Member MUST retain new references for follow-up. The harness MAY
@@ -437,7 +437,7 @@ goal completion. The Playbook defines any review or acceptance process.
 | The Playbook or a role sets `maxMembers` to `-1`, `1.5`, `"1"` or `9007199254740992`. | Activation fails with the offending configuration path. |
 | The Playbook's `config.json` contains `harness`, `model` or another unsupported field. | Activation fails with the Playbook configuration path. |
 | A role has `maxMembers: 0` and an unavailable harness. | Activation succeeds. A direct request for a Member fails with guidance for the Leader to cover the role. No backend starts. |
-| The Playbook sets `maxMembers: 0`. Main publishes as a developer to a key watched by developer and verifier. | The post names Main as developer. Main learns that the verifier could not be staffed. No role switch occurs. |
+| The Playbook sets `maxMembers: 0`. Main publishes as a developer to a topic watched by developer and verifier. | The post names Main as developer. Main learns that the verifier could not be staffed. No role switch occurs. |
 | The Playbook sets `maxMembers: 0`. Independent verification is required for a change Main made. | Main starts no other Members, reports that independent verification is missing and keeps the dependent action on hold. |
 | Only the reviewer sets `maxMembers: 0`. A steward posts an MR notice. | The Leader receives a notice naming the reviewer role. Only the steward counts toward the Team limit. |
 | The Playbook allows two Members besides Main and the architect role allows one. | One architect joins. A second architect is rejected. A developer can still join. The Team limit then blocks a reviewer. |
@@ -458,7 +458,7 @@ goal completion. The Playbook defines any review or acceptance process.
 | A role that can start Members supplies a command or an unknown harness. | Activation fails and the original conversation continues. |
 | Two architects join at different times. A developer reads Members. | The roster distinguishes both architects and shows each join time and last wakeup, if any. Reading leaves wakeup times unchanged. |
 | Main covers the developer role, posts progress and returns to Leader. | The same roster entry shows each role in turn. A later reader sees Main, developer and the original time on the progress report. No subscriber wakes. |
-| Two developers publish with the same key. | A reader can tell which developer wrote each post, both from the original and from its reference. |
+| Two developers publish with the same topic. | A reader can tell which developer wrote each post, both from the original and from its reference. |
 | Five goals are open under the default limit. The Leader attempts a sixth. | All five remain unchanged. Completing the second frees one place. Appending now preserves the other four entries and their timestamps. |
 | While preparing a release, the Leader adds a compatibility check. | A Member joining later sees both goals in order, each with its own text and creation time. Adding a goal wakes nobody. |
 | Exit Shipyard, switch away and back, or restart the harness. Reactivate in the original Main Session. | The same Board retains its roster, open goals, original messages and their IDs. Main returns as Leader. Old bindings fail. No assignments, questions or notices replay. No Members wake automatically. No permissions or approvals are restored. |
@@ -477,8 +477,8 @@ goal completion. The Playbook defines any review or acceptance process.
 | A requested Skill is missing. | The affected role sees the missing reference and can report a blocker or use an allowed alternative. |
 | A listed role has no definition. | Activation fails with the missing path. The previous conversation remains usable. |
 | A researcher with no watches receives a question. | Direct wakes the researcher. Others can read the question. |
-| A receiver also watches the exact key. | One notification, including a reference to the original. A partial key does not match. |
+| A receiver also watches the exact topic. | One notification, including a reference to the original. A prefix alone does not match. |
 | Two messages arrive during work. | Both references survive until the next check. The Member can finish and return to idle. |
 | A heartbeat prompts a check after work has finished. | The Member can return to idle without repeating the action. |
-| A developer sends `verification.passed`. | The sender remains identifiable. The key alone cannot satisfy independent verification. |
-| A role watches a key without a declared publisher. | Activation succeeds. Duplicate or blank watch entries fail. |
+| A developer sends `verification.passed`. | The sender remains identifiable. The topic alone cannot satisfy independent verification. |
+| A role watches a topic without a declared publisher. | Activation succeeds. Duplicate or blank watch entries fail. |

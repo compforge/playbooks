@@ -33,7 +33,7 @@ A role defines responsibilities and can have several Members.
   Keep reusable checklists in `references/` and link from the instructions
   that use them.
 - Describe what the role shares in its instructions. Use optional `watch`
-  for exact message keys. Direct messages work without a watch.
+  for exact message topics. Direct messages work without a watch.
 - Put decision rules in [authority files](spec/agent-playbooks-spec.md#authority).
   Preserve required notifications, approvals and independent checks when
   changing who handles a task.
@@ -45,7 +45,7 @@ A role defines responsibilities and can have several Members.
   Playbook name to its directory and each declared role to its file.
   Reserve `leader` and `main`. Parse any changed JSON configuration.
 - Check the [Board contract](spec/agent-playbooks-spec.md#board).
-  Match the keys in role instructions with the intended watches.
+  Match the topics in role instructions with the intended watches.
   Walk the example from assignment through delivery and check who wakes.
 - Resolve relative links from the referring file and check heading anchors
   in both languages. For [file overrides](spec/agent-playbooks-spec.md#file-overrides),

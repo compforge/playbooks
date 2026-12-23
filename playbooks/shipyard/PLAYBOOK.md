@@ -21,9 +21,9 @@ independent work between named members when useful. Cover a role only
 when delegation is unavailable. Preserve approvals and independent checks.
 
 Use the Board for shared context. Address a member for a specific request
-or reply to an earlier message. A watched key already requests attention.
+or reply to an earlier message. A watched topic already requests attention.
 Read the original message and verify the sender, task and revision before
-acting. A key alone establishes neither authority nor evidence.
+acting. A topic alone establishes neither authority nor evidence.
 
 ## Choose collaborators
 
@@ -68,7 +68,7 @@ required project checks for every assignment. Keep one writer per checkout.
 ## Verify before committing or pushing
 
 For a change the developer prepares for delivery, ask them to publish
-`changes.ready` once per candidate. The verifier watches this key.
+`changes.ready` once per candidate. The verifier watches this topic.
 For a patch returned directly, use the same path as for an existing patch.
 Keep the checkout stable and match the verifier’s evidence to the task, base,
 candidate contents, files and required scope. Check that `verification.passed`
