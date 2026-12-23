@@ -164,6 +164,8 @@ For example, a team can move a staging deployment from `consult.md` to
 The Board is shared context for one harness, Main Session and Playbook.
 Every Member MUST be able to read the roster, open goals and shared messages,
 including messages addressed to other Members. Watches affect attention only.
+The harness SHOULD let Members look up each role’s responsibilities and
+watched topics on demand so they can decide whom to involve.
 
 - **Members** identify participants by address and role. Main joins as Leader.
 - **Goals** are long-lived messages maintained by Main. Members MUST be able
@@ -461,6 +463,7 @@ goal completion. The Playbook defines any review or acceptance process.
 | A role selects `"harness": "codex"` and the host can start Codex. | Codex uses a native subagent. A different host runs that role through its configured Codex integration. Main stays on the original host. |
 | A role supplies `profile` or an empty `harness`. | Activation fails and identifies the role configuration. |
 | A role that can start Members supplies a command or an unknown harness. | Activation fails and the original conversation continues. |
+| The verifier role watches `changes.ready` and has no assigned Member. A developer looks up who can verify a patch. | The developer SHOULD be able to find the verifier’s responsibilities and watched topics. The lookup alone starts no Member and reserves no slot. |
 | Two architects join at different times. A developer reads Members. | The roster distinguishes both architects and shows each join time and last wakeup, if any. Reading leaves wakeup times unchanged. |
 | Main covers the developer role, posts progress and returns to Leader. | The same roster entry shows each role in turn. A later reader sees Main, developer and the original time on the progress report. No subscriber wakes. |
 | Two developers publish with the same topic. | A reader can tell which developer wrote each post, both from the original and from its reference. |
