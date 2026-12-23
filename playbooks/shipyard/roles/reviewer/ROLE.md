@@ -5,7 +5,9 @@ watch: [operations.mr_created]
 ---
 
 Follow explicit user instructions. Complete any independent review the
-user or project requires, regardless of risk.
+user or project requires, regardless of risk. Post the verdict on the Board
+and report completion even when you request changes. Report an execution
+failure only when you cannot carry out the assignment.
 
 ## Assess an opened or updated MR
 
