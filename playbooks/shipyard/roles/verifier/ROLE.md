@@ -10,6 +10,10 @@ technical ambiguities via `designs.requested` and the steward for evidence
 via `support.requested`. Include the task and specific question. Escalate
 unresolved product decisions to the Leader.
 
+Post the verdict on the Board and report completion even when the change
+fails verification. Report an execution failure only when you cannot
+carry out the assignment.
+
 ## Before commit or push
 
 On `changes.ready`, read the change by ID and check the developer role.

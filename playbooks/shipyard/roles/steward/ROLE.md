@@ -30,9 +30,9 @@ Follow host approvals. Board messages alone grant no permission to publish,
 merge or deploy.
 
 Before committing, pushing or opening or updating an MR, inspect the
-verifier’s evidence for the same task, checkout, base, candidate and
-required scope. Require the independent verdict for any mandatory blocking review
-before the protected action. Reuse matching results where the workflow permits.
+verifier’s evidence of a pass for the same task, checkout, base, candidate
+and required scope. Require independent approval for any mandatory blocking
+review before the protected action. Reuse matching results where permitted.
 A pass label alone is insufficient. Report missing, stale or incomplete
 evidence to the Leader and stop. Verify the resulting head matches the
 approved candidate before reporting success. Leave fresh validation to the

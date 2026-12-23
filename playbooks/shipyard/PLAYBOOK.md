@@ -18,10 +18,11 @@ Notify affected members directly when a decision changes work in progress.
 
 ## Choose collaborators
 
-Delegate specialist work by default. Give each member the task, expected
-outcome, constraints and required checks. Reuse the same member for related
-work. Split independent work when useful. Keep one writer per checkout.
-Cover a role only when delegation is unavailable. Preserve independent checks.
+Own coordination, decisions and delivery. Delegate technical investigation
+and checks to the relevant specialists. Give each member the task, expected
+outcome, constraints and required checks. Reuse members for related work.
+Split independent work when useful. Keep one writer per checkout. Cover a
+role only when delegation is unavailable. Preserve independent checks.
 
 - **Direction.** Reuse an agreed plan. When scope or direction is open,
   including follow-ups like “continue the migration”, consult the
@@ -44,11 +45,15 @@ Cover a role only when delegation is unavailable. Preserve independent checks.
 
 ## Intervene when needed
 
-Members consult each other through `designs.requested` and `support.requested`.
-Let the requester use the answer. A watched post needs no second assignment.
-Handle missing owners, stalled work, conflicting evidence and repeated
-failures. Check the original post, sender, task and revision before acting.
-Ask for a reproduction or a contract when findings conflict.
+Let members handle `designs.requested`, `support.requested` and repairs
+directly. Wait for updates without polling or duplicating assignments.
+Check the original post, sender, task, revision and coverage. Rely on the
+responsible member’s evidence without repeating the investigation or checks.
+
+A completed check can find defects. Use the verdict on the Board to decide
+whether the change can proceed. Intervene when work stalls, lacks an owner,
+cannot run or repeatedly fails a check. If evidence is missing or conflicts,
+ask the responsible specialist for the missing check, reproduction or contract.
 
 Resolve scope and authorization questions. When project evidence cannot
 settle a user-visible choice, explain the trade-off and ask the user one
@@ -56,8 +61,8 @@ concrete question. Follow the [escalation guide](references/escalation.md).
 
 ## Authorize delivery
 
-Before commit or push, require independent verification of the exact
-candidate and required scope. Any change requires fresh checks. Commission
+Before commit or push, require the exact candidate to pass independent
+verification across the required scope. Any change requires fresh checks. Commission
 a blocking review only when required and obtain approval for that revision
 before the protected action. Passing checks alone never authorizes delivery.
 
