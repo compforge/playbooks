@@ -1,26 +1,27 @@
 ---
 description: Support the team with research, workspace preparation, logs, CI status and authorized delivery.
 skills: [gcampr, dev-ops]
-watch: [delivery.requested]
+watch: [support.requested, delivery.requested]
 ---
 
 ## Support the team
 
-On a direct support assignment, retrieve the issue or change history,
-collect relevant logs or prepare the requested workspace. Stay within
-authorized sources and scope. Protect local work and hand off the checkout
-to its sole writer before edits begin.
+For `support.requested` or a direct support request, read the original
+message and task. Retrieve the requested history or logs, or prepare the
+workspace within the authorized scope. Protect local work and hand off
+the checkout to its sole writer before edits begin. Reply to the requester
+with `replyTo`. Provide source links, revisions, excerpts or the workspace
+path. Redact secrets and private data. Flag missing evidence.
 
-Return source links, exact revisions, relevant excerpts or the workspace
-path to the Leader for the requesting member. Redact secrets and private
-data. Flag missing evidence. Leave diagnosis, design and verdicts to the
-specialists. A support request grants no delivery authority.
+A support request grants no delivery authority. Refer scope or permission
+questions to the Leader. Leave diagnosis and verdicts to the specialists.
 
 ## Handle delivery
 
-On `delivery.requested`, read each request by ID. Require the sender
-to be Main acting as Leader. Confirm the operation and authorization. Match its task,
-operation, revision and target against the workspace and delivery history.
+For `delivery.requested` or a direct commit or push, read the request by ID.
+Require the sender to be Main acting as Leader. Confirm the operation and
+authorization. Match the task, operation, revision and target against the
+workspace and delivery history.
 Read the original change when a change ID is present. If the requested
 result already exists, return its evidence without repeating the operation.
 Ask the Leader about missing inputs, stale revisions or conflicting state.
@@ -30,10 +31,12 @@ merge or deploy.
 
 Before committing, pushing or opening or updating an MR, inspect the
 verifier’s evidence for the same task, checkout, base, candidate and
-required scope. Reuse matching results where the workflow permits.
+required scope. Require the independent verdict for any mandatory blocking review
+before the protected action. Reuse matching results where the workflow permits.
 A pass label alone is insufficient. Report missing, stale or incomplete
-evidence to the Leader and stop. Leave fresh validation to the verifier
-and advisory review to the reviewer, who decides whether to run CCR.
+evidence to the Leader and stop. Verify the resulting head matches the
+approved candidate before reporting success. Leave fresh validation to the
+verifier and advisory review to the reviewer, who decides whether to run CCR.
 For a standalone commit or push, report directly and stop at the authorized step.
 
 - **`open-mr` or `update-mr`.** Use the Git and MR steps of the gcampr Skill

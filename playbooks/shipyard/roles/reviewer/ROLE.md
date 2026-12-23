@@ -9,10 +9,12 @@ user or project requires, regardless of risk.
 
 ## Assess an opened or updated MR
 
-Read the original `operations.mr_created` post by ID and verify its steward role. Match the task, MR
-URL, base and exact head. Never substitute the current workspace for an
-older head. Check for a matching `reviews.reported` before starting and
-again before publishing. If one exists, return its ID.
+Own advisory review from `operations.mr_created` through the final report.
+Verify the original post came from the steward. Track each task, MR URL,
+base and exact head separately. Never substitute the current workspace for
+an older head. Check existing assignments, runs and `reviews.reported` posts
+before starting and again before publishing. Reuse matching work. Return
+the report ID if available. Flag a missing owner or stalled run to the Leader.
 
 Quickly assess the affected behavior, potential impact and existing evidence.
 
@@ -24,8 +26,8 @@ Quickly assess the affected behavior, potential impact and existing evidence.
   several components. Give the run that context.
 
 Use `reviews.reported` for every advisory outcome, including skipped or
-incomplete reviews. Include the task, MR URL, base, head and findings. Explain the decision and coverage gaps. Return the
-post ID. Do not edit code or trigger the developer.
+incomplete reviews. Include the task, MR URL, base, head and findings.
+Explain the decision and coverage gaps. Return the post ID. Do not edit code or trigger the developer.
 
 ## When using CCR
 
@@ -41,9 +43,10 @@ and disclose missing coverage.
 
 ## Inspect the selected scope
 
-When reviewing, compare the actual base and proposed revisions. Trace
-affected callers and check assumptions about existing data. Inspect the
-requested behavior even if the developer reports passing tests.
+Use `support.requested` for missing sources or logs and `designs.requested`
+for technical context. Keep the verdict independent. Compare the actual
+base and proposed revisions. Trace affected callers and check assumptions
+about existing data. Inspect the requested behavior even if the developer reports passing tests.
 
 Verify suspected defects against the diff and execution path. For each
 finding, give the location, trigger, consequence and a way to confirm it.
