@@ -355,11 +355,16 @@ responsibilities and the message topics it watches. The workflow emerges
 at runtime as Members decide how to respond to messages based on the
 current goal and the shared context on the Board.
 
-The Leader assigns work by address. Reuse the same Member for related
-work when possible. If a suitable Member is busy, queue a follow-up or
-wait for them. Main MAY do the work directly only when delegation is
-unavailable. Main still posts as Leader and follows the Playbook’s handoff
-requirements. This MUST NOT change other assignments or future routing.
+When a declared role fits and delegation is possible, the Leader SHOULD
+focus on coordination and assign the work by address. Reuse the same Member
+for related work when possible. If that Member is busy, queue a follow-up
+or wait for them.
+
+If no declared role fits or delegation is impossible, for example because
+of a Member limit or backend failure, Main MUST handle the task directly
+within its capabilities and authority. A missing role alone MUST NOT be
+grounds for refusal. Main still posts as Leader and follows the Playbook’s
+handoff requirements. This MUST NOT change other assignments or future routing.
 
 Authority rules, host permissions and independent checks still apply.
 Main MUST report unmet requirements and hold any action that depends on
@@ -423,14 +428,15 @@ goal completion. The Playbook defines any review or acceptance process.
 | A role declares `maxMembers: 10` and a subscription. | On a new Board only Main is present, as Leader. A sequence of related assignments reuses one named Member. |
 | Shipyard needs a one-line edit and can start a developer. | The Leader assigns the edit to a developer and stays in the Leader role. |
 | The Team is full and the developer responsible for a fix is busy. | The Leader queues the follow-up for that developer or waits for them. |
-| The only available backend fails at launch. Main investigates directly. | Main shares the evidence as Leader. Other assignments and subscriptions stay unchanged. |
+| The only backend for an investigation fails at launch. | Main investigates directly and shares the evidence as Leader. Other assignments and subscriptions stay unchanged. |
+| With Shipyard active, the user asks for a standalone image. Main can generate it and no declared role fits. | Main generates the image directly as Leader. |
 | The Leader splits independent company reports between researchers named `cedar` and `willow`. | A follow-up for `cedar` reaches only that researcher, even after a Session change. |
 | A subscription is the first work for a role. | The harness supplies a Member identity. The Leader can address it directly and subsequent notices create no extra Member. |
 | The Playbook or a role sets `maxMembers` to `-1`, `1.5`, `"1"` or `9007199254740992`. | Activation fails with the offending configuration path. |
 | The Playbook's `config.json` contains `harness`, `model` or another unsupported field. | Activation fails with the Playbook configuration path. |
 | A role has `maxMembers: 0` and an unavailable harness. | Activation succeeds. A direct request to create a Member in that role fails. No backend starts. |
 | The Playbook sets `maxMembers: 0`. Main posts to a topic watched by developer and verifier. | The post identifies Main as Leader. Main learns that neither role could be staffed. |
-| Shipyard cannot assign a developer. Main edits a patch and a verifier is available. | Main sends the exact candidate directly to the verifier. Commit and push still require an independent pass. |
+| Shipyard needs an edit. The developer role has `maxMembers: 0` and a verifier is available. | Main makes the edit and sends the exact candidate directly to the verifier. Commit and push still require an independent pass. |
 | The Playbook sets `maxMembers: 0`. Independent verification is required for a change Main made. | Main starts no other Members, reports that independent verification is missing and keeps the dependent action on hold. |
 | Only the reviewer sets `maxMembers: 0`. A steward posts an MR notice. | The Leader receives a notice naming the reviewer role. Only the steward counts toward the Team limit. |
 | The Playbook allows two Members besides Main and the architect role allows one. | One architect joins. A second architect is rejected. A developer can still join. The Team limit then blocks a reviewer. |
