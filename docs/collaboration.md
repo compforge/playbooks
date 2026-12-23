@@ -80,4 +80,4 @@ Playbook 随团队经验逐步完善，现有分工难免有遗漏。暂时没�
 如果人数上限或后端故障导致无法委派，Main 也要直接处理，仍以 Leader 身份共享证据。
 例如，Main 自己修改了补丁，就把候选版本直接交给验收成员。若无法安排独立验收，必须说明缺口，暂停提交和推送。
 
-参见[规范中的协作规则](../spec/agent-playbooks-spec.zh-CN.md#协作)和 [Shipyard 的交付条件](../playbooks/shipyard/PLAYBOOK.md#authorize-delivery)。
+参见[规范中的协作规则](../spec/agent-playbooks-spec.zh-CN.md#协作)和 [Shipyard 的交付条件](../playbooks/shipyard/PLAYBOOK.md#delivery)。
