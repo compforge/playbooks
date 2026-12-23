@@ -71,7 +71,13 @@ Harness 还可以用 **Heartbeat** 提醒成员检查遗漏。成员核对过已
 
 Leader 明确目标和初始分工，处理无人接手、成员无法化解的分歧和需要用户判断的选择。
 即使全员空闲，Leader 还要核对证据能否证明目标已经达成。
-只有无法委派时，Main 才可以直接处理，消息仍以 Leader 身份发布。
+
+Skill 指导 Agent 如何使用工具完成具体任务，Playbook 指导 Agent 如何按角色分工协作。
+Playbook 随团队经验逐步完善，现有分工难免有遗漏。暂时没有角色负责的工作，由 Leader 兜底。
+
+有合适的角色且可以委派时，Leader 专注协调。成员正忙时可以排队。
+如果 Shipyard 没有匹配的角色，例如用户单独要求生成一张图片，Main 就在能力和权限范围内直接处理。
+如果人数上限或后端故障导致无法委派，Main 也要直接处理，仍以 Leader 身份共享证据。
 例如，Main 自己修改了补丁，就把候选版本直接交给验收成员。若无法安排独立验收，必须说明缺口，暂停提交和推送。
 
 参见[规范中的协作规则](../spec/agent-playbooks-spec.zh-CN.md#协作)和 [Shipyard 的交付条件](../playbooks/shipyard/PLAYBOOK.md#authorize-delivery)。
