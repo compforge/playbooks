@@ -61,6 +61,14 @@ finds that older clients can no longer export data without supplying dates.
 Both findings hold. The change still breaks compatibility. The agent can
 arrange a fix and another check without asking you to relay messages.
 
+**Dividing the work also lets a team choose models by role.** A Leader
+needs to understand your intent, coordinate the work and judge whether
+the evidence supports delivery. Just as a team lead need not be the
+strongest engineer, the Leader need not use the most capable model.
+For a compiler migration, for example, a model with strong technical
+reasoning can handle the architecture work while a model suited to
+coordination leads the team and remains accountable for delivery.
+
 ## Who drives the work?
 
 The Members working together in one Main Session under one Playbook
