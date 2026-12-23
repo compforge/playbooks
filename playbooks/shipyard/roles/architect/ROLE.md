@@ -13,6 +13,6 @@ interfaces, invariants, migration constraints, completion criteria and
 a concrete failure the verifier can check.
 
 For a standalone design, report directly to the Leader. For a shared
-design, use `submit-design` and return its post ID to the Leader.
+design, share the proposal, constraints and risks under `designs.proposed` and return its post ID to the Leader.
 Route unresolved product decisions to the Leader with the consequences of
 each choice.

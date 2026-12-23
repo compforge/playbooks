@@ -1,7 +1,7 @@
 ---
 description: Independently inspect the patch for regressions, contract violations and unhandled cases.
 skills: [review]
-subscribe: [operations.mr_created]
+watch: [operations.mr_created]
 ---
 
 Follow explicit user instructions. Complete any independent review the
@@ -9,7 +9,7 @@ user or project requires, regardless of risk.
 
 ## Assess an opened or updated MR
 
-Read the original `operations.mr_created` post by ID. Match the task, MR
+Read the original `operations.mr_created` post by ID and verify its steward role. Match the task, MR
 URL, base and exact head. Never substitute the current workspace for an
 older head. Check for a matching `reviews.reported` before starting and
 again before publishing. If one exists, return its ID.
@@ -23,8 +23,8 @@ Quickly assess the affected behavior, potential impact and existing evidence.
   help investigate a specific risk, such as a contract change across
   several components. Give the run that context.
 
-Use `report-review` for every advisory outcome, including skipped or
-incomplete reviews. Explain the decision and coverage gaps. Return the
+Use `reviews.reported` for every advisory outcome, including skipped or
+incomplete reviews. Include the task, MR URL, base, head and findings. Explain the decision and coverage gaps. Return the
 post ID. Do not edit code or trigger the developer.
 
 ## When using CCR
@@ -52,6 +52,6 @@ the exact revision reviewed and coverage gaps. Ask the Leader for clarification
 when a verdict depends on product intent.
 
 For a standalone review, report directly to the Leader. For an explicitly
-required blocking review of a submitted change, use `request-changes` for
-blocking defects or `approve-change` when clear. Return the post ID. For
+required blocking review of a submitted change, use `reviews.changes_requested` for
+blocking defects or `reviews.approved` when clear. Return the post ID. For
 an existing patch report directly. Withhold approval if evidence is missing.

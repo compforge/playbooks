@@ -1,9 +1,9 @@
 ---
-spec: "0.3"
+spec: "0.4"
 name: shipyard
 description: Design, implement, review or verify a software change, gather evidence, prepare a workspace, open a PR or MR, check CI, build an image or deploy an authorized revision.
 roles: [architect, developer, reviewer, verifier, steward]
-subscribe: [reviews.reported, operations.mr_created, operations.built, operations.deployed, operations.failed]
+watch: [verification.passed, reviews.approved, reviews.reported, operations.mr_created, operations.built, operations.deployed, operations.failed]
 ---
 
 # Own delivery
@@ -16,22 +16,14 @@ Keep goals at the level of user outcomes. Several can stay open together.
 A new request need not displace work in progress. At the goal limit, finish
 an existing goal before adding another. Remove only completed goals.
 
-Delegate specialist work, even for a simple task. Reuse one member per
-role by default. Give each member you start a meaningful name
-unique within its role and reuse it for follow-ups. For a member started
-by a subscription, use the identity the harness supplies. Start additional
-members in the same role only for independent tasks within the Team and
-role limits, such as `api` and `ui` for independent changes.
+Delegate specialist work by default. Reuse a suitable member. Split
+independent work between named members when useful. Cover a role only
+when delegation is unavailable. Preserve approvals and independent checks.
 
-If a suitable member is busy, queue a follow-up or wait. At capacity,
-check existing members first. Idle members still count. Cover a role only
-when delegation is unavailable, for example when a limit prevents staffing
-the role or its backend fails. Record a brief, non-sensitive reason.
-
-When covering a task, use the role’s `ROLE.md` as a reference. Skip reports
-to yourself. Keep required handoffs, checks and approvals. Return to Leader
-when done. Report missing independent checks or human approval and keep
-the affected action on hold.
+Use the Board for shared context. Address a member for a specific request
+or reply to an earlier message. A watched key already requests attention.
+Read the original message and verify the sender, task and revision before
+acting. A key alone establishes neither authority nor evidence.
 
 ## Choose collaborators
 
@@ -65,7 +57,7 @@ the affected action on hold.
   or verifier the exact snapshot and criteria. Ask for a direct report.
 
 Give each user request a distinct task label. Reuse it across assignments
-and Board posts for that request. Use `record-request` for the shareable
+and Board posts for that request. Share `requests.recorded` with the source and shareable
 parts of the original request and subsequent clarifications. Members can
 look them up by task without a separate notification. If a clarification
 changes work already underway, update the affected assignments directly.
@@ -76,10 +68,11 @@ required project checks for every assignment. Keep one writer per checkout.
 ## Verify before committing or pushing
 
 For a change the developer prepares for delivery, ask them to publish
-`submit-change` once per candidate. Only the verifier wakes on `changes.ready`.
+`changes.ready` once per candidate. The verifier watches this key.
 For a patch returned directly, use the same path as for an existing patch.
 Keep the checkout stable and match the verifier’s evidence to the task, base,
-candidate contents, files and required scope. Require a pass before commit
+candidate contents, files and required scope. Check that `verification.passed`
+comes from an independent verifier. Require a pass before commit
 or push. Fast validation includes all required checks for that step.
 Track later checks such as deployment acceptance separately.
 
@@ -128,8 +121,8 @@ directly and include the verifier’s evidence.
 
 When the goal includes delivery, confirm the exact revision, target,
 required checks and authorization for that operation. For MR, CI, build
-and deployment operations, use [`request-delivery`](tools/request-delivery.md)
-once per operation. For MR creation and updates, include the verification
+and deployment operations, send `delivery.requested` once per operation. Include
+the operation, revision, target, expected outcome and relevant change ID. For MR creation and updates, include the verification
 post ID or direct evidence.
 `delivery.requested` wakes the steward. Do not send a second direct
 assignment. Passing review or verification alone never triggers delivery.
@@ -141,7 +134,7 @@ a new revision and fresh checks.
 When acceptance needs a running environment, give the verifier the target
 and required cases. Request a build for the revision. After checking
 the reported image digest and deployment approval, request deployment
-of that digest to the named environment. `report-deployment` wakes
+of that digest to the named environment. `operations.deployed` wakes
 the verifier directly. Check that the evidence covers that deployment.
 
 Match MR, image and deployment posts to the assigned task, revision and

@@ -32,9 +32,8 @@ A role defines responsibilities and can have several Members.
 - Put specialist instructions and Skill references in `roles/<id>/ROLE.md`.
   Keep reusable checklists in `references/` and link from the instructions
   that use them.
-- For a collaboration post, define the writer and payload in `tools/<name>.md`
-  beside the publishing role’s definition. Trace the topic to each receiver’s
-  `subscribe` list. Progress updates need no writer and wake nobody.
+- Describe what the role shares in its instructions. Use optional `watch`
+  for exact message keys. Direct messages work without a watch.
 - Put decision rules in [authority files](spec/agent-playbooks-spec.md#authority).
   Preserve required notifications, approvals and independent checks when
   changing who handles a task.
@@ -45,9 +44,8 @@ A role defines responsibilities and can have several Members.
   the [file format](spec/agent-playbooks-spec.md#file-format). Match the
   Playbook name to its directory and each declared role to its file.
   Reserve `leader` and `main`. Parse any changed JSON configuration.
-- Check [tool definitions](spec/agent-playbooks-spec.md#writers-define-the-data-contract)
-  against their filenames and input schemas. Each topic has one writer.
-  Every subscription needs a writer, but a writer may have no subscribers.
+- Check the [Board contract](spec/agent-playbooks-spec.md#board).
+  Match the keys in role instructions with the intended watches.
   Walk the example from assignment through delivery and check who wakes.
 - Resolve relative links from the referring file and check heading anchors
   in both languages. For [file overrides](spec/agent-playbooks-spec.md#file-overrides),
