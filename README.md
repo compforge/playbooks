@@ -122,6 +122,11 @@ The Board is shared context. Members can read the roster, open goals and
 all messages, including those addressed to someone else. Main maintains
 the goals. Each member shares what others need to continue.
 
+In Shipyard a developer can ask the architect a technical question via
+`designs.requested` or request logs from the steward via `support.requested`.
+The specialist replies directly using `replyTo`. The Leader handles unresolved
+scope and authorization decisions.
+
 Address a member to request their attention. A role can also declare
 `watch: [changes.ready]` to react when `msg.topic` matches. Either
 route works on its own. Overlap yields one notification. Members check
