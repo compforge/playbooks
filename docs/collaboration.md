@@ -70,6 +70,8 @@ Harness 还可以用 **Heartbeat** 提醒成员检查遗漏。成员核对过已
 - 必需的阻塞性评审发现缺陷时，评审成员可以发布 `reviews.changes_requested`。PR 后的建议性评审通过 `reviews.reported` 汇报结论，是否继续修复由用户决定。
 
 Leader 明确目标和初始分工，处理无人接手、成员无法化解的分歧和需要用户判断的选择。
-即使全员空闲，Leader 还要核对证据能否证明目标已经达成。某些宿主还需要 Leader 协助启动或恢复成员，具体机制由 Harness 提供。
+即使全员空闲，Leader 还要核对证据能否证明目标已经达成。
+只有无法委派时，Main 才可以直接处理，消息仍以 Leader 身份发布。
+例如，Main 自己修改了补丁，就把候选版本直接交给验收成员。若无法安排独立验收，必须说明缺口，暂停提交和推送。
 
 参见[规范中的协作规则](../spec/agent-playbooks-spec.zh-CN.md#协作)和 [Shipyard 的交付条件](../playbooks/shipyard/PLAYBOOK.md#authorize-delivery)。

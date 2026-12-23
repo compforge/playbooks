@@ -41,7 +41,7 @@ The team can reserve a stronger reasoning model for tasks such as architecture d
 ## How a team works
 
 The **Main Session** is your conversation with the Main Member about what you want delivered.
-Main acts as **Leader** by default and delegates specialist work as needed.
+Main always serves as **Leader** and delegates specialist work as needed.
 Members working together under one Playbook in that Main Session form a Team.
 They can work in their own Sessions and share goals, messages and evidence through a **Board**.
 
