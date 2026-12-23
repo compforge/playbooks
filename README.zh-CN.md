@@ -41,7 +41,7 @@ N 是实际参与的成员数，包含 Leader。同一角色可以有多位成�
 你可以在这里澄清需求、要求修复，也可以同时推进多个目标。
 Leader 负责让大家对目标和约束的理解保持一致。即使在同一主会话中重新激活 Shipyard，
 Leader 也会把后续工作交回原成员，成员尽量沿用原会话。
-启用 Board 后，成员还可以共享目标、进展和决策，形成团队的共享上下文。
+成员通过 Board 共享目标、进展和决策，形成团队的共享上下文。
 
 Leader 汇总结果时，会对照你最新的要求。比如，验收成员确认日期过滤正确，
 评审成员却发现老客户端不传日期就无法导出。两份结论都成立，兼容性要求仍未满足。
@@ -58,14 +58,14 @@ Agent 可以据此安排修复和复验，无需你在会话之间传话。
 激活 Playbook 后，团队就能收发消息、使用协作工具。
 即使只有一位成员，Playbook 中的交付要求和权限规则也照常适用。
 
-- **Role（角色）** 定义职责、Skill、工具和执行配置。
+- **Role（角色）** 定义职责、Skill、可选的 watch 和执行配置。
 - **Member（成员）** 是承担某个角色的 Agent。例如，`shipyard/developer/api` 在不同 Board 上代表同一位成员。
 - **Main Member（主成员，简称 Main）** 是直接与你对话的 Agent，负责目标和交付，按需邀请其他成员，需要你决定时向你提问。
   **Leader** 是 Main 的默认角色，只有 Main 能担任 Leader。
 - **Session（会话）** 可以保存对话历史和工作上下文。
   在同一主会话中使用同一 Playbook 时，每次唤醒成员都会尽力沿用该成员的原会话。
   如果成员所用的 Harness 不支持按 ID 恢复会话，或找不到原会话，该成员可以在新会话中继续工作。
-- **Board** 是一项可选能力，保存同一 Harness、同一主会话中某个 Playbook 的共享记录。
+- **Board** 保存同一 Harness、同一主会话中某个 Playbook 的共享记录。
 - **Harness** 负责启动成员和投递消息。每个成员都可以使用所在 Harness 提供的 Skill 和内置工具。
 
 声明角色不会启动成员。Leader 通常为每个角色复用同一位成员。
@@ -84,19 +84,19 @@ Agent 可以据此安排修复和复验，无需你在会话之间传话。
 换一段主会话或换一个 Playbook，会使用独立的 [Board](spec/agent-playbooks-spec.zh-CN.md#board)。
 重新打开 Board 不会自动执行遗留任务，也不会恢复之前的权限或批准。
 
-所有成员都能查阅两个视图。**Current（现状）** 包含三个分区。
+每位成员按自己的节奏工作，共同完成一次交付。开发成员交出补丁后可以先回到空闲状态，
+验收成员继续检查。Leader 汇总证据，判断共同目标是否达成。
 
-1. **Members（成员名册）** 列出已加入的成员和各自的当前角色，包括 Main。
-2. **Goals（在办目标）** 列出尚未完成的目标。只有 Main 可以追加或完成目标。新请求可以与未完成的工作并存。
-3. **Messages（成员交流）** 保存各成员分享的内容。进度更新方便其他成员随时查阅，不会打断他们的工作。
-   协作消息会唤醒订阅对应主题的角色。
+Board 是团队的共享上下文。每位成员都能读取名册、在办目标和所有消息，包括发给其他人的消息。
+Main 维护目标。成员把其他人继续工作需要的信息写回 Board。
 
-**History（历史）** 记录谁在何时对这个 Board 做了什么。例如，Main 完成一项目标后，
-它会从 Goals 中移除，创建和完成记录仍可在 History 中查到。
+可以直接指定收件人。角色也可以声明 `watch: [changes.ready]`，在消息的 key 匹配时参与工作。
+两种方式各自独立，同时命中只通知一次。成员查看当前证据，完成后回到空闲状态。
+Harness 负责调度和心跳提醒。
 
 ## 体验一次委托
 
-这些示例采用 [0.3 草案](spec/agent-playbooks-spec.zh-CN.md)。
+这些示例采用 [0.4 草案](spec/agent-playbooks-spec.zh-CN.md)。
 [Teamwork](https://github.com/compforge/teamwork) 为宿主提供运行 Playbook 所需的协作机制。
 安装前请确认 Harness 支持 `PLAYBOOK.md`、`ROLE.md`、Board 和协作工具。
 如果工作只需分派任务和问答，可以参考[简报模板](template/briefing/PLAYBOOK.md)。
@@ -108,18 +108,18 @@ Agent 可以据此安排修复和复验，无需你在会话之间传话。
 
 Leader 可以让开发成员追踪查询逻辑，同时让验收成员准备边界用例。
 如果项目里没有约定按哪个时区划分日期，Leader 会来问你。你只需回答「按账号时区」，
-Leader 将[澄清原文](playbooks/shipyard/tools/record-request.md)记入 Board。验收成员可以直接查阅这条记录，
+Leader 将[澄清原文](playbooks/shipyard/PLAYBOOK.md)记入 Board。验收成员可以直接查阅这条记录，
 核对零点附近的测试结果。
 
-开发成员[提交候选补丁](playbooks/shipyard/roles/developer/tools/submit-change.md)后，
+开发成员[提交候选补丁](playbooks/shipyard/roles/developer/ROLE.md)后，
 [验收成员](playbooks/shipyard/roles/verifier/ROLE.md)会在 commit 或 push 前验证补丁。
 如果漏掉了零点的记录，验收成员会把复现步骤发给开发成员。开发成员修复后再次提交验收。
 
-补丁通过验收并获得你的授权后，Leader 会[委托](playbooks/shipyard/tools/request-delivery.md)
+补丁通过验收并获得你的授权后，Leader 会[委托](playbooks/shipyard/PLAYBOOK.md)
 [Steward](playbooks/shipyard/roles/steward/ROLE.md) 创建 PR。
 你可以先拿到 PR 链接。[评审成员](playbooks/shipyard/roles/reviewer/ROLE.md)会在后台评估风险，
 决定直接检查 diff、使用自动化评审工具 CCR，或在风险较低时跳过可选评审。
-[评审报告](playbooks/shipyard/roles/reviewer/tools/report-review.md)会说明决策依据和未覆盖的范围。
+[评审报告](playbooks/shipyard/roles/reviewer/ROLE.md)会说明决策依据和未覆盖的范围。
 用户或项目要求的前置评审仍需按时完成。
 
 ### 为单个项目定制 Shipyard
@@ -128,7 +128,7 @@ Leader 将[澄清原文](playbooks/shipyard/tools/record-request.md)记入 Board
 `~/.agents/playbooks/shipyard/`。在受信任的项目中，只需把[验收角色文件](playbooks/shipyard/roles/verifier/ROLE.md)
 复制到 `.agents/playbooks/shipyard/roles/verifier/ROLE.md`。保留文件头，在正文中增加一条检查要求，
 例如「报告验收通过前运行 `make test-exports`」。照常指定 `shipyard` 即可。项目中的角色文件整份生效，
-验收工具、[API 检查清单](playbooks/shipyard/references/verifiers/api-compatibility.md)和 `PLAYBOOK.md` 仍取自用户目录。
+[API 检查清单](playbooks/shipyard/references/verifiers/api-compatibility.md)和 `PLAYBOOK.md` 仍取自用户目录。
 
 ## 编写一个 Playbook
 

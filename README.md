@@ -52,7 +52,7 @@ want delivered. You can clarify requirements, ask for a fix or pursue
 several goals at once. The Leader keeps everyone aligned on the goals and
 constraints. Even if you reopen Shipyard in that Main Session, the Leader
 sends follow-ups to the same Member, who returns to the original Session
-whenever possible. An optional Board gives the team shared context by
+whenever possible. The Board gives the team shared context by
 recording goals, progress and decisions.
 
 The Leader checks the combined results against your latest requirements.
@@ -76,7 +76,7 @@ form a **Team**. Activating the Playbook enables communication and tools
 for that work. The same delivery and authority rules apply when a single
 Member handles the work alone.
 
-- A **Role** defines responsibilities, Skills, tools and execution settings.
+- A **Role** defines responsibilities, Skills, optional watches and execution settings.
 - A **Member** is an agent working in a role. A name like
   `shipyard/developer/api` identifies the same Member across Boards.
 - The **Main Member** (Main) is the agent you’re talking to. Main owns the
@@ -87,7 +87,7 @@ Member handles the work alone.
   reusing that Member’s original Session is best effort. If the Member’s harness
   can’t resume a Session by ID or can’t find it, the same Member
   can continue in a new one.
-- An optional **Board** keeps the shared record for one Playbook in one Main Session
+- The **Board** keeps the shared record for one Playbook in one Main Session
   on a given harness.
 - The **Harness** starts Members and delivers messages.
   Each Member can use the Skills and built-in tools its harness provides.
@@ -114,22 +114,23 @@ A different Main Session or Playbook has its own [Board](spec/agent-playbooks-sp
 Reopening a Board does not replay pending work or restore permissions
 or approvals.
 
-Everyone on the Board can read two views. **Current** has three zones.
+Each member works at its own pace toward a shared outcome. The developer
+can finish a patch and go idle while the verifier checks it. The Leader
+checks the combined evidence before declaring the goal complete.
 
-1. **Members** shows who has joined, including Main, and each Member’s current role.
-2. **Goals** lists the open goals. Only Main can add or complete a goal.
-   A new request can sit alongside unfinished work.
-3. **Messages** preserves what each Member shared. Progress updates let
-   others catch up without interrupting them. Collaboration posts wake
-   the roles subscribed to the topic.
+The Board is shared context. Members can read the roster, open goals and
+all messages, including those addressed to someone else. Main maintains
+the goals. Each member shares what others need to continue.
 
-**History** shows who did what on this Board and when. For example, after
-Main marks a goal complete, it disappears from the open list. History
-still shows when Main added and completed it.
+Address a member to request their attention. A role can also declare
+`watch: [changes.ready]` to react when the message key matches. Either
+route works on its own. Overlap yields one notification. Members check
+current evidence and return to idle after working. The harness handles
+scheduling and heartbeat reminders.
 
 ## Try the format
 
-These examples use the [0.3 draft](spec/agent-playbooks-spec.md).
+These examples use the [0.4 draft](spec/agent-playbooks-spec.md).
 [Teamwork](https://github.com/compforge/teamwork) provides the coordination
 mechanisms for running Playbooks in a harness. Check that your harness
 supports `PLAYBOOK.md`, `ROLE.md`, the Board and collaboration tools.
@@ -144,20 +145,20 @@ Copy [the entire shipyard directory](playbooks/shipyard) to
 
 The Leader can ask a developer to trace the query while a verifier prepares
 boundary cases. If the time zone is ambiguous, the Leader asks you. Reply
-“Use the account time zone” and the Leader [records your clarification](playbooks/shipyard/tools/record-request.md).
+“Use the account time zone” and the Leader [records your clarification](playbooks/shipyard/PLAYBOOK.md).
 The verifier can check your exact wording when testing the midnight boundary.
 
-When the developer [submits the patch](playbooks/shipyard/roles/developer/tools/submit-change.md),
+When the developer [submits the patch](playbooks/shipyard/roles/developer/ROLE.md),
 the [verifier](playbooks/shipyard/roles/verifier/ROLE.md) checks it before
 commit or push. If midnight records are missing, the verifier sends the
 developer steps to reproduce the bug. The developer fixes the patch and submits it again.
 
 With a verified patch and your authorization, the Leader
-[asks](playbooks/shipyard/tools/request-delivery.md) the
+[asks](playbooks/shipyard/PLAYBOOK.md) the
 [steward](playbooks/shipyard/roles/steward/ROLE.md) to open the PR.
 You get the link while the [reviewer](playbooks/shipyard/roles/reviewer/ROLE.md)
 assesses risk and decides whether to inspect the diff directly, use automated review (CCR) or
-skip a low-risk advisory review. The [report](playbooks/shipyard/roles/reviewer/tools/report-review.md)
+skip a low-risk advisory review. The [report](playbooks/shipyard/roles/reviewer/ROLE.md)
 explains that decision and any gaps. Required review gates still apply.
 
 ### Customize Shipyard for one project
@@ -168,7 +169,7 @@ project, copy just the [verifier role](playbooks/shipyard/roles/verifier/ROLE.md
 to `.agents/playbooks/shipyard/roles/verifier/ROLE.md`. Keep its header and
 add a check to the body, such as “Run `make test-exports` before reporting
 a pass.” Ask for `shipyard` as usual. The project supplies the entire role
-file. Its tools, [API checklist](playbooks/shipyard/references/verifiers/api-compatibility.md)
+file. The [API checklist](playbooks/shipyard/references/verifiers/api-compatibility.md)
 and `PLAYBOOK.md` still come from your user directory.
 
 ## Author a Playbook

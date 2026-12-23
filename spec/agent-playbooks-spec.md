@@ -1,6 +1,6 @@
 # Agent Playbooks Specification
 
-**Draft 0.3** · [简体中文](agent-playbooks-spec.zh-CN.md)
+**Draft 0.4** · [简体中文](agent-playbooks-spec.zh-CN.md)
 
 A **Playbook** provides reusable guidance for bringing one kind of work to
 completion. It defines what counts as done, which roles can help, who can
@@ -26,7 +26,7 @@ recommendations and options for compatible implementations.
 
 ### Role, Member and Session
 
-- A **Role** defines responsibilities, Skill references, collaboration tools
+- A **Role** defines responsibilities, Skill references, optional watches
   and execution settings. **Leader** is implicit. The Playbook declares each
   additional role once.
 - A **Member** MUST hold one role at a time in a Team. Leader is Main’s
@@ -72,7 +72,7 @@ is implicit. Authors MUST NOT define `roles/leader/ROLE.md` or list `leader` in 
 
 ```markdown
 ---
-spec: "0.3"
+spec: "0.4"
 name: briefing
 description: Prepare a decision brief from supplied sources and check disputed claims.
 roles: [researcher]
@@ -96,7 +96,7 @@ the claim. If a missing fact changes the comparison, ask the Leader for it.
 
 ### File format
 
-`PLAYBOOK.md`, `roles/<id>/ROLE.md` and collaboration tool definitions MUST
+`PLAYBOOK.md` and `roles/<id>/ROLE.md` MUST
 use UTF-8 Markdown. Each starts with a YAML mapping between lines containing
 only `---`, followed by a nonempty instruction body. Keys MUST be unique.
 String fields MUST contain non-whitespace text. Quote values that YAML
@@ -109,9 +109,9 @@ The following fields apply to `PLAYBOOK.md` and `ROLE.md`.
 | `name` | Playbook, required | Playbook identifier. Must match the directory name. |
 | `description` | Both, required | When to use this Playbook, or what the role contributes. |
 | `roles` | Playbook, required | Nonempty list of distinct role IDs. The list sets neither Member counts nor scheduling order. Listing a role starts no Members. |
-| `subscribe` | Both, optional | Distinct, exact Board topics that wake this role. Defaults to `[]`. |
+| `watch` | Both, optional | Distinct, nonempty, exact message keys that wake this role. Defaults to `[]`. |
 | `skills` | Both, optional | List of distinct Skill names available for the role to request. |
-| `spec` | Playbook, optional | The only supported value is the string `"0.3"`. This is also the default. |
+| `spec` | Playbook, required | Use the string `"0.4"`. |
 
 Playbook and role identifiers MUST match `^[a-z0-9]+(-[a-z0-9]+)*$`. The role
 names `main` and `leader` are reserved. Each listed role `id` MUST resolve to
@@ -161,156 +161,37 @@ For example, a team can move a staging deployment from `consult.md` to
 
 ### Board
 
-**Everyone can read and share progress. Roles control collaboration posts and subscriptions.**
+The Board is shared context for one harness, Main Session and Playbook.
+Every Member MUST be able to read the roster, open goals and shared messages,
+including messages addressed to other Members. Watches affect attention only.
 
-A **Board** is optional. When enabled, it holds shared context for one
-combination of harness, Main Session ID and Playbook name. The harness MUST
-reopen the same Board on later activations with that combination, including
-after exit, a switch to another Playbook and back, or a harness restart.
-Changing any one of the three selects a separate Board. Activations control
-who can act on a Board and when.
+- **Members** identify participants by address and role. Main joins as Leader.
+- **Goals** are long-lived messages maintained by Main. Members MUST be able
+  to read open goals in creation order. Adding or completing a goal wakes nobody.
+- **Messages** carry content, a sender and optionally one or more receivers
+  and a key. The harness MUST bind the sender and role at publication, assign
+  a stable reference and preserve the original content. A task label or reply
+  reference can connect related messages. Requests, questions, answers and
+  results all use the same channel.
 
-The harness MUST preserve two logical views across activations and let
-every Member on the Board read both. Presentation and storage are up to
-the harness.
+Describe what to share in the role instructions. No writer registration,
+payload schema or shared key catalog is required. For example, a developer
+shares a candidate under `changes.ready`. A verifier declares
+`watch: [changes.ready]` and describes how to check that candidate.
+A key grants no authority. Check the sender and evidence before acting.
 
-#### Current
-
-**Current** presents the Board’s state in three zones.
-
-1. **Members** lists all Members, including Main from activation. The harness
-   MUST maintain one entry per Member with their identity, current role, join
-   time and most recent wakeup time, if any. Main keeps the same entry
-   when switching roles. Reopening the Board preserves join and wakeup times.
-2. **Goals** lists open goals in creation order. Each entry contains just
-   `text` and `createdAt`, the time recorded by the harness. Only Main can
-   add goals or explicitly complete one by its text and creation time.
-   Completion removes that entry from Goals. Several goals can coexist.
-   Members judge their relevance from context. A newer goal never replaces
-   an older one.
-3. **Messages** preserves two kinds of original posts.
-   - **`progress`** is a free-text update. The harness MUST let every Member,
-     including Main, share progress without a declared tool. Progress MUST
-     NOT trigger subscriptions or wake anyone.
-   - **`collaboration`** is a post published through a write tool declared
-     for the author's current role. Only these posts can wake topic subscribers.
-
-The first goal comes from the initial activation. On reentry, if the
-activation goal matches the text of an open goal, the harness MUST reuse
-that entry without changing its timestamp or position. Otherwise it MUST
-apply the [goal limit](#playbook-configuration) to the new entry. At capacity,
-the harness MUST keep the Board accessible so Main can complete existing work.
-
-#### History
-
-**History** records Member operations on this Board in order, including
-joins, wakeups, role changes, adding and completing goals, publishing
-messages, listing, searching and reading. Each record MUST identify the
-Member and their role, when the operation took place, what they did
-and which zone it affected. Include references to entries where applicable.
-For example, the creation and completion of a goal remain traceable after
-it leaves Goals.
-Search text need not be retained.
-
-Reading either view MUST NOT change Current, create a subscription, wake
-anyone or confer write access. Only new collaboration posts trigger topic
-wakeups. The harness SHOULD load content on demand and avoid injecting
-every update into every Session.
-
-#### Read original posts on demand
-
-The harness MUST let every Member list topics, browse and search both
-kinds of messages and retrieve full posts by ID. This includes earlier
-posts on this Board from before the Member joined or from a previous
-activation, even if the reader's role has no tools or subscriptions.
-
-Teams SHOULD preserve original evidence or source references suitable for
-all participants. The Board MUST NOT automatically expose private
-conversation history. Access to a post grants no access to external resources
-it references. This excerpt shows part of
-[shipyard](../playbooks/shipyard/PLAYBOOK.md).
-
-```text
-shipyard/
-├── PLAYBOOK.md
-├── tools/record-request.md
-└── roles/
-    ├── developer/
-    │   ├── ROLE.md
-    │   └── tools/submit-change.md
-    └── reviewer/
-        ├── ROLE.md
-        └── tools/report-review.md
-```
-
-The harness MUST discover and generate write tools for the Leader from
-`tools/*.md` at the Playbook root and for each listed role from its
-`roles/<id>/tools/*.md`. An absent or empty directory grants no
-collaboration writers. A Playbook using only assignments and answers can omit all
-tools and subscriptions and run without a Board.
-
-#### Writers define the data contract
-
-The [developer’s tool](../playbooks/shipyard/roles/developer/tools/submit-change.md)
-defines what to share for each revision.
-
-```markdown
----
-name: submit-change
-description: Share a candidate for independent verification.
-operation: write
-topic: changes.ready
-input:
-  type: object
-  required: [task, base, revision, summary, evidence]
-  properties:
-    task: {type: string, minLength: 1}
-    base: {type: string, minLength: 1}
-    revision: {type: string, minLength: 1}
-    summary: {type: string, minLength: 1}
-    evidence: {type: string, minLength: 1}
-  additionalProperties: false
----
-
-Publish once per immutable revision. Include the agreed behavior in the
-summary and the checks run, observed results and gaps in the evidence.
-```
-
-| Field | Meaning |
-| --- | --- |
-| `name` | Filename without `.md`. Uses the role identifier syntax and is unique within the role. |
-| `description` | Helps the role select the tool. |
-| `operation` | Always `write`. |
-| `topic` | Exact `channel.event`. Both parts MUST match `^[a-z][a-z0-9_-]*$`. |
-| `input` | JSON Schema (2020-12) for the payload. The root type MUST be `object`. References stay within this schema. |
-
-All fields are required. The body explains when to publish and what
-evidence to include. Each topic MUST have exactly one write tool and MAY
-have zero subscribers. The harness MUST reject legacy role-level `board`
-fields, unknown tool fields, invalid schemas, duplicate writers and
-subscriptions without a writer. Tool files MUST NOT declare executable
-implementations. The harness MUST never execute their bodies as scripts.
-
-#### Roles choose which posts wake them
-
-Declare `subscribe` in the Leader’s `PLAYBOOK.md` or a role’s `ROLE.md`
-header. For example, the [reviewer](../playbooks/shipyard/roles/reviewer/ROLE.md)
-uses this subscription.
-
-```yaml
-subscribe: [operations.mr_created]
-```
-
-Subscriptions determine which new collaboration posts wake the role. An omitted or
-empty list means no Board wakeups. The reviewer can look up the request
-and design at any time. Only `operations.mr_created` wakes it. Everyone can read
-an advisory `reviews.reported` post, though only the Leader subscribes.
+On reentry the harness MUST restore this Board's goals, messages and
+eligible identities. Reuse each Member Session where supported and available.
+If a Session cannot be resumed, keep the identity, disclose the context
+loss and use the Board to continue. Never replay prior actions automatically
+or carry approvals across activations. Storage, tool names, indexing and
+audit history are implementation choices.
 
 ### Skills and execution backends
 
 Every Member can use general capabilities permitted by its own harness.
 For example, a reviewer can inspect a diff using the harness’s built-in tools
-and publish findings through a Board tool. The `skills` list names relevant
+and share findings on the Board. The `skills` list names relevant
 Skills without restricting access to other Skills the harness makes available.
 
 `PLAYBOOK.md` skills belong to the Leader. Each member role declares its own references.
@@ -379,7 +260,7 @@ enforce both applicable limits. Main MUST NOT count toward either limit,
 even during coverage. Each other Member counts once toward the Team total
 and once toward its role. Counts are per Board, independent of concurrency.
 Returning Members MUST count on reentry, even before their first new
-assignment. Without a Board, counts apply to the current activation.
+assignment.
 
 - Declaring a role, subscription or limit MUST NOT start a Member or
   reserve a place. The first assignment to a Member MUST count immediately,
@@ -413,10 +294,8 @@ Publish what others need to act, verify or continue the work, including
 any handoffs required by the Playbook. Main returns to Leader when the
 task ends. No reason is required for that return.
 
-The harness MUST make the role guidance available and enable only the
-current role’s collaboration writers. Returning to Leader restores the
-Leader’s tools. Coverage MUST NOT change other Members’ assignments or
-bind future work to Main.
+The harness MUST provide the current role's guidance. Coverage MUST NOT
+change other Members' assignments or bind future work to Main.
 
 Authority rules, host permissions and independence requirements still apply.
 Main MUST report any unmet requirement. It MUST NOT present a
@@ -460,7 +339,7 @@ just the working directory before `~/.agents/playbooks/`.
 - For each relative path, the first file wins in full. A layer MAY omit
   `PLAYBOOK.md`. The effective tree MUST contain it. The format defines no
   `extends` field. Text and JSON fields never merge. A blank authority file
-  clears that level. Tool directories contribute all distinct file paths.
+  clears that level.
   All rules about absent files and defaults apply to the effective tree.
 - Resolve local links relative to the referring file's logical path, then
   search all layers in the same order. A user role can read a project
@@ -468,7 +347,7 @@ just the working directory before `~/.agents/playbooks/`.
   The harness MUST reject paths that escape their layer's resolved directory,
   including through internal symlinks.
 - Apply all format and cross-reference checks to the effective tree alone,
-  including role declarations, writers and subscriptions. An invalid winning
+  including role declarations and watches. An invalid winning
   file MUST block activation even if a lower layer has a valid copy.
   When reporting provenance, identify the layer and relative path without
   disclosing private filesystem paths or file contents.
@@ -495,102 +374,28 @@ just the working directory before `~/.agents/playbooks/`.
 
 ### Work together
 
-The Leader coordinates the work directly. For work that belongs to a
-declared role, the Leader MUST delegate to a suitable Member whenever
-possible, even for a simple task. [Coverage](#leader-coverage) is the
-fallback when delegation is unavailable.
+The Leader gives work to a suitable Member by address. Reuse the same
+Member for related work when possible. Members publish what others need
+and address questions to the person who can resolve them.
 
-The Leader SHOULD reuse one Member per role by default and send related
-follow-ups to the same Member. It MAY bring in
-additional Members in that role only for independent work within the
-Team and role limits. For each Member it starts, the Leader MUST choose
-a stable, meaningful name and reuse it for follow-ups. Names MUST be
-unique within the role. Within Shipyard, `developer@api` can address
-`shipyard/developer/api` and `main` can address `shipyard/leader/main`.
-When the Member name defaults to the role name, the local address
-`developer` identifies `shipyard/developer/developer`. These addresses
-resolve within the active Board.
+1. **Direct.** A message MUST notify its explicit receivers even when they
+   have no watches. A directed message needs no key.
+2. **Watch.** A role can opt into exact matches on `msg.key`. The harness
+   MUST route a match to an appropriate Member of that role, respecting
+   identity, task ownership and capacity. If staffing fails, alert Main.
+   Do not require the author to specify a scheduling policy.
+3. **Heartbeat.** The harness MAY prompt a Member to check for missed
+   work. Timing, eligibility and retry policy belong to the runtime.
 
-For example, when comparing ten companies' financial reports, the Leader
-can assign one researcher per company if capacity permits. It can name
-them after the companies, such as `cedar` and `willow`. A question about
-Cedar's revenue goes back to `cedar`, even if its Session has ended.
-
-If a Board subscription starts the first Member in a role, the harness
-MUST supply a stable identity the Leader can address for follow-ups.
-When a declared role already has an assigned Member, a subscription
-wakeup MUST use an existing recipient without creating another Member.
-The harness determines how to address Members and select among multiple
-eligible subscribers.
-
-For direct assignments and subscription wakeups, the harness MUST provide
-the role's instructions, the shared goal and the context needed to act.
-Include the Leader's assignment or a reference to the triggering post.
-Role instructions apply only while performing that role.
-
-Within the same Main Session and Playbook, the harness MUST route a
-follow-up to the same Member, even after an interruption or reactivation.
-Session reuse is best effort. On each subsequent wakeup, the harness
-SHOULD resume that Member’s original Session for this Main Session and
-Playbook when possible. If the Member’s harness cannot resume a Session
-by ID or cannot find it, it MAY start a new Session for the same Member.
-
-A Member MUST be able to raise a question or blocker before finishing. The
-harness MUST deliver questions, decisions and results to the intended recipient
-with enough identity to distinguish the sender and assignment. A Member MAY
-reach another Member through the Leader. Direct peer messaging is optional.
-
-The Leader SHOULD resolve questions from available evidence and other Members.
-When the user owns a decision, ask a focused question and keep independent work
-moving where possible. An answer MUST reach the waiting Member through the Leader
-without requiring another instruction to continue. Permission requests remain
-subject to the host's authorization rules.
-
-### Bind tools and deliver Board events
-
-1. **Check capabilities.** Before activation the harness MUST validate all
-   roles and check that it can supply the declared operations and wakeups.
-   If it cannot, it MUST identify the role and missing capability, reject
-   activation and preserve the conversation. It MUST NOT silently substitute
-   Leader forwarding. A failure discovered when starting an external Member
-   MUST be reported to the Leader.
-2. **Bind tools.** The harness MUST bind reads and progress reports to the
-   current activation and supply each role only its own declared collaboration
-   tools, descriptions and instructions. The harness determines the author
-   and current role from the binding and the collaboration topic from the tool.
-   Check the activation on every operation, including listing,
-   search and retrieval by ID. Native tools, MCP or equivalent adapters
-   can provide these capabilities.
-3. **Publish and read.** For both kinds of post, the harness MUST return a
-   unique ID within the Board and preserve the full original content.
-   Each post MUST include its ID, kind and publication time recorded by
-   the harness. Posts and references MUST identify the specific Member
-   and their role at publication, even after a role switch. Collaboration
-   posts MUST include the bound topic. The harness MUST validate the
-   payload against `input` before appending a collaboration post.
-   Make the post readable before waking subscribers. Rejected writes MUST
-   neither persist nor trigger wakeups. Board posts cannot grant approval
-   for actions.
-4. **Wake subscribers.** Role subscriptions take effect at activation,
-   even before a Member joins a declared role. A new collaboration post wakes
-   only exact topic subscribers, excluding the author in the publishing role.
-   The harness MUST start or resume recipients, or queue the notice if busy,
-   without requiring a Leader turn. Deliver each post at most once per recipient with the
-   author, topic and a retrievable reference. Batching MUST preserve each
-   reference. Report delivery failures to the Leader. Assignments and
-   answers can still wake roles independently.
-   Respect [Member limits](#counting-members). Keep existing recipients.
-   For a role without an assigned Member, notify Main if Main is covering
-   it or its limit is zero. If the remaining new subscribers cannot all
-   fit, refer them together to Main without allocating
-   scarce places by role order. Identify the affected roles and the limit in quota notices.
-   A notice MUST NOT switch Main’s role.
-5. **End routing.** Ending an activation MUST revoke its bindings and stop
-   pending notifications. On reentry the harness MUST bind tools and
-   subscriptions anew, with Main as Leader. Reopening Current and History
-   MUST NOT replay assignments, questions or notifications, wake restored
-   Members or restore permissions or approvals. Reads, writes and wakeups
-   MUST stay within the active Board, even for the same Member on two Boards.
+Make messages readable before notification. Combine Direct and Watch,
+exclude the sender and notify each selected Member once per message.
+A progress update without receivers or a matching key stays quiet.
+Members read the referenced messages and current context, decide what
+still needs doing, share results and return to idle without permission.
+A busy Member MUST retain new references for follow-up. The harness MAY
+batch wakeups. Reading shared context MUST NOT claim another Member's work.
+On exit revoke bindings and stop routing. If a required watch cannot be
+supported, reject activation before taking over the conversation.
 
 ### Keep responsibility for the goal
 
@@ -600,7 +405,7 @@ report delivery failures and any loss of execution context or history to
 Main. Starting a new Session MUST NOT be reported as resuming the
 original Session, even if the history carries over. Background execution
 and recovery of execution context after a restart are optional.
-A harness using a Board MUST still preserve Current and History.
+The shared Board MUST remain available on reentry.
 
 Main maintains the user's goals and gives each Member the goal, constraints
 and context needed to act. Main tracks progress, addresses blockers,
@@ -616,14 +421,13 @@ goal completion. The Playbook defines any review or acceptance process.
 
 | Scenario | Observable result |
 | --- | --- |
-| File overrides enabled. Only the user supplies Shipyard's `PLAYBOOK.md`. Two project roots supply `roles/verifier/ROLE.md`. | Shipyard appears once. Activation by name uses the nearer role and the user's tools. |
+| File overrides enabled. Only the user supplies Shipyard's `PLAYBOOK.md`. Two project roots supply `roles/verifier/ROLE.md`. | Shipyard appears once. Activation by name uses the nearer role and the user's Playbook definition. |
 | File overrides enabled. A user role links to a project checklist. A project role links to a user checklist. | Both links resolve through the effective tree, including from a symlinked Playbook directory. An internal symlink outside its layer is rejected. |
 | File overrides enabled. The project replaces a role's `config.json` with `{}` and leaves `authority/inform.md` blank. | The user's limit for that role and inform rules are cleared. Other authority files still apply. |
-| File overrides enabled. A project tool replaces a malformed user tool at the same path. Another user tool has a different path. | Both effective tools load. A duplicate topic or a subscription left without a writer blocks activation. |
 | File overrides enabled. A project `config.json` is malformed and the user copy is valid. | Activation fails and identifies the project file. The user copy is ignored. |
 | A role links to a script in `scripts/`. | During discovery and activation, the harness does not run the script or register it as a Board tool. |
 | A Playbook declares `main` or `leader` in `roles`. | Activation fails with the reserved role name. |
-| A harness supporting multiple Members per role starts two architects and four developers without `maxMembers`. | All six are individually addressable. With a Board, the roster includes all six and Main. Separate Sessions are optional. |
+| A harness supporting multiple Members per role starts two architects and four developers without `maxMembers`. | All six are individually addressable. The roster includes all six and Main. Separate Sessions are optional. |
 | A role declares `maxMembers: 10` and a subscription. | On a new Board only Main is present, as Leader. A sequence of related assignments reuses one named Member. |
 | Shipyard needs a one-line edit and can start a developer. | The Leader assigns the edit to a developer and stays in the Leader role. |
 | The Team is full and the developer responsible for a fix is busy. | The Leader queues the follow-up for that developer or waits for them. Main does not cover the fix. |
@@ -633,7 +437,7 @@ goal completion. The Playbook defines any review or acceptance process.
 | The Playbook or a role sets `maxMembers` to `-1`, `1.5`, `"1"` or `9007199254740992`. | Activation fails with the offending configuration path. |
 | The Playbook's `config.json` contains `harness`, `model` or another unsupported field. | Activation fails with the Playbook configuration path. |
 | A role has `maxMembers: 0` and an unavailable harness. | Activation succeeds. A direct request for a Member fails with guidance for the Leader to cover the role. No backend starts. |
-| The Playbook sets `maxMembers: 0`. Main publishes as a developer to a topic both developer and verifier subscribe to. | The post names Main as developer. Main receives a notice for the verifier only. No role switch occurs. |
+| The Playbook sets `maxMembers: 0`. Main publishes as a developer to a key watched by developer and verifier. | The post names Main as developer. Main learns that the verifier could not be staffed. No role switch occurs. |
 | The Playbook sets `maxMembers: 0`. Independent verification is required for a change Main made. | Main starts no other Members, reports that independent verification is missing and keeps the dependent action on hold. |
 | Only the reviewer sets `maxMembers: 0`. A steward posts an MR notice. | The Leader receives a notice naming the reviewer role. Only the steward counts toward the Team limit. |
 | The Playbook allows two Members besides Main and the architect role allows one. | One architect joins. A second architect is rejected. A developer can still join. The Team limit then blocks a reviewer. |
@@ -654,15 +458,14 @@ goal completion. The Playbook defines any review or acceptance process.
 | A role that can start Members supplies a command or an unknown harness. | Activation fails and the original conversation continues. |
 | Two architects join at different times. A developer reads Members. | The roster distinguishes both architects and shows each join time and last wakeup, if any. Reading leaves wakeup times unchanged. |
 | Main covers the developer role, posts progress and returns to Leader. | The same roster entry shows each role in turn. A later reader sees Main, developer and the original time on the progress report. No subscriber wakes. |
-| Two developers publish to the same topic. | A reader can tell which developer wrote each post, both from the original and from its reference. |
+| Two developers publish with the same key. | A reader can tell which developer wrote each post, both from the original and from its reference. |
 | Five goals are open under the default limit. The Leader attempts a sixth. | All five remain unchanged. Completing the second frees one place. Appending now preserves the other four entries and their timestamps. |
 | While preparing a release, the Leader adds a compatibility check. | A Member joining later sees both goals in order, each with its own text and creation time. Adding a goal wakes nobody. |
-| Exit Shipyard, switch away and back, or restart the harness. Reactivate in the original Main Session. | The same Board retains its roster, open goals, original post IDs and History. Main returns as Leader. Old bindings fail. No assignments, questions or notices replay. No Members wake automatically. No permissions or approvals are restored. |
+| Exit Shipyard, switch away and back, or restart the harness. Reactivate in the original Main Session. | The same Board retains its roster, open goals, original messages and their IDs. Main returns as Leader. Old bindings fail. No assignments, questions or notices replay. No Members wake automatically. No permissions or approvals are restored. |
 | Change only the harness, Main Session ID or Playbook name. | Each combination has a separate Board. A post on one is invisible to the others and cannot wake their subscribers. |
-| Two Main Sessions each assign `developer@api` in Shipyard. Both developer Sessions are resumable. | Both address `shipyard/developer/api`. Each wakeup SHOULD resume the developer Session for that Main Session. Membership, wakeup times, History and limits are independent on each Board. |
-| In Shipyard, Main covers a developer and posts as that role. A reviewer lists, searches and reads the post. | History identifies `shipyard/leader/main` in the developer role and the reviewer’s operations on Messages. Reading leaves Current unchanged. |
+| Two Main Sessions each assign `developer@api` in Shipyard. Both developer Sessions are resumable. | Both address `shipyard/developer/api`. Each wakeup SHOULD resume the developer Session for that Main Session. Membership, wakeup times, messages and limits are independent on each Board. |
 | Reopen a Board at `maxMembers: 1` with one developer besides Main. | A follow-up reaches the original developer even with a new Session. A second Member is rejected. |
-| Reenter at `maxGoals: 1` first with the open goal, then with a different goal. | The original goal keeps its timestamp. The harness reports the limit to Main and keeps the Board accessible. Main can explicitly complete the goal and add another. History retains both operations. |
+| Reenter at `maxGoals: 1` first with the open goal, then with a different goal. | The original goal keeps its timestamp. The harness reports the limit to Main and keeps the Board accessible. Main can explicitly complete the goal and add another. |
 | Ask which Playbooks can help with a brief. | The catalog is visible. No Playbook is activated. |
 | Ask the agent to use briefing to compare two proposals. | The Leader starts on that request. The user need not repeat it. |
 | The `authority/` directory is absent, the files are blank or no rule matches. | The harness applies its own policy without assigning a Playbook level. |
@@ -673,15 +476,9 @@ goal completion. The Playbook defines any review or acceptance process.
 | An unrelated chat or a new Playbook is active when a late result arrives. | The result stays with the original assignment. |
 | A requested Skill is missing. | The affected role sees the missing reference and can report a blocker or use an allowed alternative. |
 | A listed role has no definition. | Activation fails with the missing path. The previous conversation remains usable. |
-| A Member with no writers or subscriptions receives an assignment. | It can read all zones, find earlier progress and share its own progress. Main can read it. Nobody wakes and the Member gains no collaboration writer. |
-| Two tools write the same topic or a subscription has no writer. | Activation fails with the topic and affected files. |
-| The developer submits a change without `revision`. | The write fails without storing a post or waking anyone. |
-| The reviewer checks an earlier clarification. | It can search by task and read the original post without having been woken when it was published. |
-| Advisory review publishes `reviews.reported`. | Only the Leader receives the notice. The developer can inspect the report without interrupting its current task. |
-| The harness cannot wake subscribers. | It can run briefing but rejects shipyard before taking over. |
-| A developer posts `changes.ready` in shipyard. | Only the verifier wakes. The reviewer can still read the post. |
-| The developer tries to publish `verification.passed`. | Publication fails and nobody wakes. |
-| The steward reports an updated MR while the reviewer is busy. | The Leader receives the notice and the reviewer receives the new reference after its current work. |
-
-See the [briefing template](../template/briefing/PLAYBOOK.md) and
-[shipyard Playbook](../playbooks/shipyard/PLAYBOOK.md) for complete examples.
+| A researcher with no watches receives a question. | Direct wakes the researcher. Others can read the question. |
+| A receiver also watches the exact key. | One notification, including a reference to the original. A partial key does not match. |
+| Two messages arrive during work. | Both references survive until the next check. The Member can finish and return to idle. |
+| A heartbeat prompts a check after work has finished. | The Member can return to idle without repeating the action. |
+| A developer sends `verification.passed`. | The sender remains identifiable. The key alone cannot satisfy independent verification. |
+| A role watches a key without a declared publisher. | Activation succeeds. Duplicate or blank watch entries fail. |

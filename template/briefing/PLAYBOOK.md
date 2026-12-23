@@ -1,5 +1,5 @@
 ---
-spec: "0.3"
+spec: "0.4"
 name: briefing
 description: Compare proposals using supplied sources and deliver a decision brief with a recommendation.
 roles: [researcher]
