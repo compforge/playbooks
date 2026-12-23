@@ -18,28 +18,42 @@ work by default.
 
 ## From Skills to Playbooks
 
-**Skills guide how agents use tools. Playbooks guide how agents delegate
-work and bring results together.**
+**A Skill captures how an individual does a job. A Playbook captures how a team works together.**
 
 The Playbook Spec gives teams a structured way to capture and reuse what
-they learn about organizing work. A Skill can teach an agent how to review a patch.
-[Shipyard](playbooks/shipyard/PLAYBOOK.md) defines which changes need
-independent review, who reviews them, who follows up on findings and
-what evidence shows a change is ready to ship.
+they learn about organizing work. A Skill can teach an agent how to review
+a patch. A Playbook can describe how a team organizes the review, fixes
+the problem and verifies the result.
+
+**Agent = Model × Harness × Context**
+
+The Model reasons about the task. The Harness provides tools and an
+execution environment. Context tells the agent what to do, which
+constraints apply and how far the work has progressed. A Session helps the agent build
+and carry that context forward. For example, a reviewer traces a call and
+reproduces a bug. Returning to the same Session lets the reviewer
+repeat those steps to check whether the next patch fixes the bug.
+
+**Playbook = N × Agent + Division of labor + Collaboration**
 
 A Playbook can take work that one agent would handle in a single
-session and divide it among several Members by role.
+session and divide it among several Members by role. N counts the Members
+taking part, including the Leader. Several Members can share a role.
 
-The **Main Session** is your conversation with the Leader. Here you can
-clarify requirements, ask for a fix or pursue several goals at once.
-The Leader makes sure everyone shares the same understanding of what to
-deliver and which constraints apply. Members build up context in their
-own Sessions and return to them for follow-ups whenever possible.
+- **Division of labor** defines each role’s responsibilities and decision
+  authority. For example, [Shipyard](playbooks/shipyard/PLAYBOOK.md)
+  specifies which changes need independent review and who reviews them.
+- **Collaboration** defines how Members hand off work, share evidence and
+  check results. The reviewer gives the developer the steps to reproduce
+  the bug and checks the fix when the patch changes.
 
-For example, a reviewer traces a call, reproduces a bug and shares the steps
-with the developer. When the patch changes, the Leader asks the same
-reviewer to check the fix, even if you’ve left and reopened Shipyard
-in that Main Session.
+The **Main Session** is your conversation with the Leader about what you
+want delivered. You can clarify requirements, ask for a fix or pursue
+several goals at once. The Leader keeps everyone aligned on the goals and
+constraints. Even if you reopen Shipyard in that Main Session, the Leader
+sends follow-ups to the same Member, who returns to the original Session
+whenever possible. An optional Board gives the team shared context by
+recording goals, progress and decisions.
 
 The Leader checks the combined results against your latest requirements.
 Suppose the verifier confirms that a date filter works, but the reviewer
