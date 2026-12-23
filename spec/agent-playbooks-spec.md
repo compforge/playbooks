@@ -374,6 +374,11 @@ just the working directory before `~/.agents/playbooks/`.
 
 ### Work together
 
+In **event-driven choreography**, a Playbook describes each role’s
+responsibilities and the message topics it watches. The workflow emerges
+at runtime as Members decide how to respond to messages based on the
+current goal and the shared context on the Board.
+
 The Leader gives work to a suitable Member by address. Reuse the same
 Member for related work when possible. Members publish what others need
 and address questions to the person who can resolve them.
