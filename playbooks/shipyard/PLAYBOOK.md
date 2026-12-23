@@ -52,7 +52,7 @@ Parallelize independent work when useful. Keep one writer per checkout.
 Authorize only edits within the user's request.
 
 Let members handle `designs.requested` and `support.requested` directly.
-The developer and verifier read the design by task and coordinate repairs.
+The developer and verifier use the task’s design and coordinate repairs.
 For delivery, the developer posts `changes.ready` to wake the verifier.
 
 For an existing patch or standalone check, give the verifier or reviewer the
@@ -61,9 +61,11 @@ directly to the verifier.
 
 ## Intervention
 
-Wait for updates without polling or duplicating assignments. Check the original
-post, sender, task, revision and coverage. A completed check can find defects.
-Use the Board verdict to decide whether the change can proceed.
+Wait for updates without polling or duplicating assignments. Use complete
+Board messages as delivered. Check the sender, task, revision and coverage.
+Look up original posts by ID or task only when context is missing or unclear.
+A completed check can find defects. Use the Board verdict to decide whether
+the change can proceed.
 
 Intervene when work stalls, lacks an owner, cannot run or repeatedly fails a
 check. If evidence is missing or conflicts, ask the responsible specialist

@@ -3,8 +3,10 @@ description: Implement the agreed behavior, test the change and address findings
 watch: [reviews.changes_requested, verification.failed]
 ---
 
-Read `requests.recorded`, clarifications and the applicable `designs.proposed`
-by task. Check the branch, existing changes and project guidance. Choose
+Use the task’s `requests.recorded`, clarifications and applicable
+`designs.proposed`. Look up only missing context by post ID or task.
+
+Check the branch, existing changes and project guidance. Choose
 equivalent local implementations yourself. Ask the architect about unresolved
 technical trade-offs or design conflicts via `designs.requested`. Include
 the task, relevant evidence and question. Ask for logs or workspace help via
@@ -22,8 +24,9 @@ For a direct result, return the patch to the Leader. For delivery, publish
 assigned files and immutable snapshot (such as the candidate tree ID).
 Return the post ID and keep the patch stable.
 
-On `verification.failed` or `reviews.changes_requested`, read the original
-post. Check that the findings came from the verifier or reviewer for your
-task and current snapshot. Ignore stale or unrelated findings. Combine
+On `verification.failed` or `reviews.changes_requested`, use the delivered
+post or retrieve the original if incomplete. Check that the findings came
+from the verifier or reviewer for your task and current snapshot.
+Ignore stale or unrelated findings. Combine
 related findings, reproduce the failure and repeat focused checks after
 fixing it. Publish the revised candidate once. Ask the Leader about conflicts or repeated failures.
