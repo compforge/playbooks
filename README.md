@@ -2,189 +2,125 @@
 
 # Agent Playbooks
 
-**Delegate a goal, not a sequence of prompts.**
+**Delegate a goal and let the team see it through.**
 
-The Playbook Spec helps an agent keep working toward a goal until the job is done.
-We measure progress by how often you still have to step in just to keep
-the work moving. You might need to decide which time zone to use for
-existing customers’ exports. After you answer, how often do you still
-have to say “go on”, relay a result or remind the agent to check its work?
+When adding a date filter to CSV exports, you might need to decide which time zone defines a day.
+Once you say “Use the account time zone,” how often do you still have to relay answers,
+say “keep going” or remind someone to check older clients?
+One measure of a Playbook’s value is how many of those interruptions it saves you.
 
-A **Playbook** captures how to bring one kind of work to completion.
-It describes what counts as done, which roles can help, what an agent
-can decide on its own, when to inform you and when to wait for your approval.
-The agent you’re talking to owns the outcome and delegates specialist
-work by default.
+A **Playbook** captures what counts as done, who does what, how Members collaborate
+and which decisions require your approval. The agent you talk to owns the outcome
+and brings decisions back to you when needed.
+
+[Try Shipyard](#try-shipyard) · [Write your own Playbook](#write-your-own-playbook) · [Read the spec](spec/agent-playbooks-spec.md)
 
 ## From Skills to Playbooks
 
 **A Skill captures how an individual does a job. A Playbook captures how a team works together.**
-
-The Playbook Spec gives teams a structured way to capture and reuse what
-they learn about organizing work. A Skill can teach an agent how to review
-a patch. A Playbook can describe how a team organizes the review, fixes
-the problem and verifies the result.
+The Playbook Spec gives teams a structured way to capture and reuse what they learn about organizing work.
 
 **Agent = Model × Harness × Context**
 
-The Model reasons about the task. The Harness provides tools and an
-execution environment. Context tells the agent what to do, which
-constraints apply and how far the work has progressed. A Session helps the agent build
-and carry that context forward. For example, a reviewer traces a call and
-reproduces a bug. Returning to the same Session lets the reviewer
-repeat those steps to check whether the next patch fixes the bug.
+The model reasons about the task. The harness provides tools and an execution environment.
+Context tells the agent the goal, constraints and progress so far. A Session helps the agent
+build and carry that context forward.
 
 **Playbook = N × Agent + Division of labor + Collaboration**
 
-A Playbook can take work that one agent would handle in a single
-session and divide it among several Members by role. N counts the Members
-taking part, including the Leader. Several Members can share a role.
+Work that one agent could do in a single Session can be divided among Members by role.
+A role defines responsibilities. A Member takes them on. N counts the Members taking part,
+including the Leader. Several Members can share a role.
+A Skill can teach an agent how to check API compatibility. A Playbook specifies who verifies
+the change independently, who fixes defects and when the team can deliver.
 
-- **Division of labor** defines each role’s responsibilities and decision
-  authority. For example, [Shipyard](playbooks/shipyard/PLAYBOOK.md)
-  specifies which changes need independent review and who reviews them.
-- **Collaboration** defines how Members hand off work, share evidence and
-  check results. The reviewer gives the developer the steps to reproduce
-  the bug and checks the fix when the patch changes.
+Teams can also [choose models by role](docs/agent-and-playbook.md) (in Chinese).
+The Leader coordinates the work and judges whether the evidence supports delivery.
+The team can reserve a stronger reasoning model for tasks such as architecture design.
 
-The **Main Session** is your conversation with the Leader about what you
-want delivered. You can clarify requirements, ask for a fix or pursue
-several goals at once. The Leader keeps everyone aligned on the goals and
-constraints. Even if you reopen Shipyard in that Main Session, the Leader
-sends follow-ups to the same Member, who returns to the original Session
-whenever possible. The Board gives the team shared context by
-recording goals, progress and decisions.
+## How a team works
 
-The Leader checks the combined results against your latest requirements.
-Suppose the verifier confirms that a date filter works, but the reviewer
-finds that older clients can no longer export data without supplying dates.
-Both findings hold. The change still breaks compatibility. The agent can
-arrange a fix and another check without asking you to relay messages.
+The **Main Session** is your conversation with the Main Member about what you want delivered.
+Main acts as **Leader** by default and delegates specialist work as needed.
+Members working together under one Playbook in that Main Session form a Team.
+They can work in their own Sessions and share goals, messages and evidence through a **Board**.
 
-**Dividing the work also lets a team choose models by role.** A Leader
-needs to understand your intent, coordinate the work and judge whether
-the evidence supports delivery. Just as a team lead need not be the
-strongest engineer, the Leader need not use the most capable model.
-For a compiler migration, for example, a model with strong technical
-reasoning can handle the architecture work while a model suited to
-coordination leads the team and remains accountable for delivery.
+```mermaid
+flowchart TB
+    User[User] <--> Main[Main · Leader]
+    Main <--> Board[(Board · Shared context)]
+    Board <--> A[Architect]
+    Board <--> D[Developer]
+    Board <--> V[Verifier]
+    Board <--> S[Steward]
+    Board <--> R[Reviewer]
+```
 
-## Who drives the work?
+Members can address a colleague by name (Direct) or post a message for the harness
+to route to subscribers (Watch). The harness can also remind Members to check for missed
+work (Heartbeat). **The workflow emerges at runtime** as Members decide what to do next
+based on the goal and the evidence available.
 
-The Members working together in one Main Session under one Playbook
-form a **Team**. Activating the Playbook enables communication and tools
-for that work. The same delivery and authority rules apply when a single
-Member handles the work alone.
+An existing patch can go straight to a verifier. When a change needs implementation,
+the developer can go idle after submitting a patch while the verifier checks it.
+Either can consult the architect directly about a technical trade-off.
 
-- A **Role** defines responsibilities, Skills, optional watches and execution settings.
-- A **Member** is an agent working in a role. A name like
-  `shipyard/developer/api` identifies the same Member across Boards.
-- The **Main Member** (Main) is the agent you’re talking to. Main owns the
-  goal and delivery, brings in other Members and consults you on decisions
-  that need your input. Only Main can be **Leader**, its default role.
-- A **Session** can hold conversation history and working context.
-  When a Member wakes again under the same Main Session and Playbook,
-  reusing that Member’s original Session is best effort. If the Member’s harness
-  can’t resume a Session by ID or can’t find it, the same Member
-  can continue in a new one.
-- The **Board** keeps the shared record for one Playbook in one Main Session
-  on a given harness.
-- The **Harness** starts Members and delivers messages.
-  Each Member can use the Skills and built-in tools its harness provides.
+Reopen the same Playbook in the same harness and Main Session to consult the existing Board.
+The harness tries to resume each Member’s Session. Reopening the Board never replays
+pending work or restores previous approvals.
 
-Declaring a role doesn’t start a Member. The Leader usually reuses one
-Member per role. When API and UI changes can proceed independently, it
-can bring in two developers named `api` and `ui` and send follow-ups
-to each by name.
+## Try Shipyard
 
-In Shipyard, even a one-line edit goes to a developer. If that developer
-is busy, the Leader can queue a follow-up. Main [covers a role](spec/agent-playbooks-spec.md#leader-coverage)
-only when delegation is unavailable. Self-checks cannot satisfy independent review.
+[Shipyard](playbooks/shipyard/PLAYBOOK.md) is a Playbook for software delivery.
+[Install Teamwork](https://github.com/compforge/teamwork) for a supported host.
+Copy [the entire Shipyard directory](playbooks/shipyard) to `.agents/playbooks/shipyard/`
+in a trusted project and ask the agent to use it.
 
-[Shipyard’s configuration](playbooks/shipyard/config.json) allows up to ten
-Members besides Main. You can also [limit Members per role](spec/agent-playbooks-spec.md#counting-members)
-and [choose a harness and model](spec/agent-playbooks-spec.md#role-configuration).
+> Use shipyard to add a date filter to CSV exports. Keep existing clients working and prepare a PR.
 
-## What’s on the Board?
+1. **Clarify the request.** If the project leaves the time zone open, the Leader asks you
+   and records “Use the account time zone” on the Board.
+2. **Implement and verify.** The [developer](playbooks/shipyard/roles/developer/ROLE.md) posts
+   `changes.ready`. The [verifier](playbooks/shipyard/roles/verifier/ROLE.md) watches that topic
+   and checks the midnight boundary and older clients. If midnight records are missing,
+   the verifier sends reproduction steps to the developer and checks the revised patch.
+3. **Deliver.** Once the patch passes independent verification and any required blocking review,
+   the Leader asks the [steward](playbooks/shipyard/roles/steward/ROLE.md) to open the authorized PR.
+   You get the link and a list of pending checks.
+4. **Follow up.** The [reviewer](playbooks/shipyard/roles/reviewer/ROLE.md) decides how much
+   advisory review the risk warrants and reports findings and gaps. Fixes from that review
+   wait for your explicit request.
 
-Return to Shipyard in the same Main Session and you can still read the
-team’s earlier work, even after exiting, switching Playbooks or restarting
-the harness.
-A different Main Session or Playbook has its own [Board](spec/agent-playbooks-spec.md#board).
-Reopening a Board does not replay pending work or restore permissions
-or approvals.
+To customize checks for one project, use [file overrides](spec/agent-playbooks-spec.md#file-overrides)
+if your harness supports them. Keep the complete Shipyard in `~/.agents/playbooks/shipyard/`.
+Copy the verifier role to `.agents/playbooks/shipyard/roles/verifier/ROLE.md` in the project.
+Keep the header and add a requirement to the body, such as “Run `make test-exports` before reporting a pass.”
 
-Each member works at its own pace toward a shared outcome. The developer
-can finish a patch and go idle while the verifier checks it. The Leader
-checks the combined evidence before declaring the goal complete.
+## Write your own Playbook
 
-The Board is shared context. Members can read the roster, open goals and
-all messages, including those addressed to someone else. Main maintains
-the goals. Each member shares what others need to continue.
+Think of a recent delivery. What counted as done? Who could make each decision?
+What did each person need to share? Copy the [briefing template](template/briefing)
+and start with two files.
 
-In Shipyard a developer can ask the architect a technical question via
-`designs.requested` or request logs from the steward via `support.requested`.
-The specialist replies directly using `replyTo`. The Leader handles unresolved
-scope and authorization decisions.
+- [PLAYBOOK.md](template/briefing/PLAYBOOK.md) describes when to use the Playbook,
+  what to deliver and what the Leader owns. It lists the available roles.
+- [roles/researcher/ROLE.md](template/briefing/roles/researcher/ROLE.md) describes which facts
+  the researcher checks, whom to ask for help and how to report evidence.
 
-Address a member to request their attention. A role can also declare
-`watch: [changes.ready]` to react when `msg.topic` matches. Either
-route works on its own. Overlap yields one notification. Members check
-current evidence and return to idle after working. The harness handles
-scheduling and heartbeat reminders.
+Add [Skills and watches](spec/agent-playbooks-spec.md#file-format),
+[decision authority](spec/agent-playbooks-spec.md#authority) and
+[role configuration](spec/agent-playbooks-spec.md#role-configuration) as needed.
+Shipyard shows how to document [when to ask the user](playbooks/shipyard/references/escalation.md)
+and [how to check API compatibility](playbooks/shipyard/references/verifiers/api-compatibility.md).
 
-## Try the format
+## Specification and implementation
 
-These examples use the [0.4 draft](spec/agent-playbooks-spec.md).
-[Teamwork](https://github.com/compforge/teamwork) provides the coordination
-mechanisms for running Playbooks in a harness. Check that your harness
-supports `PLAYBOOK.md`, `ROLE.md`, the Board and collaboration tools.
-For work that needs only assignments and answers, see the
-[briefing template](template/briefing/PLAYBOOK.md).
+The [Playbook Spec 0.4 draft](spec/agent-playbooks-spec.md) defines the file format,
+collaboration rules and conformance scenarios. [Teamwork](https://github.com/compforge/teamwork)
+implements discovery, scheduling and message delivery for supported hosts.
 
-Copy [the entire shipyard directory](playbooks/shipyard) to
-`.agents/playbooks/shipyard/` in a project. Then ask the agent to use it.
-
-> Use shipyard to add a date filter to CSV exports. Keep existing
-> clients working and prepare a PR.
-
-The Leader can ask a developer to trace the query while a verifier prepares
-boundary cases. If the time zone is ambiguous, the Leader asks you. Reply
-“Use the account time zone” and the Leader [records your clarification](playbooks/shipyard/PLAYBOOK.md).
-The verifier can check your exact wording when testing the midnight boundary.
-
-When the developer [submits the patch](playbooks/shipyard/roles/developer/ROLE.md),
-the [verifier](playbooks/shipyard/roles/verifier/ROLE.md) checks it before
-commit or push. If midnight records are missing, the verifier sends the
-developer steps to reproduce the bug. The developer fixes the patch and submits it again.
-
-With a verified patch and your authorization, the Leader
-[asks](playbooks/shipyard/PLAYBOOK.md) the
-[steward](playbooks/shipyard/roles/steward/ROLE.md) to open the PR.
-You get the link while the [reviewer](playbooks/shipyard/roles/reviewer/ROLE.md)
-assesses risk and decides whether to inspect the diff directly, use automated review (CCR) or
-skip a low-risk advisory review. The [report](playbooks/shipyard/roles/reviewer/ROLE.md)
-explains that decision and any gaps. Required review gates still apply.
-
-### Customize Shipyard for one project
-
-If your harness supports [file overrides](spec/agent-playbooks-spec.md#file-overrides),
-keep a complete Shipyard in `~/.agents/playbooks/shipyard/`. In a trusted
-project, copy just the [verifier role](playbooks/shipyard/roles/verifier/ROLE.md)
-to `.agents/playbooks/shipyard/roles/verifier/ROLE.md`. Keep its header and
-add a check to the body, such as “Run `make test-exports` before reporting
-a pass.” Ask for `shipyard` as usual. The project supplies the entire role
-file. The [API checklist](playbooks/shipyard/references/verifiers/api-compatibility.md)
-and `PLAYBOOK.md` still come from your user directory.
-
-## Author a Playbook
-
-Think of a project you recently finished. What counted as done, who
-checked the result and which decisions needed your approval?
-
-Copy the [briefing template](template/briefing) for a simple example of
-delegation and follow-up. See the [specification](spec/agent-playbooks-spec.md#1-write-a-playbook)
-for the file format and how to describe [decision authority](spec/agent-playbooks-spec.md#authority).
-Shipyard shows how to include practical guidance on
-[when to escalate](playbooks/shipyard/references/escalation.md) and
-[how to verify compatibility](playbooks/shipyard/references/verifiers/api-compatibility.md).
+| Design notes (in Chinese) | Question |
+| --- | --- |
+| [From Agent to Playbook](docs/agent-and-playbook.md) | When should you split roles and choose different models? |
+| [Sessions and shared context](docs/context.md) | How do Members stay aligned on goals and evidence across Sessions? |
+| [Event-driven choreography](docs/collaboration.md) | How do messages drive the work, and when does the Leader intervene? |
