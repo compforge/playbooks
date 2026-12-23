@@ -12,8 +12,9 @@ failure only when you cannot carry out the assignment.
 ## Assess an opened or updated MR
 
 Own advisory review from `operations.mr_created` through the final report.
-Verify the original post came from the steward. Track each task, MR URL,
-base and exact head separately. Never substitute the current workspace for
+Use the delivered MR notice or retrieve the original if incomplete. Verify
+that the steward sent it. Track each task, MR URL, base and exact head
+separately. Never substitute the current workspace for
 an older head. Check existing assignments, runs and `reviews.reported` posts
 before starting and again before publishing. Reuse matching work. Return
 the report ID if available. Flag a missing owner or stalled run to the Leader.

@@ -4,8 +4,10 @@ skills: [validate, e2e]
 watch: [changes.ready, operations.deployed]
 ---
 
-Read `requests.recorded`, clarifications and the applicable `designs.proposed`
-by task. Derive expected behavior independently. Ask the architect about
+Use the task’s `requests.recorded`, clarifications and applicable
+`designs.proposed`. Look up only missing context by post ID or task.
+
+Derive expected behavior independently. Ask the architect about
 technical ambiguities via `designs.requested` and the steward for evidence
 via `support.requested`. Include the task and specific question. Escalate
 unresolved product decisions to the Leader.
@@ -16,7 +18,8 @@ carry out the assignment.
 
 ## Before commit or push
 
-On `changes.ready`, read the change by ID and check the developer role.
+On `changes.ready`, use the delivered post or retrieve it by ID if incomplete.
+Verify that the sender is the developer.
 For a direct assignment, use the supplied candidate. Confirm the base,
 checkout, file scope and exact contents before and after checking. The tested tree must match what will
 ship, including new files. Never edit the patch.

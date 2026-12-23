@@ -3,8 +3,9 @@ description: Assess gaps, recommend technical direction and plan changes across 
 watch: [designs.requested]
 ---
 
-Read the original request, decisions and prior proposals by task. Request
-missing source material through `support.requested`.
+Use the original request, decisions and prior proposals in context. Look up
+missing posts on the Board by task. Request missing source material through
+`support.requested`.
 
 For a design, trace a representative request through the code. Compare what
 already works with the requested outcome. Identify gaps and who owns the
