@@ -252,7 +252,7 @@ and `{}` have the same effect.
 | --- | --- |
 | `maxMembers` | Nonnegative safe integer (0 through 9007199254740991). Limits Members in this role, excluding Main. If omitted, any Team limit still applies. |
 | `harness` | Nonempty string naming the harness that runs Members in this role. The host resolves the name. `native` or the current host's name selects the host's default execution backend. |
-| `model` | Nonempty string selecting a model on the resolved backend. |
+| `models` | Nonempty array of distinct, nonblank model ID strings in preference order. |
 
 Before activation, the harness MUST reject invalid Playbook or role configuration
 and unknown fields. For roles that can start Members, it MUST also reject
@@ -285,7 +285,7 @@ roles and reject Member creation.
 
 #### Execution defaults
 
-The host MAY override only `harness` and `model`. Resolve each independently
+The host MAY override only `harness` and `models`. Resolve each independently
 at activation, using the host's explicit override for this role, then the
 file. Members of a role share execution settings and keep distinct identities.
 By default they inherit Main's harness and model. If the selected harness
@@ -297,14 +297,20 @@ defaults for routine delivery work.
 ```json
 {
   "harness": "codex",
-  "model": "fast-model"
+  "models": ["fast-model", "general-model"]
 }
 ```
 
-If a backend only detects an unavailable model at launch, report the blocker
-to the Leader. Never silently substitute a model or harness. The harness
-MUST keep each Member's harness and model bindings for follow-ups, answers
-and subscription wakeups throughout this activation, even if the Session changes.
+A host override of `models` MUST replace the whole list. On first use, the
+harness MUST select the first available candidate in the configured order.
+For follow-ups, answers and subscription wakeups, it SHOULD reuse that
+Member's last successful candidate while available, then fall back to the
+configured order. Members of the same role make independent selections.
+
+If no candidate is available, the harness MUST report the blocker to the
+Leader. It MUST NOT switch harnesses or select a model outside the list.
+It MAY try another candidate only before submitting work. It MUST NOT
+replay submitted work to switch models.
 
 ## 2. Use a Playbook
 
@@ -442,7 +448,7 @@ goal completion. The Playbook defines any review or acceptance process.
 | The Leader splits independent company reports between researchers named `cedar` and `willow`. | A follow-up for `cedar` reaches only that researcher, even after a Session change. |
 | A subscription is the first work for a role. | The harness supplies a Member identity. The Leader can address it directly and subsequent notices create no extra Member. |
 | The Playbook or a role sets `maxMembers` to `-1`, `1.5`, `"1"` or `9007199254740992`. | Activation fails with the offending configuration path. |
-| The Playbook's `config.json` contains `harness`, `model` or another unsupported field. | Activation fails with the Playbook configuration path. |
+| The Playbook's `config.json` contains `harness`, `models` or another unsupported field. | Activation fails with the Playbook configuration path. |
 | A role has `maxMembers: 0` and an unavailable harness. | Activation succeeds. A direct request to create a Member in that role fails. No backend starts. |
 | The Playbook sets `maxMembers: 0`. Main posts to a topic watched by developer and verifier. | The post identifies Main as Leader. Main learns that neither role could be staffed. |
 | Shipyard needs an edit. The developer role has `maxMembers: 0` and a verifier is available. | Main makes the edit and sends the exact candidate directly to the verifier. Commit and push still require an independent pass. |
@@ -460,7 +466,11 @@ goal completion. The Playbook defines any review or acceptance process.
 | A Member loses execution context or history. | The harness reports the loss to the Leader. |
 | A Member starts a new Session with the previous history intact. | The harness does not claim that the original Session resumed or that history was lost. |
 | Two developers join without execution defaults. Main resumes the conversation and delegates new work to one developer. | Both inherit Main's harness and model. Only the addressed developer wakes. That developer SHOULD continue in the original Session if available. |
-| Only the steward role selects a model. The host overrides only its harness. | Each steward uses that model on the selected harness. Other roles inherit Main's settings. |
+| A steward lists `["a", "b", "c"]`. The host overrides only `harness`. The selected harness offers c and b. | The first selection is b. Other roles inherit Main's settings. |
+| The host overrides `models` with `["d"]`. Only models in the original list are available. | Report the blocker without submitting work. |
+| A role supplies `model`, an empty `models` array, a blank ID or a duplicate ID. | Activation fails and identifies the role configuration. |
+| Two Members share `["a", "b"]`. One last succeeded with b. Both candidates are available when the other Member starts. | The first SHOULD continue with b. The new Member selects a. |
+| The connection drops after work was submitted. | Do not replay the work on the next candidate. |
 | A role selects `"harness": "codex"` and the host can start Codex. | On Codex the role runs on the host's default backend. A different host runs that role through its configured Codex integration. Main stays on the original host. |
 | A role supplies `profile` or an empty `harness`. | Activation fails and identifies the role configuration. |
 | A role that can start Members supplies a command or an unknown harness. | Activation fails and the original conversation continues. |
