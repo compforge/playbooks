@@ -44,6 +44,8 @@ The **Main Session** is your conversation with the Main Member about what you wa
 Main always serves as **Leader** and delegates specialist work as needed.
 Members working together under one Playbook in that Main Session form a Team.
 They can work in their own Sessions and share goals, messages and evidence through a **Board**.
+The Board and the parts of each Member’s context relevant to this team form its [Playbook Context](docs/context.md) (in Chinese).
+One Leader can lead several teams in the same Main Session. Each team has its own Board.
 
 ```mermaid
 flowchart TB

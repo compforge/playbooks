@@ -36,6 +36,7 @@ Session 是积累和延续上下文的重要载体。
 
 你与主成员 Main 的对话称为 **Main Session（主会话）**，承载这次交付意图。Main 始终担任 **Leader**，按需委派专业工作。
 在同一主会话中使用同一 Playbook 协作的成员组成一个团队（Team）。他们可以在各自的会话中工作，通过 **Board** 共享目标、消息和证据。
+Board 和各成员与本团队工作相关的上下文共同构成 [Playbook Context](docs/context.md)。同一位 Leader 可以在主会话中同时带多支团队，每支团队有自己的 Board。
 
 ```mermaid
 flowchart TB

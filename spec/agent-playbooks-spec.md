@@ -14,8 +14,9 @@ It carries the user’s intent for a delivery as they clarify requirements,
 request fixes or pursue several goals at once. Main owns the outcome.
 
 The Members working together in one Main Session under one Playbook form
-a **Team**. The same Team can continue across activations. Each activation
-sets the lifetime of message routing for that Team.
+a **Team**. The same Main Session can use several Playbooks at once.
+Main leads each Team, and each Team receives messages independently.
+The same Team can continue across activations.
 
 **Delegation is the default.** The Leader
 coordinates the work and assigns specialist tasks to Members as needed.
@@ -37,10 +38,15 @@ recommendations and options for compatible implementations.
   Members may have their own Sessions for work on the Team.
 
 The harness MUST identify a Member globally by Playbook name, role name
-and Member name. Main MUST keep the identity `<playbook>/leader/main`.
-The same Member can participate in several Teams.
-Each [Board](#board) tracks participation independently. A shared identity
-grants no access to another Board.
+and Member name. Main MUST keep the identity `<playbook>/leader/main`
+in each Team. Teams track participation separately. Membership in one
+Team grants no access to another Team's [Board](#board).
+
+**Playbook Context** combines the Team's shared context with the parts
+of each Member's context relevant to that Team. The Board holds the shared
+part. The Main Session is also the Leader's Session. One clarification may
+matter to several Teams. Session contents are not shared automatically.
+No merged Session or separate Playbook Context ID is required.
 
 Identity persists across changes of backend or Session. Where supported,
 the harness SHOULD keep each Member’s context separate and preserve it
@@ -245,7 +251,7 @@ and `{}` have the same effect.
 | Field | Meaning |
 | --- | --- |
 | `maxMembers` | Nonnegative safe integer (0 through 9007199254740991). Limits Members in this role, excluding Main. If omitted, any Team limit still applies. |
-| `harness` | Nonempty string naming the harness that runs Members in this role. The host resolves the name. `native` or the current host's name selects its native subagents. |
+| `harness` | Nonempty string naming the harness that runs Members in this role. The host resolves the name. `native` or the current host's name selects the host's default execution backend. |
 | `model` | Nonempty string selecting a model on the resolved backend. |
 
 Before activation, the harness MUST reject invalid Playbook or role configuration
@@ -342,11 +348,11 @@ just the working directory before `~/.agents/playbooks/`.
    The harness MUST preserve the user's conversation and give Main the original
    request, relevant context, `PLAYBOOK.md` body and each listed role's identifier and
    description. The Leader handles the triggering request immediately.
-   The user should see which Playbook is active.
-4. Follow-up messages in that conversation MUST reach Main until the user
-   leaves or switches Playbooks. A different conversation
-   MUST NOT inherit this activation. Leaving or switching ends routing to the
-   previous Team. Late results MUST stay associated with their original work.
+   The user should see which Playbook joined the conversation.
+4. Follow-up requests in that conversation MUST reach Main. A different
+   conversation MUST NOT inherit this activation. Using another Playbook
+   MUST NOT interrupt routing for the first Team. Leaving a Team ends routing
+   only for that Team. Late results MUST stay with their original Team and task.
 
 ### Work together
 
@@ -372,7 +378,7 @@ them. Main MUST NOT present a self-check as independent verification or
 approve on a human’s behalf.
 
 The harness MUST give each Member its role instructions. Members read the
-goals, roster and original messages on the Board, ask each other questions
+goals, roster and original messages on the Board as needed, ask each other questions
 and share answers, results and evidence there. The harness delivers messages.
 
 1. **Direct.** A message MUST notify its explicit receivers even when they
@@ -387,19 +393,22 @@ and share answers, results and evidence there. The harness delivers messages.
 Make messages readable before notification. Combine Direct and Watch,
 exclude the sender and notify each selected Member once per message.
 A progress update without receivers or a matching topic stays quiet.
-Members read the referenced messages and current context, decide what
-still needs doing, share results and return to idle without permission.
-The harness MUST retain new references for busy Members. Reading shared
-context MUST NOT claim another Member's work. On exit revoke access for
-the old activation and stop routing. If a required watch cannot be
-supported, reject activation before taking over the conversation.
+Members can act on complete messages as delivered and consult the Board
+for missing context. They decide what to do, share results and return to idle.
+The harness MUST retain new messages or their references until busy
+Members can process them. Reading shared context MUST NOT claim another
+Member's work. On exit revoke access and stop routing for that Team only.
+If a required watch cannot be supported, reject activation before taking
+over the conversation.
 
 ### Keep responsibility for the goal
 
-While the Team is active, a Member result, failure or requested answer MUST
-allow Main to act again even if its previous turn ended. A harness MUST
-report delivery failures and any loss of execution context or history to
-Main. Starting a new Session MUST NOT be reported as resuming the
+Main can continue independent work. When only required feedback remains,
+Main can wait for updates or let a host that supports wakeups notify it
+when work progresses. The harness MUST let Main retrieve relevant results,
+failures and requested answers and act on them. They MUST remain accessible
+after Main's turn ends. The harness MUST report delivery failures and
+any loss of execution context or history to Main. Starting a new Session MUST NOT be reported as resuming the
 original Session, even if the history carries over. Background execution
 and recovery of execution context after a restart are optional.
 The shared Board MUST remain available on reentry.
@@ -452,16 +461,16 @@ goal completion. The Playbook defines any review or acceptance process.
 | A Member starts a new Session with the previous history intact. | The harness does not claim that the original Session resumed or that history was lost. |
 | Two developers join without execution defaults. Main resumes the conversation and delegates new work to one developer. | Both inherit Main's harness and model. Only the addressed developer wakes. That developer SHOULD continue in the original Session if available. |
 | Only the steward role selects a model. The host overrides only its harness. | Each steward uses that model on the selected harness. Other roles inherit Main's settings. |
-| A role selects `"harness": "codex"` and the host can start Codex. | Codex uses a native subagent. A different host runs that role through its configured Codex integration. Main stays on the original host. |
+| A role selects `"harness": "codex"` and the host can start Codex. | On Codex the role runs on the host's default backend. A different host runs that role through its configured Codex integration. Main stays on the original host. |
 | A role supplies `profile` or an empty `harness`. | Activation fails and identifies the role configuration. |
 | A role that can start Members supplies a command or an unknown harness. | Activation fails and the original conversation continues. |
 | The verifier role watches `changes.ready` and has no assigned Member. A developer looks up who can verify a patch. | The developer SHOULD be able to find the verifier’s responsibilities and watched topics. The lookup alone starts no Member and reserves no slot. |
 | Two architects join at different times. A developer reads Members. | The roster distinguishes both architects and shows each join time and last wakeup, if any. Reading leaves wakeup times unchanged. |
-| Main edits a patch directly and posts progress without receivers or a matching topic. | The roster and post identify Main as Leader. The post retains its original time. No subscriber wakes. |
+| Main edits a patch directly and posts progress without receivers or a matching topic. | Readers can identify Main as Leader from the sender and roster. The post retains its original time. No subscriber wakes. |
 | Two developers publish with the same topic. | A reader can tell which developer wrote each post, both from the original and from its reference. |
 | Five goals are open under the default limit. The Leader attempts a sixth. | All five remain unchanged. Completing the second frees one place. Appending now preserves the other four entries and their timestamps. |
 | While preparing a release, the Leader adds a compatibility check. | A Member joining later sees both goals in order, each with its own text and creation time. Adding a goal wakes nobody. |
-| Exit Shipyard, switch away and back, or restart the harness. Reactivate in the original Main Session. | The same Board retains its roster, open goals, original messages and their IDs. Main remains Leader. The old activation grants no access. No assignments, questions or notices replay. No Members wake automatically. No permissions or approvals are restored. |
+| Exit Shipyard or restart the harness. Reactivate in the original Main Session. | The same Board retains its roster, open goals, original messages and their IDs. Main remains Leader. The old activation grants no access. No assignments, questions or notices replay. No Members wake automatically. No permissions or approvals are restored. |
 | Change only the harness, Main Session ID or Playbook name. | Each combination has a separate Board. A post on one is invisible to the others and cannot wake their subscribers. |
 | Two Main Sessions each assign `developer@api` in Shipyard. Both developer Sessions are resumable. | Both address `shipyard/developer/api`. Each wakeup SHOULD resume the developer Session for that Main Session. Membership, wakeup times, messages and limits are independent on each Board. |
 | Reopen a Board at `maxMembers: 1` with one developer besides Main. | A follow-up reaches the original developer even with a new Session. A second Member is rejected. |
@@ -473,12 +482,14 @@ goal completion. The Playbook defines any review or acceptance process.
 | A Board event triggers an action covered by both `act.md` and `consult.md`. | The action waits for human approval. Other work continues. |
 | A Member asks which budget applies. The user replies “Use the annual budget.” | The Leader routes the answer to that assignment. The Member continues without a second user prompt. |
 | The Member finds conflicting totals. | The Leader can send a follow-up to the same Member and receives its revised finding. |
-| An unrelated chat or a new Playbook is active when a late result arrives. | The result stays with the original assignment. |
+| Main uses Shipyard and Briefing in the same Main Session. A verification result arrives while Main works on the brief. | Main can continue leading both Teams. The result stays with the original Shipyard assignment. Briefing Members do not automatically receive it. |
+| The user clarifies a constraint to Main. Main shares it with just one Team. | Only that Team's Board shows the clarification. Neither Team gains access to the full Main Session. |
+| Main waits for required verification or the host can wake Main when it arrives. | Main can retrieve the result and decide what to do next. A wait can end or a Team can go idle with the goal still unmet. |
 | A requested Skill is missing. | The affected role sees the missing reference and can report a blocker or use an allowed alternative. |
 | A listed role has no definition. | Activation fails with the missing path. The previous conversation remains usable. |
 | A researcher with no watches receives a question. | Direct wakes the researcher. Others can read the question. |
 | A receiver also watches the exact topic. | One notification, including a reference to the original. A prefix alone does not match. |
-| Two messages arrive during work. | Both references survive until the next check. The Member can finish and return to idle. |
+| Two messages arrive during work. | Both messages or their references survive until the Member can process them. The Member can finish and return to idle. |
 | A heartbeat prompts a check after work has finished. | The Member can return to idle without repeating the action. |
 | A developer sends `verification.passed`. | The sender remains identifiable. The topic alone cannot satisfy independent verification. |
 | A role watches a topic without a declared publisher. | Activation succeeds. Duplicate or blank watch entries fail. |

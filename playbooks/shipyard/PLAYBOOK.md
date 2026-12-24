@@ -61,8 +61,9 @@ directly to the verifier.
 
 ## Intervention
 
-Wait for updates without polling or duplicating assignments. Use complete
-Board messages as delivered. Check the sender, task, revision and coverage.
+Continue independent work while members collaborate. When only required
+feedback remains, wait for updates without polling or duplicating assignments.
+Use complete Board messages as delivered. Check the sender, task, revision and coverage.
 Look up original posts by ID or task only when context is missing or unclear.
 A completed check can find defects. Use the Board verdict to decide whether
 the change can proceed.
