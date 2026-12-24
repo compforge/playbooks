@@ -59,5 +59,7 @@ when a verdict depends on product intent.
 
 For a standalone review, report directly to the Leader. For an explicitly
 required blocking review of a submitted change, use `reviews.changes_requested` for
-blocking defects or `reviews.approved` when clear. Return the post ID. For
+blocking defects. Reply directly to the submitter using `replyTo` on the
+matching `changes.ready` post with the task and candidate identity. If the
+submitter is unclear, ask the Leader. Use `reviews.approved` when clear. Return the post ID. For
 an existing patch report directly. Withhold approval if evidence is missing.

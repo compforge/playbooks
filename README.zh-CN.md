@@ -75,6 +75,10 @@ Harness 会尽量复用成员会话。旧任务不会自动重放，之前的批
 4. **跟进评审。** [评审成员](playbooks/shipyard/roles/reviewer/ROLE.md)按风险决定如何开展建议性评审，
    并报告结论和未覆盖的范围。你明确要求修复后，团队才会处理这些建议。
 
+多位开发成员共同交付一个补丁时，各自选择工作树，发布 `changes.contributed`。
+[架构成员](playbooks/shipyard/roles/architect/ROLE.md)负责集成，统一提交验收。
+详见[多人交付同一个补丁](docs/collaboration.md#多人交付同一个补丁)。
+
 如果 Harness 支持，可以为单个项目使用[文件覆盖](spec/agent-playbooks-spec.zh-CN.md#文件覆盖)。
 例如，将完整的 Shipyard 放在 `~/.agents/playbooks/shipyard/`，将验收角色文件复制到项目的
 `.agents/playbooks/shipyard/roles/verifier/ROLE.md`。保留文件头，在正文增加「验收通过前运行 `make test-exports`」。

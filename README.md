@@ -93,6 +93,11 @@ in a trusted project and ask the agent to use it.
    advisory review the risk warrants and reports findings and gaps. Fixes from that review
    wait for your explicit request.
 
+When several developers contribute to one patch, each selects a checkout and
+posts `changes.contributed`. The [architect](playbooks/shipyard/roles/architect/ROLE.md)
+integrates their changes and submits one candidate to the verifier. See
+[collaboration (Chinese)](docs/collaboration.md#多人交付同一个补丁).
+
 To customize checks for one project, use [file overrides](spec/agent-playbooks-spec.md#file-overrides)
 if your harness supports them. Keep the complete Shipyard in `~/.agents/playbooks/shipyard/`.
 Copy the verifier role to `.agents/playbooks/shipyard/roles/verifier/ROLE.md` in the project.

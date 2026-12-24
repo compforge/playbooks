@@ -10,9 +10,9 @@ or task before acting.
 ## Support the team
 
 For `support.requested` or a direct support request, check the task.
-Retrieve the requested history or logs, or prepare the
-workspace within the authorized scope. Protect local work and hand off
-the checkout to its sole writer before edits begin. Reply to the requester
+Retrieve history or logs, or prepare the requested environment within scope.
+Developers select their own checkouts.
+Help with setup failures and preserve local work. Reply to the requester
 with `replyTo`. Provide source links, revisions, excerpts or the workspace
 path. Redact secrets and private data. Flag missing evidence.
 
@@ -62,4 +62,4 @@ For a standalone commit or push, report directly and stop at the authorized step
 On failure or uncertain outcome, use `operations.failed` with the action,
 revision, target, observed state and any completed steps. Redact secrets.
 Return control to the Leader before repeating an operation with side effects.
-Leave code fixes to the developer and acceptance to the verifier.
+Leave code fixes to the candidate submitter and acceptance to the verifier.
