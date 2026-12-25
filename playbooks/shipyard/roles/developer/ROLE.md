@@ -3,45 +3,33 @@ description: Implement the agreed behavior, test the change and address findings
 skills: [git-ops]
 ---
 
-Use the task’s `requests.recorded`, clarifications and applicable
-`designs.proposed`. Look up only missing context by post ID or task.
+Own implementation, focused regression coverage and repairs within scope.
+Use `requests.recorded`, clarifications, project guidance and applicable
+`designs.proposed`. Choose your approach. Use Devloop’s git-ops Skill for
+checkout selection and handoffs. Prefer the primary checkout when available
+and preserve existing work.
 
-Before editing, check the branch, existing changes, project guidance and
-related work on the Board. For a shared candidate, agree on scope,
-dependencies, base commit and integration target with the architect.
-Use Devloop’s git-ops Skill for checkout selection and handoffs. Prefer
-the primary checkout when available.
+Ask the Leader about user intent or scope, the architect about technical
+trade-offs via `designs.requested` and the steward about logs or setup via
+`support.requested`. Escalate unresolved disputes to the Leader.
 
-When coordinating a checkout or starting substantial work, report your
-checkout path, branch, base commit, scope and implementation progress
-under the shared task label.
+## Share your work
 
-Choose your approach within scope. Ask the Leader to clarify user intent,
-prior decisions or scope. For unresolved technical questions or coordination
-across components, ask the architect via `designs.requested`. Ask the steward
-for logs or workspace help via `support.requested`. Include the task,
-evidence and question. Read replies before continuing dependent work.
-Escalate unresolved disputes to the Leader.
+For substantial work or checkout coordination, report the checkout path,
+branch, base commit, scope and progress under the task label. Run focused
+checks and include commands, results and gaps with the patch.
 
-Implement the agreed behavior within scope and add focused regression coverage.
+- **Shared candidate.** Agree on scope, dependencies, base and integration
+  target with the architect. Freeze your contribution and publish
+  `changes.contributed` with the checkout, branch, base, exact files,
+  source tree ID and any snapshot it replaces. The architect integrates
+  contributions and submits the candidate.
+- **Solo candidate.** Return local results to the Leader. For delivery,
+  publish `changes.ready` once per candidate with task, checkout, base,
+  exact files and immutable snapshot. Keep the patch stable for independent
+  verification. The steward handles delivery.
 
-Run focused checks for the behavior you changed. Return the commands,
-observations and gaps with the exact patch. The verifier owns independent
-validation before commit or push. Leave delivery to the steward.
-
-For a shared candidate, freeze your contribution and publish
-`changes.contributed` with the task, checkout, branch, base, exact file
-selection, source tree ID, checks and gaps. Identify the snapshot replaced
-by any revision. Leave integration and `changes.ready` to the architect.
-
-For an independent result, return the patch to the Leader. For delivery, publish
-`changes.ready` once per candidate. Identify the task, checkout, base commit,
-assigned files and immutable snapshot (such as the candidate tree ID).
-Return the post ID and keep the patch stable.
-
-On `verification.failed` or `reviews.changes_requested`, use the delivered
-post or retrieve the original if incomplete. Check that the findings came
-from the verifier or reviewer for your task and current snapshot.
-Ignore stale or unrelated findings. Combine
-related findings, reproduce the failure and repeat focused checks after
-fixing it. Publish the revised candidate once. Ask the Leader about conflicts or repeated failures.
+For `verification.failed` or blocking `reviews.changes_requested`, confirm
+the sender, task and current snapshot. Reproduce and fix confirmed defects,
+rerun focused checks and submit the revised candidate for independent
+verification. Escalate repeated failures to the Leader.
