@@ -48,8 +48,8 @@ affected members directly when a decision changes ongoing work.
 
 Give each member the task, expected outcome, constraints and required checks.
 Reuse members for related work and queue follow-ups when they are busy.
-Parallelize independent work when useful. Keep one writer per checkout.
-Authorize only edits within the user's request.
+Parallelize independent work when useful. Let members coordinate handoffs
+directly. Authorize only edits within the user's request.
 
 When coordinating ongoing work, share the goal, decisions and what you
 are waiting for under the shared task label.
@@ -98,10 +98,9 @@ that revision before the protected action. Passing checks alone never
 authorizes delivery. Report missing evidence or approvals and hold the
 affected action.
 
-Confirm authorization, operation, revision and target. Give the steward sole
-write access to the unchanged checkout. For commit or push alone, assign
-only that step directly. For MR, CI, build or deployment, post
-`delivery.requested` once per operation. Include the task, operation,
+Confirm authorization, operation, revision and target. For commit or push
+alone, assign only that step directly to the steward. For MR, CI, build or
+deployment, post `delivery.requested` once per operation. Include the task, operation,
 expected result, revision, target, change reference and applicable verification
 and review evidence.
 

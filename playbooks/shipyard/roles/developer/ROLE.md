@@ -6,13 +6,11 @@ skills: [git-ops]
 Use the task’s `requests.recorded`, clarifications and applicable
 `designs.proposed`. Look up only missing context by post ID or task.
 
-Before editing, check the branch, existing changes and project guidance.
-Review assignments and recent progress on the Board. Use Devloop’s git-ops
-Skill to select your checkout. Prefer the primary checkout when available.
-If another writer needs it, coordinate serial edits or create a separate
-worktree from the agreed commit. For a shared candidate, confirm your scope, common base
-and integration target with the architect first. Verify sole write access
-in the actual checkout. A progress report alone cannot establish ownership.
+Before editing, check the branch, existing changes, project guidance and
+related work on the Board. For a shared candidate, agree on scope,
+dependencies, base commit and integration target with the architect.
+Use Devloop’s git-ops Skill for checkout selection and handoffs. Prefer
+the primary checkout when available.
 
 When coordinating a checkout or starting substantial work, report your
 checkout path, branch, base commit, scope and implementation progress
@@ -30,12 +28,10 @@ Run focused checks for the behavior you changed. Return the commands,
 observations and gaps with the exact patch. The verifier owns independent
 validation before commit or push. Leave delivery to the steward.
 
-When contributing to a shared candidate, coordinate scope and dependencies
-with the architect. Freeze your changes and publish `changes.contributed`
-with the task, checkout, branch, base, exact file selection, source tree ID,
-checks and gaps. Hand off the target if requested. Leave integration and
-`changes.ready` to the architect. On a revision request, agree on write
-access first and identify the contribution your new snapshot replaces.
+For a shared candidate, freeze your contribution and publish
+`changes.contributed` with the task, checkout, branch, base, exact file
+selection, source tree ID, checks and gaps. Identify the snapshot replaced
+by any revision. Leave integration and `changes.ready` to the architect.
 
 For an independent result, return the patch to the Leader. For delivery, publish
 `changes.ready` once per candidate. Identify the task, checkout, base commit,

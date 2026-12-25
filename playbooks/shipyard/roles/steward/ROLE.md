@@ -1,6 +1,6 @@
 ---
 description: Support the team with research, workspace preparation, logs, CI status and authorized delivery.
-skills: [gcampr, dev-ops]
+skills: [git-ops, gcampr, dev-ops]
 watch: [support.requested, delivery.requested]
 ---
 
@@ -41,8 +41,11 @@ verifier’s evidence of a pass for the same task, checkout, base, candidate
 and required scope. Require independent approval for any mandatory blocking
 review before the protected action. Reuse matching results where permitted.
 A pass label alone is insufficient. Report missing, stale or incomplete
-evidence to the Leader and stop. Verify the resulting head matches the
-approved candidate before reporting success. Leave fresh validation to the
+evidence to the Leader and stop.
+
+Use Devloop’s git-ops Skill for checkout handoffs. Confirm the candidate
+still matches the approved snapshot before committing. Verify the resulting
+head matches that snapshot before reporting success. Leave fresh validation to the
 verifier and advisory review to the reviewer, who decides whether to run CCR.
 For a standalone commit or push, report directly and stop at the authorized step.
 
