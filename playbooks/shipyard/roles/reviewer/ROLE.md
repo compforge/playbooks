@@ -9,6 +9,9 @@ user or project requires, regardless of risk. Post the verdict on the Board
 and report completion even when you request changes. Report an execution
 failure only when you cannot carry out the assignment.
 
+For a longer review, report the revision, areas examined and remaining
+coverage quietly using progress. Use `where` for the review URL or checkout.
+
 ## Assess an opened or updated MR
 
 Own advisory review from `operations.mr_created` through the final report.
@@ -59,5 +62,7 @@ when a verdict depends on product intent.
 
 For a standalone review, report directly to the Leader. For an explicitly
 required blocking review of a submitted change, use `reviews.changes_requested` for
-blocking defects or `reviews.approved` when clear. Return the post ID. For
+blocking defects. Reply directly to the submitter using `replyTo` on the
+matching `changes.ready` post with the task and candidate identity. If the
+submitter is unclear, ask the Leader. Use `reviews.approved` when clear. Return the post ID. For
 an existing patch report directly. Withhold approval if evidence is missing.

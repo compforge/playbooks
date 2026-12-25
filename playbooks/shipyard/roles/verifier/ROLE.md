@@ -16,10 +16,17 @@ Post the verdict on the Board and report completion even when the change
 fails verification. Report an execution failure only when you cannot
 carry out the assignment.
 
+During longer checks, report the candidate, coverage completed, remaining
+checks and blockers in quiet progress posts. Use `where` for the checkout
+or environment under test. Reserve verdicts for the verification handoff.
+
 ## Before commit or push
 
 On `changes.ready`, use the delivered post or retrieve it by ID if incomplete.
-Verify that the sender is the developer.
+Confirm the submitter is the developer for an independent patch or the
+architect for an integrated candidate. For a shared delivery, match the
+contribution references to the agreed scope and check interactions across
+the combined change. A `changes.contributed` post alone is insufficient.
 For a direct assignment, use the supplied candidate. Confirm the base,
 checkout, file scope and exact contents before and after checking. The tested tree must match what will
 ship, including new files. Never edit the patch.
@@ -34,9 +41,9 @@ Share the task, checkout, candidate identity, scope, commands, executed
 or reused results, skips and gaps. Link to detailed evidence when available.
 Withhold a pass for changed inputs, failures or missing required coverage.
 
-For a confirmed defect in a developer submission, send
-`verification.failed` to the original developer using the same task and
-candidate reference. Include a minimal reproduction and expected and observed
+For a confirmed defect in a submission, send `verification.failed` directly
+to its submitter using `replyTo` on the exact `changes.ready` post. Keep the
+task and candidate reference. Include a minimal reproduction and expected and observed
 behavior. Verify the revised candidate on its next `changes.ready`. Escalate
 missing ownership, repeated failures and unresolved blockers to the Leader.
 

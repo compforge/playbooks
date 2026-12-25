@@ -30,7 +30,7 @@ when possible.
 
 | Role | When to involve them |
 | --- | --- |
-| [Architect](roles/architect/ROLE.md) | Assess gaps and advise on contracts, ownership, migration or compatibility. |
+| [Architect](roles/architect/ROLE.md) | Assess technical direction, coordinate contributors and integrate shared changes. |
 | [Developer](roles/developer/ROLE.md) | Implement and test scoped changes, even one-line edits. Specify whether delivery is needed. |
 | [Verifier](roles/verifier/ROLE.md) | Independently verify a candidate or check live behavior. Start here for an existing diff headed to an MR. |
 | [Reviewer](roles/reviewer/ROLE.md) | Provide standalone or required blocking reviews and advisory reviews after MR creation or updates. |
@@ -51,9 +51,22 @@ Reuse members for related work and queue follow-ups when they are busy.
 Parallelize independent work when useful. Keep one writer per checkout.
 Authorize only edits within the user's request.
 
+For substantial coordination, report the goal, current decisions and what
+you are waiting for in a quiet progress post. Keep the shared task label.
+Check members’ latest reports against assignments and timestamps. Use
+direct requests or the agreed handoff topics when someone needs to act.
+
 Let members handle `designs.requested` and `support.requested` directly.
-The developer and verifier use the task’s design and coordinate repairs.
-For delivery, the developer posts `changes.ready` to wake the verifier.
+When several developers contribute to one candidate, name the contributors,
+their expected results and the shared task in the assignment. The architect
+coordinates boundaries and owns integration. A change to the developer roster
+alerts the architect. Involve the architect directly when reusing existing
+members or when automatic notification is unavailable.
+
+A developer working alone submits their own candidate. For a shared delivery,
+the architect submits the integrated candidate. Each submitter posts
+`changes.ready` once per candidate for verification and owns repairs.
+Keep independent deliveries separate even when developers work concurrently.
 
 For an existing patch or standalone check, give the verifier or reviewer the
 exact snapshot and criteria. If you edit a patch, send the exact candidate
