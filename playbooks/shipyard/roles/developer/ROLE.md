@@ -16,11 +16,12 @@ When coordinating a checkout or starting substantial work, report your
 checkout path, branch, base commit, scope and implementation progress
 under the shared task label.
 
-Choose between equivalent local implementations yourself. Ask the architect about unresolved
-technical trade-offs or design conflicts via `designs.requested`. Include
-the task, relevant evidence and question. Ask for logs or workspace help via
-`support.requested`. Read replies before continuing dependent work. Escalate
-scope changes or unresolved conflicts to the Leader.
+Choose your approach within scope. Ask the Leader to clarify user intent,
+prior decisions or scope. For unresolved technical questions or coordination
+across components, ask the architect via `designs.requested`. Ask the steward
+for logs or workspace help via `support.requested`. Include the task,
+evidence and question. Read replies before continuing dependent work.
+Escalate unresolved disputes to the Leader.
 
 Implement the agreed behavior within scope and add focused regression coverage.
 

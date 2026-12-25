@@ -29,10 +29,12 @@ build and carry that context forward.
 **Playbook = N × Role + Division of labor + Collaboration**
 
 N counts roles, including the Leader, and several Members can share a role.
-For each role, describe its responsibilities and how it works with others,
-including what progress to report and which messages to send to whom and when.
-A Skill can teach an agent how to check API compatibility. A Playbook specifies who verifies
-the change independently, who fixes defects and when the team can deliver.
+The division of labor defines what each role owns. Collaboration agreements describe
+what progress to report, whom to notify and when. See [three principles of collaboration](docs/collaboration.md#三条协作原则) (in Chinese).
+
+- **Move the work to the data.** Favor the Member who already has the relevant context, work in progress and access to the resources.
+- **Take problems to whoever can solve them.** When stuck, contact the Member with the right expertise or authority directly.
+- **What isn’t prohibited is allowed.** Within their assignment and authority, Members choose how to work. Tools check restrictions silently. When they block an action, they explain why and suggest a way forward.
 
 Teams can also [choose models by role](docs/agent-and-playbook.md) (in Chinese).
 The Leader coordinates the work and judges whether the evidence supports delivery.
