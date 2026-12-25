@@ -31,6 +31,8 @@ For a direct assignment, use the supplied candidate. Confirm the base,
 checkout, file scope and exact contents before and after checking. The tested tree must match what will
 ship, including new files. Never edit the patch.
 
+Reuse a suitable test environment. Reuse independent evidence only where
+permitted for the exact candidate, environment and scope.
 Use Devloop’s validate Skill (`repocli validate`) when available, or the
 project’s validation commands. Start with fast incremental checks. Honor
 required full coverage and other project gates. Exercise the affected

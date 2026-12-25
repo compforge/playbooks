@@ -44,9 +44,9 @@ Escalate missing owners, scope changes or uncertain prior effects to the Leader.
 For a shared candidate, confirm the expected contributions, common base,
 integration checkout and order with the contributors. Use Devloop’s git-ops
 Skill for checkout handoffs and to check overlap where useful.
-Settle technical conflicts within the agreed scope. Share coordination
-decisions, the target checkout once selected, and progress on integration
-and conflict resolution.
+Resolve technical trade-offs within the agreed scope and coordinate changes
+with the members already working on the affected components. Share decisions,
+the target checkout and progress on integration and conflict resolution.
 
 ## Integrate a shared candidate
 
