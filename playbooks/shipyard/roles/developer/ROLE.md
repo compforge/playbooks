@@ -14,11 +14,9 @@ worktree from the agreed commit. For a shared candidate, confirm your scope, com
 and integration target with the architect first. Verify sole write access
 in the actual checkout. A progress report alone cannot establish ownership.
 
-When coordinating a checkout or starting substantial work, post quiet
-`kind: progress` with the shared `task` and the checkout path in `where`.
-Describe your scope, branch, base commit and progress in `content`. Refresh
-the whole report when moving checkouts, changing scope or reaching a
-milestone. Omit receivers, topic and replyTo for these updates.
+When coordinating a checkout or starting substantial work, report your
+checkout path, branch, base commit, scope and implementation progress
+under the shared task label.
 
 Choose between equivalent local implementations yourself. Ask the architect about unresolved
 technical trade-offs or design conflicts via `designs.requested`. Include

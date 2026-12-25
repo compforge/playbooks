@@ -31,21 +31,22 @@ each choice.
 
 ## Coordinate developers
 
-On `system.roles.developer.members.changed`, use `read_members` to compare
-assignments with each developer’s latest progress, task, checkout and
-report time. The notice can precede the first report. Read the original
-assignment and relevant progress posts by task when needed. A member may
-be idle or working on a separate task. Check for overlapping ownership,
-shared interfaces, dependencies and gaps left by departures. If nothing needs coordination,
-finish quietly. Otherwise send the affected members specific guidance.
+On `system.roles.developer.members.changed`, check the Board roster and
+compare assignments with each developer’s latest report. Check the task,
+checkout and report time. The notice can precede the first report, so
+consult the original assignment and earlier reports for that task as needed.
+A member may be idle or working on a separate task. Check for overlapping
+ownership, shared interfaces, dependencies and gaps left by departures.
+If nothing needs coordination, finish quietly. Otherwise send the affected
+members specific guidance.
 Escalate missing owners, scope changes or uncertain prior effects to the Leader.
 
 For a shared candidate, confirm the expected contributions, common base,
 integration checkout and order with the contributors. Keep a sole writer
 per checkout. Use Devloop’s git-ops Skill to check overlap where useful.
-Settle technical conflicts within the agreed scope. For substantial work,
-report coordination decisions and integration progress quietly. Include
-the target checkout in `where` once selected.
+Settle technical conflicts within the agreed scope. Share coordination
+decisions, the target checkout once selected, and progress on integration
+and conflict resolution.
 
 ## Integrate a shared candidate
 
