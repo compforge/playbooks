@@ -2,12 +2,12 @@
 
 # Agent Playbooks
 
-**Delegate a goal and let the team see it through.**
+**With a Playbook, you talk to one agent and a whole team sees the work through.**
+You can step in whenever you want to add a requirement or change direction.
+The team coordinates the work and handles the handoffs.
 
-When adding a date filter to CSV exports, you might need to decide which time zone defines a day.
-Once you say “Use the account time zone,” how often do you still have to relay answers,
-say “keep going” or remind someone to check older clients?
-One measure of a Playbook’s value is how many of those interruptions it saves you.
+Say the team is adding a date filter to CSV exports. Halfway through, you add “Use the account time zone” in the same conversation.
+The developer uses it to calculate the date range, and the verifier checks that the export includes records from midnight in that time zone.
 
 A **Playbook** captures what counts as done, who does what, how Members collaborate
 and which decisions require your approval. The agent you talk to owns the outcome
