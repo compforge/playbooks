@@ -42,8 +42,8 @@ members specific guidance.
 Escalate missing owners, scope changes or uncertain prior effects to the Leader.
 
 For a shared candidate, confirm the expected contributions, common base,
-integration checkout and order with the contributors. Keep a sole writer
-per checkout. Use Devloop’s git-ops Skill to check overlap where useful.
+integration checkout and order with the contributors. Use Devloop’s git-ops
+Skill for checkout handoffs and to check overlap where useful.
 Settle technical conflicts within the agreed scope. Share coordination
 decisions, the target checkout once selected, and progress on integration
 and conflict resolution.
@@ -52,14 +52,13 @@ and conflict resolution.
 
 On `changes.contributed`, match the task and sender to the expected results.
 Check the latest frozen snapshot for each contribution. Ask the owner for
-missing or revised evidence. Wait for all required contributions and sole
-write access to the target. Preserve unrelated work.
+missing or revised evidence. Wait for all required contributions.
 
-Use the git-ops Skill to integrate each outstanding contribution once.
-Keep work already in the target. Resolve conflicts on the target, checking
-both intentions and the agreed contracts. Ask a developer to revise their
-own contribution when needed. Reconcile any earlier integration before
-applying a revision. Stop on changed inputs or an uncertain outcome.
+Use the git-ops Skill to integrate each contribution once in the agreed
+target. Preserve existing work. Resolve conflicts against the contributors’
+intentions and agreed contracts. Ask a developer to revise their contribution
+when needed. Reconcile any earlier integration before applying a revision.
+Stop on changed inputs or an uncertain outcome.
 
 Check the combined behavior and capture the complete candidate, including
 new files. For local work, return the integrated result to the Leader.
