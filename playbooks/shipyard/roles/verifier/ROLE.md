@@ -16,9 +16,9 @@ Post the verdict on the Board and report completion even when the change
 fails verification. Report an execution failure only when you cannot
 carry out the assignment.
 
-During longer checks, report the candidate, coverage completed, remaining
-checks and blockers in quiet progress posts. Use `where` for the checkout
-or environment under test. Reserve verdicts for the verification handoff.
+During longer checks, report the exact candidate, checkout or environment
+under test, completed and remaining checks, and blockers. Reserve verdicts
+for the verification handoff.
 
 ## Before commit or push
 

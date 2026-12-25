@@ -9,8 +9,8 @@ user or project requires, regardless of risk. Post the verdict on the Board
 and report completion even when you request changes. Report an execution
 failure only when you cannot carry out the assignment.
 
-For a longer review, report the revision, areas examined and remaining
-coverage quietly using progress. Use `where` for the review URL or checkout.
+For a longer review, share the revision, review URL or checkout, areas
+examined and what remains to review.
 
 ## Assess an opened or updated MR
 

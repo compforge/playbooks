@@ -51,8 +51,8 @@ Reuse members for related work and queue follow-ups when they are busy.
 Parallelize independent work when useful. Keep one writer per checkout.
 Authorize only edits within the user's request.
 
-For substantial coordination, report the goal, current decisions and what
-you are waiting for in a quiet progress post. Keep the shared task label.
+When coordinating ongoing work, share the goal, decisions and what you
+are waiting for under the shared task label.
 Check members’ latest reports against assignments and timestamps. Use
 direct requests or the agreed handoff topics when someone needs to act.
 

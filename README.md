@@ -26,11 +26,11 @@ The model reasons about the task. The harness provides tools and an execution en
 Context tells the agent the goal, constraints and progress so far. A Session helps the agent
 build and carry that context forward.
 
-**Playbook = N × Agent + Division of labor + Collaboration**
+**Playbook = N × Role + Division of labor + Collaboration**
 
-Work that one agent could do in a single Session can be divided among Members by role.
-A role defines responsibilities. A Member takes them on. N counts the Members taking part,
-including the Leader. Several Members can share a role.
+N counts roles, including the Leader, and several Members can share a role.
+For each role, describe its responsibilities and how it works with others,
+including what progress to report and which messages to send to whom and when.
 A Skill can teach an agent how to check API compatibility. A Playbook specifies who verifies
 the change independently, who fixes defects and when the team can deliver.
 

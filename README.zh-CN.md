@@ -23,10 +23,10 @@ Playbook Spec 为积累组织经验提供了一个结构化的载体。
 模型负责推理，Harness 提供执行环境和工具，Context 让 Agent 了解目标、约束和进展。
 Session 是积累和延续上下文的重要载体。
 
-**Playbook = N × Agent + 分工 + 协作**
+**Playbook = N × Role + 分工 + 协作**
 
-一个 Agent 在一个会话里完成的工作，可以按职责分给多位成员。
-角色（Role）定义职责，成员（Member）承担职责。N 是实际参与的成员数，包含 Leader。同一角色可以有多位成员。
+N 是角色数，包含 Leader，同一角色可以由多位成员（Member）担任。
+写角色时，讲清楚它负责什么、如何与其他角色协作，包括汇报哪些进展、何时给谁发什么消息。
 例如，Skill 可以教 Agent 如何检查 API 兼容性，Playbook 则约定谁来独立验收、发现问题后谁来修、什么时候可以交付。
 
 分工也让团队可以[按角色选择模型](docs/agent-and-playbook.md)。Leader 负责协调和判断交付证据是否充分，

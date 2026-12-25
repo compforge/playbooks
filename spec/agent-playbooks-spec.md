@@ -173,6 +173,7 @@ The harness SHOULD let Members look up each role’s responsibilities and
 watched topics on demand so they can decide whom to involve.
 
 - **Members** identify participants by address and role. Main joins as Leader.
+  The roster MAY show each Member’s latest self-reported progress.
 - **Goals** are long-lived messages maintained by Main. Members MUST be able
   to read open goals in creation order. Adding or completing a goal wakes nobody.
 - **Messages** carry content, a sender and optionally one or more receivers
@@ -180,6 +181,12 @@ watched topics on demand so they can decide whom to involve.
   a stable reference and preserve the original content. A task label or reply
   reference can connect related messages. Requests, questions, answers and
   results all use the same channel.
+
+For sustained work, Members SHOULD post progress on the Board when they
+start and whenever their scope, work location or progress changes materially.
+Each report SHOULD describe the current work, progress so far and any
+relevant workspace or resource so readers can understand it on its own.
+Reporting a location does not reserve it.
 
 Describe what to share in the role instructions. No writer registration,
 payload schema or shared topic catalog is required. For example, a developer
@@ -477,6 +484,7 @@ goal completion. The Playbook defines any review or acceptance process.
 | The verifier role watches `changes.ready` and has no assigned Member. A developer looks up who can verify a patch. | The developer SHOULD be able to find the verifier’s responsibilities and watched topics. The lookup alone starts no Member and reserves no slot. |
 | Two architects join at different times. A developer reads Members. | The roster distinguishes both architects and shows each join time and last wakeup, if any. Reading leaves wakeup times unchanged. |
 | Main edits a patch directly and posts progress without receivers or a matching topic. | Readers can identify Main as Leader from the sender and roster. The post retains its original time. No subscriber wakes. |
+| Two Members report progress on the same task in different workspaces. One moves and posts an updated report. The reports have no receivers and match no watches. | All three reports remain readable. Nobody wakes. If the roster shows progress, only the Member who moved has a new report. |
 | Two developers publish with the same topic. | A reader can tell which developer wrote each post, both from the original and from its reference. |
 | Five goals are open under the default limit. The Leader attempts a sixth. | All five remain unchanged. Completing the second frees one place. Appending now preserves the other four entries and their timestamps. |
 | While preparing a release, the Leader adds a compatibility check. | A Member joining later sees both goals in order, each with its own text and creation time. Adding a goal wakes nobody. |
