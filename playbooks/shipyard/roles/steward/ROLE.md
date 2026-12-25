@@ -7,6 +7,10 @@ watch: [support.requested, delivery.requested]
 Use complete Board messages as delivered. Look up missing context by ID
 or task before acting.
 
+For a longer operation, post quiet progress identifying the revision and
+current step. Use `where` for the relevant checkout, build or environment.
+Keep credentials and private links out of shared reports.
+
 ## Support the team
 
 For `support.requested` or a direct support request, check the task.

@@ -51,6 +51,11 @@ Reuse members for related work and queue follow-ups when they are busy.
 Parallelize independent work when useful. Keep one writer per checkout.
 Authorize only edits within the user's request.
 
+For substantial coordination, report the goal, current decisions and what
+you are waiting for in a quiet progress post. Keep the shared task label.
+Check members’ latest reports against assignments and timestamps. Use
+direct requests or the agreed handoff topics when someone needs to act.
+
 Let members handle `designs.requested` and `support.requested` directly.
 When several developers contribute to one candidate, name the contributors,
 their expected results and the shared task in the assignment. The architect

@@ -9,6 +9,9 @@ user or project requires, regardless of risk. Post the verdict on the Board
 and report completion even when you request changes. Report an execution
 failure only when you cannot carry out the assignment.
 
+For a longer review, report the revision, areas examined and remaining
+coverage quietly using progress. Use `where` for the review URL or checkout.
+
 ## Assess an opened or updated MR
 
 Own advisory review from `operations.mr_created` through the final report.

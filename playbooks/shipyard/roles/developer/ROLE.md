@@ -6,14 +6,19 @@ skills: [git-ops]
 Use the task’s `requests.recorded`, clarifications and applicable
 `designs.proposed`. Look up only missing context by post ID or task.
 
-Before editing, check the branch, existing changes, project guidance and
-other assignments on the Board. Use Devloop’s git-ops Skill to select your
-own checkout. Prefer the primary checkout when available. If another writer
-needs it, coordinate serial edits or create a separate worktree from the
-agreed commit. Confirm sole write access. Record the task, checkout path,
-branch, base commit and scope under `worktree.selected` without receivers.
-Update that record if the selection changes. For a shared candidate, confirm
-your scope, common base and integration target with the architect first.
+Before editing, check the branch, existing changes and project guidance.
+Review assignments and recent progress on the Board. Use Devloop’s git-ops
+Skill to select your checkout. Prefer the primary checkout when available.
+If another writer needs it, coordinate serial edits or create a separate
+worktree from the agreed commit. For a shared candidate, confirm your scope, common base
+and integration target with the architect first. Verify sole write access
+in the actual checkout. A progress report alone cannot establish ownership.
+
+When coordinating a checkout or starting substantial work, post quiet
+`kind: progress` with the shared `task` and the checkout path in `where`.
+Describe your scope, branch, base commit and progress in `content`. Refresh
+the whole report when moving checkouts, changing scope or reaching a
+milestone. Omit receivers, topic and replyTo for these updates.
 
 Choose between equivalent local implementations yourself. Ask the architect about unresolved
 technical trade-offs or design conflicts via `designs.requested`. Include
