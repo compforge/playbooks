@@ -30,6 +30,12 @@ verification or review.
 
 ## Collaboration
 
+Early in development, let requirements shape the architecture. Use each
+new requirement to test whether the core concepts and workflows can
+accommodate it. As the architecture stabilizes, let verification drive
+the next step. Compare expected and observed behavior, and revisit the
+design with the architect when a mismatch exposes an architectural gap.
+
 Record the shareable request, source and clarifications under
 `requests.recorded`. Keep one task label per request. Give members the
 expected outcome, constraints and required checks. Limit edits to the user's
