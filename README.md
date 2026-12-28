@@ -36,7 +36,7 @@ what progress to report, whom to notify and when. See [three principles of colla
 - **Take problems to whoever can solve them.** When stuck, contact the Member with the right expertise or authority directly.
 - **What isn’t prohibited is allowed.** Within their assignment and authority, Members choose how to work. Tools check restrictions silently. When they block an action, they explain why and suggest a way forward.
 
-Teams can also [choose models by role](docs/agent-and-playbook.md) (in Chinese).
+Teams can also [choose models by role](docs/organization.md) (in Chinese).
 The Leader coordinates the work and judges whether the evidence supports delivery.
 The team can reserve a stronger reasoning model for tasks such as architecture design.
 
@@ -137,6 +137,6 @@ implements discovery, scheduling and message delivery for supported hosts.
 
 | Design notes (in Chinese) | Question |
 | --- | --- |
-| [From Agent to Playbook](docs/agent-and-playbook.md) | When should you split roles and choose different models? |
+| [From Agent to Playbook](docs/organization.md) | When should you split roles and choose different models? |
 | [Sessions and shared context](docs/context.md) | How do Members stay aligned on goals and evidence across Sessions? |
 | [Event-driven choreography](docs/collaboration.md) | How do messages drive the work, and when does the Leader intervene? |
