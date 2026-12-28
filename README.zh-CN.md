@@ -48,7 +48,8 @@ flowchart TB
     Board <--> A[架构]
     Board <--> D[开发]
     Board <--> V[验收]
-    Board <--> S[交付]
+    Board <--> S[协作支持]
+    Board <--> O[运维]
     Board <--> R[评审]
 ```
 
@@ -77,6 +78,10 @@ Harness 会尽量复用成员会话。旧任务不会自动重放，之前的批
    [Steward](playbooks/shipyard/roles/steward/ROLE.md) 创建 PR。你可以先拿到链接和待完成的检查项。
 4. **跟进评审。** [评审成员](playbooks/shipyard/roles/reviewer/ROLE.md)按风险决定如何开展建议性评审，
    并报告结论和未覆盖的范围。你明确要求修复后，团队才会处理这些建议。
+
+不同角色可以拥有相同的**能力（Capability）**，承担不同的**职责（Responsibility）**。
+开发成员可以查阅有权访问的 Pod 日志，验证对过滤逻辑的猜测。[Operator](playbooks/shipyard/roles/operator/ROLE.md) 可以用同一份日志排查服务异常。
+部署需要 Leader 在获得授权后单独发起，部署后由验收成员独立验证。
 
 多位开发成员共同交付一个补丁时，各自选择工作树，发布 `changes.contributed`。
 [架构成员](playbooks/shipyard/roles/architect/ROLE.md)负责集成，统一提交验收。

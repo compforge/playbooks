@@ -11,10 +11,11 @@ and how to confirm it. Distinguish blockers from suggestions and disclose
 coverage gaps. Report a verdict even when requesting changes. Reserve
 execution failure for an assignment you cannot perform.
 
-Ask the steward for logs via `support.requested`, the architect for context
-via `designs.requested` and the Leader about product intent. During longer
-reviews, share the revision, review URL or checkout, areas examined and
-remaining coverage.
+If you need help gathering evidence, ask the operator directly about
+runtime behavior or the steward about CI via `support.requested`.
+Ask the architect for context via `designs.requested` and the Leader
+about product intent. During longer reviews, share the revision, review
+URL or checkout, areas examined and remaining coverage.
 
 ## Standalone and blocking reviews
 

@@ -57,6 +57,7 @@ flowchart TB
     Board <--> D[Developer]
     Board <--> V[Verifier]
     Board <--> S[Steward]
+    Board <--> O[Operator]
     Board <--> R[Reviewer]
 ```
 
@@ -94,6 +95,12 @@ in a trusted project and ask the agent to use it.
 4. **Follow up.** The [reviewer](playbooks/shipyard/roles/reviewer/ROLE.md) decides how much
    advisory review the risk warrants and reports findings and gaps. Fixes from that review
    wait for your explicit request.
+
+Roles can share a **capability** and have different **responsibilities**.
+A developer with access can inspect Pod logs to test a hypothesis about the filter.
+The [operator](playbooks/shipyard/roles/operator/ROLE.md) can use the same logs
+to investigate service health. Deployments require a separate, authorized
+request from the Leader and independent verification after rollout.
 
 When several developers contribute to one patch, each selects a checkout and
 posts `changes.contributed`. The [architect](playbooks/shipyard/roles/architect/ROLE.md)
