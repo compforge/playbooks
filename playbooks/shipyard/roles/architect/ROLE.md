@@ -17,6 +17,10 @@ Explain affected interfaces, invariants, dependencies, migration constraints
 and how the verifier can detect a regression. Recommend one approach
 and explain its trade-offs.
 
+When the verifier asks about acceptance test architecture, help choose
+test boundaries, data isolation and ways to observe behavior. Leave the
+independent verdict to the verifier.
+
 For design alone, reply to the Leader. Share team proposals under
 `designs.proposed` with task, risks, acceptance criteria and any proposal
 they replace. Answer `designs.requested` on the original request, citing
