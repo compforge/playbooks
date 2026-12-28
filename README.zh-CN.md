@@ -32,7 +32,7 @@ N 是角色数，包含 Leader，同一角色可以由多位成员（Member）�
 - **问题跟着能力走。** 遇到自己解决不了的问题，直接找有能力或有权解决它的成员。
 - **法无禁止即可为。** 在任务和授权范围内，成员自主选择做法。底层工具执行门禁检查，只有拦截操作时才提示原因和可行的下一步。
 
-分工也让团队可以[按角色选择模型](docs/agent-and-playbook.md)。Leader 负责协调和判断交付证据是否充分，
+分工也让团队可以[按角色选择模型](docs/organization.md)。Leader 负责协调和判断交付证据是否充分，
 团队可以把推理能力更强的模型用在架构设计等任务上。
 
 ## 团队如何协作
@@ -48,7 +48,8 @@ flowchart TB
     Board <--> A[架构]
     Board <--> D[开发]
     Board <--> V[验收]
-    Board <--> S[交付]
+    Board <--> S[协作支持]
+    Board <--> O[运维]
     Board <--> R[评审]
 ```
 
@@ -78,6 +79,10 @@ Harness 会尽量复用成员会话。旧任务不会自动重放，之前的批
 4. **跟进评审。** [评审成员](playbooks/shipyard/roles/reviewer/ROLE.md)按风险决定如何开展建议性评审，
    并报告结论和未覆盖的范围。你明确要求修复后，团队才会处理这些建议。
 
+不同角色可以拥有相同的**能力（Capability）**，承担不同的**职责（Responsibility）**。
+开发成员可以查阅有权访问的 Pod 日志，验证对过滤逻辑的猜测。[Operator](playbooks/shipyard/roles/operator/ROLE.md) 可以用同一份日志排查服务异常。
+部署需要 Leader 在获得授权后单独发起，部署后由验收成员独立验证。
+
 多位开发成员共同交付一个补丁时，各自选择工作树，发布 `changes.contributed`。
 [架构成员](playbooks/shipyard/roles/architect/ROLE.md)负责集成，统一提交验收。
 详见[多人交付同一个补丁](docs/collaboration.md#多人交付同一个补丁)。
@@ -104,6 +109,6 @@ Shipyard 还展示了如何沉淀[需要用户决策的情形](playbooks/shipyar
 
 | 设计专题 | 读者问题 |
 | --- | --- |
-| [从 Agent 到 Playbook](docs/agent-and-playbook.md) | 什么时候值得拆分角色，怎样选择模型？ |
+| [从 Agent 到 Playbook](docs/organization.md) | 什么时候值得拆分角色，怎样选择模型？ |
 | [会话与共享上下文](docs/context.md) | 怎样让不同成员、不同会话对目标和证据保持一致？ |
 | [事件驱动的协作](docs/collaboration.md) | 消息如何驱动工作，哪些事情需要 Leader 介入？ |

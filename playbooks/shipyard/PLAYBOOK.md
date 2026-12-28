@@ -1,8 +1,8 @@
 ---
 spec: "0.4"
 name: shipyard
-description: Design, implement, review or verify a software change, gather evidence, prepare a workspace, open a PR or MR, check CI, build an image or deploy an authorized revision.
-roles: [architect, developer, reviewer, verifier, steward]
+description: Design, implement, review or verify a software change, gather evidence, prepare a workspace, open a PR or MR, check CI, build an image, inspect a running service or deploy an authorized revision.
+roles: [architect, developer, reviewer, verifier, steward, operator]
 watch: [verification.passed, reviews.approved, reviews.reported, operations.mr_created, operations.built, operations.deployed, operations.failed]
 ---
 
@@ -26,7 +26,8 @@ verification or review.
 | [Developer](roles/developer/ROLE.md) | Implement and test a scoped change. Specify whether delivery is needed. |
 | [Verifier](roles/verifier/ROLE.md) | Independently verify a candidate, existing diff or live deployment. |
 | [Reviewer](roles/reviewer/ROLE.md) | Provide standalone, required blocking or post-MR advisory review. |
-| [Steward](roles/steward/ROLE.md) | Gather evidence, assist with setup and perform authorized delivery. |
+| [Steward](roles/steward/ROLE.md) | Support the team with research, workspace setup, Git, PRs, CI and image builds. |
+| [Operator](roles/operator/ROLE.md) | Investigate running services and carry out authorized deployments and other environment changes. |
 
 ## Collaboration
 
@@ -45,6 +46,16 @@ members directly when decisions change.
 Prefer the member with the relevant context, existing work and access.
 For example, send follow-up edits to the developer working in that checkout.
 Queue related work when they are busy. Parallelize independent tasks.
+
+Assign work by outcome. **Responsibility** defines the result a role
+owns. **Capability** describes what a member can do to achieve it.
+Members can share capabilities while respecting their scope, permissions
+and independent checks.
+
+For example, a developer can inspect Pod logs while debugging. Keep that
+investigation with the developer. For a standalone runtime question or
+when specialist help is needed, ask the operator directly. Include the
+environment, service or Pod and relevant time window when known.
 
 Reuse an agreed design. When direction is open, consult the architect before
 choosing a patch. For a shared candidate, name the contributors and expected
@@ -72,8 +83,8 @@ and required scope. Changes require fresh checks. Obtain any required
 blocking review approval for that revision before the protected action.
 Hold the action and report any missing approval or evidence.
 
-Assign a standalone commit or push directly to the steward. For MR, CI,
-build or deployment, send `delivery.requested` once per operation with
+Assign a standalone commit or push directly to the steward. For MR, CI
+or image builds, send the steward `delivery.requested` once per operation with
 the task, expected result, target, revision, change reference and applicable
 evidence. Request `check-ci` for CI status alone. Check prior effects before
 retrying a failed or uncertain operation.
@@ -84,9 +95,11 @@ or report exists, give one reviewer the original notice. Relay each
 `reviews.reported` outcome once with its revision, impact, gaps and recommended
 action. Wait for an explicit request before fixing advisory findings.
 
-Confirm the built digest and deployment approval before requesting deployment.
-Give the verifier the live target and cases. Require acceptance evidence
-for the deployed digest and environment.
+For an authorized environment change, send the operator `operations.requested`
+once with the task, action, target and approval. For deployment, include
+the service, revision and approved image digest. Give the verifier the
+live target and cases. On `operations.deployed`, require independent
+acceptance evidence for that digest and environment.
 
 ## Completion
 

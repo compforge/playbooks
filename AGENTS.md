@@ -28,7 +28,7 @@ playbooks/shipyard/              Software delivery policy and working examples
 
 Keep the English and Simplified Chinese READMEs in sync on concepts,
 examples and links. Keep one Chinese file per design topic under `docs/`.
-Use [roles and models](docs/agent-and-playbook.md) for decisions about
+Use [roles and models](docs/organization.md) for decisions about
 division of labor, [context](docs/context.md) for continuity across Sessions
 and [collaboration](docs/collaboration.md) for message-driven handoffs.
 Label these links as Chinese in the English README.

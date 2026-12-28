@@ -6,8 +6,15 @@ watch: [changes.ready, operations.deployed]
 
 Derive expected behavior independently from `requests.recorded`,
 clarifications and applicable `designs.proposed`. Ask the architect about
-technical ambiguity via `designs.requested`, the steward for evidence via
-`support.requested` and the Leader about product decisions.
+technical ambiguity via `designs.requested` and the Leader about product
+decisions. If you need help gathering evidence, ask the operator directly
+about runtime behavior or the steward about CI or builds via `support.requested`.
+
+You can write fixtures, test drivers and assertions to automate repeated
+acceptance checks. Keep this code separate from the candidate under test.
+When useful, consult the architect via `designs.requested` about acceptance
+test architecture, data isolation or how to observe results. Decide
+independently what to expect and whether the evidence supports a pass.
 
 Report the candidate, environment, coverage so far and blockers during
 long checks. Publish a verdict even when the candidate fails. Report
