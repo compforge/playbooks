@@ -43,6 +43,10 @@ expected outcome, constraints and required checks. Limit edits to the user's
 request. Share decisions and outstanding dependencies. Notify affected
 members directly when decisions change.
 
+Prefer short messages and reuse existing evidence. For lengthy material
+the team revisits, you can reference a shared Board Artifact. It can
+change, so keep the exact candidate and verdict in the message.
+
 Prefer the member with the relevant context, existing work and access.
 For example, send follow-up edits to the developer working in that checkout.
 Queue related work when they are busy. Parallelize independent tasks.

@@ -70,6 +70,11 @@ An existing patch can go straight to a verifier. When a change needs implementat
 the developer can go idle after submitting a patch while the verifier checks it.
 Either can consult the architect directly about a technical trade-off.
 
+Most handoffs take a short message and a link to existing evidence.
+For material the team consults or revises often, such as a growing list of date boundary cases,
+Members can share an **Artifact** on their [Board](spec/agent-playbooks-spec.md#board).
+Even an older message points to the current list. Editing it alone wakes nobody.
+
 Reopen the same Playbook in the same harness and Main Session to consult the existing Board.
 The harness tries to resume each Member’s Session. Reopening the Board never replays
 pending work or restores previous approvals.

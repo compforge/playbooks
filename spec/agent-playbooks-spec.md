@@ -148,7 +148,7 @@ registration in `PLAYBOOK.md` is required.
 Describe the action, who takes it and when the rule applies. For L2, name
 the recipients and what to report. For L3, Main seeks human approval
 on behalf of the Team.
-Silence and Board messages cannot authorize an action. Approval covers only
+Silence, Board messages and Artifacts cannot authorize an action. Approval covers only
 the agreed scope. A change in target requires a decision for the new target.
 
 The harness MUST make applicable rules available to all Members
@@ -181,6 +181,21 @@ watched topics on demand so they can decide whom to involve.
   a stable reference and preserve the original content. A task label or reply
   reference can connect related messages. Requests, questions, answers and
   results all use the same channel.
+- An **Artifact** is a mutable work product shared on one Board. Members
+  MUST be able to discover, read and maintain Artifacts within their
+  permissions. Creating or changing an Artifact MUST NOT publish a message
+  or wake anyone.
+
+Members SHOULD start with a short message and reuse existing resources.
+They MAY share an Artifact when the material is lengthy, needs repeated
+consultation or changes as the Team works. No message requires an Artifact.
+
+Any kind of message MAY reference one or more Artifacts. Before publication
+the harness MUST reject a message with an invalid reference, including a
+reference to another Board’s Artifact. Rejection MUST NOT trigger delivery.
+The harness MUST preserve the original message and its references unchanged.
+Each reference MUST resolve to the Artifact’s current content on the same
+Board. When a particular revision matters, identify it in the message.
 
 For sustained work, Members SHOULD post progress on the Board when they
 start and whenever their scope, work location or progress changes materially.
@@ -194,8 +209,8 @@ shares a candidate under `changes.ready`. A verifier declares
 `watch: [changes.ready]` and describes how to check that candidate.
 A topic grants no authority. Check the sender and evidence before acting.
 
-On reentry the harness MUST restore this Board's goals, messages and
-eligible identities. Reuse each Member Session where supported and available.
+On reentry the harness MUST restore this Board's goals, messages, Artifacts
+and eligible identities. Reuse each Member Session where supported and available.
 If a Session cannot be resumed, keep the identity, disclose the context
 loss and use the Board to continue. Never replay prior actions automatically
 or carry approvals across activations. Storage, tool names, indexing and
@@ -485,11 +500,15 @@ goal completion. The Playbook defines any review or acceptance process.
 | Two architects join at different times. A developer reads Members. | The roster distinguishes both architects and shows each join time and last wakeup, if any. Reading leaves wakeup times unchanged. |
 | Main edits a patch directly and posts progress without receivers or a matching topic. | Readers can identify Main as Leader from the sender and roster. The post retains its original time. No subscriber wakes. |
 | Two Members report progress on the same task in different workspaces. One moves and posts an updated report. The reports have no receivers and match no watches. | All three reports remain readable. Nobody wakes. If the roster shows progress, only the Member who moved has a new report. |
+| Members complete an assignment with short messages and links to existing resources. | No Artifact is required or created automatically. |
+| A Member asks a question referencing a list of date boundary cases. Another Member adds a case and replies with a reference to the same Artifact. | Only the messages notify recipients. Both keep their original text and references. Following either reference shows the added case. |
+| A progress report references two Artifacts but has no receivers or matching watch. | Readers can discover both Artifacts on the Board and follow both references. Nobody wakes. |
+| A directed post on a watched topic references one local Artifact and one from another Board. | The whole post is rejected. No message appears and no recipient or subscriber wakes. |
 | Two developers publish with the same topic. | A reader can tell which developer wrote each post, both from the original and from its reference. |
 | Five goals are open under the default limit. The Leader attempts a sixth. | All five remain unchanged. Completing the second frees one place. Appending now preserves the other four entries and their timestamps. |
 | While preparing a release, the Leader adds a compatibility check. | A Member joining later sees both goals in order, each with its own text and creation time. Adding a goal wakes nobody. |
-| Exit Shipyard or restart the harness. Reactivate in the original Main Session. | The same Board retains its roster, open goals, original messages and their IDs. Main remains Leader. The old activation grants no access. No assignments, questions or notices replay. No Members wake automatically. No permissions or approvals are restored. |
-| Change only the harness, Main Session ID or Playbook name. | Each combination has a separate Board. A post on one is invisible to the others and cannot wake their subscribers. |
+| Exit Shipyard or restart the harness. Reactivate in the original Main Session. | The same Board retains its roster, open goals, Artifacts, original messages and their IDs. Main remains Leader. The old activation grants no access. No assignments, questions or notices replay. No Members wake automatically. No permissions or approvals are restored. |
+| Change only the harness, Main Session ID or Playbook name. | Each combination has a separate Board. An Artifact on one Board is invisible to the others. A post on one is invisible to the others and cannot wake their subscribers. |
 | Two Main Sessions each assign `developer@api` in Shipyard. Both developer Sessions are resumable. | Both address `shipyard/developer/api`. Each wakeup SHOULD resume the developer Session for that Main Session. Membership, wakeup times, messages and limits are independent on each Board. |
 | Reopen a Board at `maxMembers: 1` with one developer besides Main. | A follow-up reaches the original developer even with a new Session. A second Member is rejected. |
 | Reenter at `maxGoals: 1` first with the open goal, then with a different goal. | The original goal keeps its timestamp. The harness reports the limit to Main and keeps the Board accessible. Main can explicitly complete the goal and add another. |
