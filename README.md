@@ -86,7 +86,11 @@ pending work or restores previous approvals.
 Copy [the entire Shipyard directory](playbooks/shipyard) to `.agents/playbooks/shipyard/`
 in a trusted project and ask the agent to use it.
 
-> Use shipyard to add a date filter to CSV exports. Keep existing clients working and prepare a PR.
+> Use shipyard to add a date filter to CSV exports. Keep existing clients working.
+
+In projects that use PRs or MRs, Shipyard [delivers one by default](playbooks/shipyard/authority/inform.md)
+when you ask for an implementation. You can limit the work to a local patch.
+Requests for analysis or review alone never publish changes.
 
 1. **Clarify the request.** If the project leaves the time zone open, the Leader asks you
    and records “Use the account time zone” on the Board.
@@ -95,8 +99,10 @@ in a trusted project and ask the agent to use it.
    and checks the midnight boundary and older clients. If midnight records are missing,
    the verifier sends reproduction steps to the developer and checks the revised patch.
 3. **Deliver.** Once the patch passes independent verification and any required blocking review,
-   the Leader asks the [steward](playbooks/shipyard/roles/steward/ROLE.md) to open the authorized PR.
-   You get the link and a list of pending checks.
+   the Leader asks the [steward](playbooks/shipyard/roles/steward/ROLE.md) to commit and push as needed
+   and open or update the PR. With a clear target and the required permissions, Shipyard proceeds
+   without asking again. You get the link, target branch, head revision and pending checks.
+   The team tracks those checks and leaves merging to you.
 4. **Follow up.** The [reviewer](playbooks/shipyard/roles/reviewer/ROLE.md) decides how much
    advisory review the risk warrants and reports findings and gaps. Fixes from that review
    wait for your explicit request.
