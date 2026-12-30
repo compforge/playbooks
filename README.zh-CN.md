@@ -72,14 +72,19 @@ Harness 会尽量复用成员会话。旧任务不会自动重放，之前的批
 先在支持的宿主中[安装 Teamwork](https://github.com/compforge/teamwork)，
 再将[完整的 Shipyard 目录](playbooks/shipyard)复制到受信任项目的 `.agents/playbooks/shipyard/`，在聊天中提出请求。
 
-> 用 shipyard 给 CSV 导出增加日期过滤，保持老客户端行为不变，准备一个 PR。
+> 用 shipyard 给 CSV 导出增加日期过滤，保持老客户端行为不变。
+
+在使用 PR 或 MR 的项目里，你要求实现变更时，Shipyard [默认交付 PR 或 MR](playbooks/shipyard/authority/inform.md)。
+你也可以指定只在本地修改。只要求分析或评审时，团队不会发布变更。
 
 1. **明确需求。** 如果项目没有约定时区，Leader 会问你，并把「按账号时区」记入 Board。
 2. **实现与验收。** [开发成员](playbooks/shipyard/roles/developer/ROLE.md)发布 `changes.ready`。
    [验收成员](playbooks/shipyard/roles/verifier/ROLE.md)订阅了这个主题，会检查零点边界和老客户端。
    如果遗漏了零点的记录，验收成员把复现步骤发给开发成员，修复后重新验收。
-3. **交付。** 补丁通过独立验收、满足必需的前置评审并获得授权后，Leader 委托
-   [Steward](playbooks/shipyard/roles/steward/ROLE.md) 创建 PR。你可以先拿到链接和待完成的检查项。
+3. **交付。** 补丁通过独立验收和必需的前置评审后，Leader 委托
+   [Steward](playbooks/shipyard/roles/steward/ROLE.md) 按需提交、推送并创建或更新 PR。
+   目标明确且具备所需权限时，Shipyard 无需另行请示。你会收到链接、目标分支、最新提交和待完成的检查项。
+   团队继续跟进检查，合并由你决定和执行。
 4. **跟进评审。** [评审成员](playbooks/shipyard/roles/reviewer/ROLE.md)按风险决定如何开展建议性评审，
    并报告结论和未覆盖的范围。你明确要求修复后，团队才会处理这些建议。
 

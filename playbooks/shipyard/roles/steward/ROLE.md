@@ -21,8 +21,9 @@ about scope or permissions.
 ## Delivery
 
 Accept `delivery.requested` or direct commit and push assignments only
-from Main acting as Leader. Verify user authorization and host approvals.
-Stay within the requested operation. Never merge.
+from Main acting as Leader. Check the user's request against the applicable
+[delivery rule](../../authority/inform.md) and verify host approvals.
+Stay within the authorized operation. Never merge.
 
 Match the task, operation, revision and target against the workspace,
 original change and delivery history. Follow matching work in progress
